@@ -756,7 +756,7 @@ def initConfig():
     IA = CONFIG["ia"]
     if IA:
         logging.info("connexion serveur IA")
-        #time.sleep(10)
+        time.sleep(10)
         api = webuiapi.WebUIApi()
 
         # create API client with custom host, port
@@ -791,9 +791,12 @@ def initConfig():
     if WAITFORSTART:
         showImg("arrow.png")
     else:
-        IA = not GPIO.input(SELECTOR_PIN)
-        if IA:
-            showImg("ia.png")
+        if CONFIG["ia"]:
+            IA = not GPIO.input(SELECTOR_PIN)
+            if IA:
+                showImg("ia.png")
+            else:
+                showImg("smiley.png")
         else:
             showImg("smiley.png")
         
@@ -820,11 +823,12 @@ def main():
                 lastRefresh = currTime
                 
             #refresgh led matrix
-            IA = not GPIO.input(SELECTOR_PIN)
-            if not WAITFORSTART and IA and CURR_LED_MATRIX != "ia.png":
-                showImg("ia.png")
-            elif not WAITFORSTART and not IA and CURR_LED_MATRIX!="smiley.png":
-                showImg("smiley.png")
+            if CONFIG["ia"]:
+                IA = not GPIO.input(SELECTOR_PIN)
+                if not WAITFORSTART and IA and CURR_LED_MATRIX != "ia.png":
+                    showImg("ia.png")
+                elif not WAITFORSTART and not IA and CURR_LED_MATRIX!="smiley.png":
+                    showImg("smiley.png")
                     
             if WAITFORSTART and CURR_LED_MATRIX != "arrow.png":
                 showImg("arrow.png")
@@ -891,8 +895,9 @@ def main():
                 GPIO.output(STOP_LIGHT_PIN, False)
 
                 #Re init
-                if PRICE == 0:
-                    TM1637.show("Free", colon=False)
+                START = False
+                WAITFORSTART = PRICE == 0
+                COINS = PRICE
 
                 #recreate max7219
                 CURR_LED_MATRIX=""
@@ -902,8 +907,12 @@ def main():
                 if WAITFORSTART:
                     showImg("arrow.png")
                 else:
-                    if IA:
-                        showImg("ia.png")
+                    if CONFIG["ia"]:
+                        IA = GPIO.input(SELECTOR_PIN)
+                        if IA:
+                            showImg("ia.png")
+                        else:
+                            showImg("smiley.png")
                     else:
                         showImg("smiley.png")
                     
@@ -915,9 +924,9 @@ def main():
                 #GPIO.add_event_detect(COIN_PIN, GPIO.RISING, callback=coin_interrupt)
                 #GPIO.add_event_detect(CB_PIN, GPIO.RISING, callback=CB_interrupt)
                 
-                if PRICE == 0:
-                    while GPIO.input(START_PIN):
-                        START = False
+                #if PRICE == 0:
+                #    while GPIO.input(START_PIN):
+                #        START = False
                 
     except KeyboardInterrupt:
         logging.info("Received keyboard interrupt, shutting down")
