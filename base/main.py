@@ -48,6 +48,7 @@ COIN_PIN = 16
 START_PIN = 20
 AUX_PIN = 23
 CB_PIN = 14
+STOP_LIGHT_PIN = 26
 SELECTOR_PIN = 19
 STOP_LIGHT_PIN = 26
 
@@ -65,8 +66,8 @@ NBPIECES = 0
 CURR_LED_MATRIX = ""
 CAMERA = None
 MAX7219 = None
-global CURRENT_PATH,USB_STICK, BKPIMG, BKP_PATH, PHOTO_COUNT,PHOTO_PAUSE,VERTICAL, PROCESS_ASSETS_FOLDER
-global CAPTURE_FOLDER, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK, ADD_LOGO,PROCESS_FILE_LOGO1, PROCESS_FILE_LOGO2
+global CURRENT_PATH,BKPIMG, BKP_PATH, PHOTO_COUNT,PHOTO_PAUSE,PROCESS_ASSETS_FOLDER
+global CAPTURE_FOLDER, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK
 global LOGO1_POS, LOGO2_POS, PROCESS_FILE_MARGIN, PRINT, MARGIN, IA, api, DETECT_FACES
 global ADS1115, A0, A1, A2, A3, ANALOG_READ, ROTATE_MATRIX, FORMAT
 global LEDSTRIP,connNeopixel
@@ -175,13 +176,6 @@ def capture(camera):
                 gp.gp_camera_exit(camera)
                 time.sleep(1)
                 gp.gp_camera_init(camera)
-        # capture
-        #file_path = camera.capture(gp.GP_CAPTURE_IMAGE)
-        #logging.info(
-        #    "Capture - Camera file path: {0}/{1}".format(
-        #        file_path.folder, file_path.name
-        #    )
-        #)
         # download
         camera_file = camera.file_get(
             file_path.folder, file_path.name, gp.GP_FILE_TYPE_NORMAL
