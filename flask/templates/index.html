@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<div class="index-div-main">
+    <h3>Retrouver Vos Photos, ainsi que les infos sur les Photos</h3>
+    <br>
+    <br>
+    <div class="container">
+        <div class="img-container">
+            <img class="lvdsm-maton" src="{{url_for('static', filename='img/LVDSM-maton.jpg')}}" alt="Image du photomaton la voix de son maitre">
+        </div>
+        <div class="container-info">
+            <p>Cette appareil est nommé "La Voix de son maître" réference à "<a href="https://fr.wikipedia.org/wiki/La_Voix_de_son_ma%C3%AEtre">La Voix de son maître</a>"</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

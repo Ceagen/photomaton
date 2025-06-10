@@ -1,8 +1,10 @@
+from ast import arg
 import gphoto2 as gp
 #import cv2
 import os
 import time
 import datetime
+from datetime import date
 import sys
 from PIL import Image, ImageDraw, ImageFont
 import cups
@@ -43,15 +45,20 @@ import busio
 import adafruit_ads1x15.ads1115 as ADS
 from adafruit_ads1x15.analog_in import AnalogIn
 
+#database library
+import sqlite3
+import booth
+
 # Pins def
 COIN_PIN = 16
 START_PIN = 20
 AUX_PIN = 23
 CB_PIN = 14
-STOP_LIGHT_PIN = 26
 SELECTOR_PIN = 19
 STOP_LIGHT_PIN = 26
 
+CONNEXION = booth.CONNEXION
+ID = os.uname().nodename
 
 # constants
 PRICE = 0
@@ -66,8 +73,8 @@ NBPIECES = 0
 CURR_LED_MATRIX = ""
 CAMERA = None
 MAX7219 = None
-global CURRENT_PATH,BKPIMG, BKP_PATH, PHOTO_COUNT,PHOTO_PAUSE,PROCESS_ASSETS_FOLDER
-global CAPTURE_FOLDER, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK
+global CURRENT_PATH,USB_STICK, BKPIMG, BKP_PATH, PHOTO_COUNT,PHOTO_PAUSE,VERTICAL, PROCESS_ASSETS_FOLDER
+global CAPTURE_FOLDER, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK, ADD_LOGO,PROCESS_FILE_LOGO1, PROCESS_FILE_LOGO2
 global LOGO1_POS, LOGO2_POS, PROCESS_FILE_MARGIN, PRINT, MARGIN, IA, api, DETECT_FACES
 global ADS1115, A0, A1, A2, A3, ANALOG_READ, ROTATE_MATRIX, FORMAT
 global LEDSTRIP,connNeopixel
@@ -176,6 +183,13 @@ def capture(camera):
                 gp.gp_camera_exit(camera)
                 time.sleep(1)
                 gp.gp_camera_init(camera)
+        # capture
+        #file_path = camera.capture(gp.GP_CAPTURE_IMAGE)
+        #logging.info(
+        #    "Capture - Camera file path: {0}/{1}".format(
+        #        file_path.folder, file_path.name
+        #    )
+        #)
         # download
         camera_file = camera.file_get(
             file_path.folder, file_path.name, gp.GP_FILE_TYPE_NORMAL
@@ -623,6 +637,7 @@ def start_interrupt(channel):
 def initPhotobooth():
     logging.info("initPhotobooth")
     global CAMERA, MAX7219, TM1637, ADS1115, LEDSTRIP, connNeopixel, ROTATE_MATRIX
+    global CONFIG
     
     logging.info("initGPIO")
     GPIO.setmode(GPIO.BCM)
@@ -650,6 +665,21 @@ def initPhotobooth():
     
     # init camera
     CAMERA = init_camera()
+
+    #DataBase -> config jason
+    parser = argparse.ArgumentParser(description="Read config file path")
+    parser.add_argument(
+        "--config",
+        type=str,
+        default=Path(CURRENT_PATH, "config.json"),
+        help="Path to the configuration file"
+    )
+    args = parser.parse_args()
+
+    with open(args.config, "r") as f:
+        CONFIG = json.load(f)
+
+    booth.initBDD(CONNEXION, CONFIG, ID)
 
     #init config
     initConfig()
@@ -682,6 +712,10 @@ def initPhotobooth():
     GPIO.add_event_detect(COIN_PIN, GPIO.FALLING, callback=coin_interrupt)
     GPIO.add_event_detect(START_PIN, GPIO.RISING, callback=start_interrupt)
     GPIO.add_event_detect(CB_PIN, GPIO.RISING, callback=CB_interrupt)
+
+
+
+    
     
 def initConfig():
     logging.info("initConfig")
@@ -806,12 +840,10 @@ def main():
     global START, WAITFORSTART, COINS, CAMERA, MAX7219, TM1637, IA, NBPIECES, FORMAT, CURR_LED_MATRIX, LEDSTRIP, ROTATE_MATRIX
     
     try:
-        
         lastRefresh = time.time()
-        lastNbPieces = 0;
+        lastNbPieces = 0
         # Boucle de la mort
         while True:
-            
             if lastNbPieces != NBPIECES:
                 #logging.info(NBPIECES)
                 lastNbPieces = NBPIECES
@@ -889,6 +921,37 @@ def main():
                 
                 if PRINT:
                     print_image(capture_uuid)
+
+                parser = argparse.ArgumentParser(description="Read config file path")
+                parser.add_argument(
+                    "--config",
+                    type=str,
+                    default=Path(CURRENT_PATH, "config.json"),
+                    help="Path to the configuration file"
+                )
+                args = parser.parse_args()
+                
+                with open(args.config, "r") as f:
+                    CONFIG = json.load(f)
+                idNom = booth.getNom(CONNEXION,ID)
+                IdConf = booth.getIdConf(CONNEXION)
+                #IdphotoM = booth.getIdPhotoM(CONNEXION)
+                if GPIO.input(COIN_PIN) == GPIO.LOW: #verifie si le paiement à été fait par espèce et insere dans la base données espèce
+                    booth.insertIntoTable(CONNEXION,'PHOTO',(idNom,'Espèce','',IdConf))
+                elif GPIO.input(CB_PIN) == GPIO.LOW:
+                    booth.insertIntoTable(CONNEXION,'PHOTO',(idNom,'Carte Bancaire','',IdConf))
+                else:
+                    booth.insertIntoTable(CONNEXION,'PHOTO',(idNom,'Gratuit','',IdConf))
+
+                """match CONFIG['format']:
+                    case "2xPaysage":
+                        configX = 3340
+                        configY = 561
+                    case "10x15Paysage":
+                        configX = 2896
+                        configY = 2114"""
+                #booth.insertIntoTable(CONNEXION,'LAYER',('logo.png','',0,0,IdConf))
+                #booth.insertIntoTable(CONNEXION,'TYPECONF',(IdphotoM,IdConf))
                 logging.info("Done: %s seconds ---" % (time.time() - startIA))
 
                 GPIO.output(AUX_PIN, False)
@@ -916,7 +979,7 @@ def main():
                     else:
                         showImg("smiley.png")
                     
-                #re creacte gpo pins 
+                #re create gpo pins 
                 #GPIO.setup(COIN_PIN, GPIO.IN, pull_up_down=GPIO.PUD_UP)
                 #GPIO.setup(START_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
                 #GPIO.setup(CB_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
@@ -927,6 +990,8 @@ def main():
                 #if PRICE == 0:
                 #    while GPIO.input(START_PIN):
                 #        START = False
+                    #while GPIO.input(START_PIN):
+                        #START = False
                 
     except KeyboardInterrupt:
         logging.info("Received keyboard interrupt, shutting down")
@@ -935,7 +1000,6 @@ def main():
         raise
             
     return 0
-
 
 if __name__ == "__main__":
     try:
@@ -952,6 +1016,3 @@ if __name__ == "__main__":
         if 'CAMERA' in globals():
             gp.gp_camera_exit(CAMERA)
         logging.info("Stop")
-
-
-
