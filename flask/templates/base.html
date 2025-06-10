@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MinutePapillons</title>
+    <link rel="stylesheet" href="{{url_for('static', filename='css/style.css')}}">
+    <script src="https://kit.fontawesome.com/02a74f5624.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><img class="nav-img" src="{{url_for('static', filename='img/vdsm.jpg')}}"><p class="photomaton">La voix de son maître</p></div>
+        <ul class="nav-links">
+            <li><a href="{{url_for('index')}}">Accueil</a></li>
+            <li><a href="#">Services</a></li>
+            <li><a href="#">Portfolio</a></li>
+            <li><a href="mailto:contact.minutepapillonsgmail.com">Contact</a></li>
+        </ul>
+    </nav>
+    {% block body %}{% endblock %}
+</body>
