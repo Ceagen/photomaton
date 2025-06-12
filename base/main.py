@@ -73,6 +73,9 @@ NBPIECES = 0
 CURR_LED_MATRIX = ""
 CAMERA = None
 MAX7219 = None
+SERVER_ADDR = "uncanny.taile7da6.ts.net"
+SERVER_PORT = 7860
+
 global CURRENT_PATH,USB_STICK, BKPIMG, BKP_PATH, PHOTO_COUNT,PHOTO_PAUSE,VERTICAL, PROCESS_ASSETS_FOLDER
 global CAPTURE_FOLDER, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK, ADD_LOGO,PROCESS_FILE_LOGO1, PROCESS_FILE_LOGO2
 global LOGO1_POS, LOGO2_POS, PROCESS_FILE_MARGIN, PRINT, MARGIN, IA, api, DETECT_FACES
@@ -212,8 +215,26 @@ def capture(camera):
     logging.info("fin capture")
     return capture_uuid
 
-    
+def is_server_available(url):
+    """Vérifie si le serveur est accessible."""
+    try:
+        parsed_url = urlparse(url)
+        hostname = parsed_url.hostname
+        port = parsed_url.port or (80 if parsed_url.scheme == "http" else 443)
+        
+        # Vérification DNS + connexion TCP
+        with socket.create_connection((hostname, port), timeout=5):
+            return True
+    except (socket.gaierror, socket.timeout, ConnectionRefusedError):
+        return False
+    except Exception as e:
+        logging.warning(f"Erreur de vérification du serveur: {str(e)}")
+        return False    
 def save_ia_image(capture_path, index, prompt):
+    if not is_server_available("http://" + SERVER_ADDR + ":" + str(SERVER_PORT)):
+        logging.error("Le serveur n'est pas disponible - annulation du traitement")
+        return False  # Ou lancez une exception selon votre besoin
+
     try:
         source_image_path = Path(capture_path, f"{index}.jpg")
         with Image.open(source_image_path) as source:
@@ -223,7 +244,7 @@ def save_ia_image(capture_path, index, prompt):
                                             enabled=True,
                                             module='canny', 
                                             model='sdxl_canny [a2e6a438]', 
-                                            weight=1, 
+                                            weight=0.8, 
                                             control_mode = 2,
                                             guidance_end = 1,
                                             guidance_start = 0,
@@ -748,7 +769,6 @@ def initConfig():
     FORMAT = CONFIG["format"] # 2xPortrait :2 strips portrait / 2xPaysage 2 strips paysage / 10x15Paysage : planche entiére 10x15cm 
 
     # Folder containing background
-    logging.info(CURRENT_PATH)
     PROCESS_ASSETS_FOLDER = Path(CURRENT_PATH, "assets/")
     logging.info(PROCESS_ASSETS_FOLDER)
     if not PROCESS_ASSETS_FOLDER.exists():
@@ -794,7 +814,7 @@ def initConfig():
         api = webuiapi.WebUIApi()
 
         # create API client with custom host, port
-        api = webuiapi.WebUIApi(host='uncanny.taile7da6.ts.net', port=7860, sampler = "Euler a")
+        api = webuiapi.WebUIApi(host=SERVER_ADDR, port=SERVER_PORT, sampler = "Euler a")
         logging.info("Serveur IA OK")
 
     PRINT = CONFIG["print"]
