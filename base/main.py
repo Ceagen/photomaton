@@ -72,6 +72,7 @@ NBPIECES = 0
 CURR_LED_MATRIX = ""
 CAMERA = None
 MAX7219 = None
+
 SERVER_ADDR = "uncanny.taile7da6.ts.net"
 SERVER_PORT = 7860
 
@@ -80,7 +81,7 @@ global CAPTURE_FOLDER, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK, ADD_LOGO,PROC
 global LOGO1_POS, LOGO2_POS, PROCESS_FILE_MARGIN, PRINT, MARGIN, IA, api, DETECT_FACES
 global ADS1115, A0, A1, A2, A3, ANALOG_READ, ROTATE_MATRIX, FORMAT
 global LEDSTRIP,connNeopixel
-
+connNeopixel= None
 
 CURRENT_PATH = os.path.dirname(os.path.abspath(__file__))
 LOG_FILENAME = Path(CURRENT_PATH, "log.txt")
@@ -991,7 +992,8 @@ if __name__ == "__main__":
         logging.error(traceback.format_exc())
     finally:
         GPIO.cleanup()
-        connNeopixel.close()
+        if 'connNeopixel' in globals() and connNeopixel:
+            connNeopixel.close()
         if 'CAMERA' in globals():
             logging.info("Close camera")
             gp.gp_camera_exit(CAMERA)

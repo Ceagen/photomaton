@@ -44,10 +44,8 @@ def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux m
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
                 bDefault BOOL DEFAULT 0,
                 Prix INT,
-                Format VARCHAR(10),
                 Bkpimg BOOL,
                 BkpPath BOOL,
-                Background VARCHAR(10),
                 dtDebut DATETIME DEFAULT CURRENT_TIMESTAMP,
                 dtFin DATETIME DEFAULT CURRENT_TIMESTAMP,
                 nbPOSES INT,
@@ -58,14 +56,24 @@ def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux m
             """)
 
             cursor.execute("""
+            CREATE TABLE IF NOT EXISTS DESIGN(
+                ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                Format VARCHAR(10),
+                Background VARCHAR(10),
+                ID_CONFIG INT,
+                FOREIGN KEY (ID_CONFIG) REFERENCES CONFIGURATION(ID)
+            );
+            """)
+
+            cursor.execute("""
             CREATE TABLE IF NOT EXISTS PHOTO(
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
                 ID_PHOTOMATON INT,
                 Date DATETIME DEFAULT CURRENT_TIMESTAMP,
                 ModePaiement VARCHAR(10),
                 Repertoire VARCHAR(10),
-                ID_CONF INT,
-                FOREIGN KEY (ID_CONF) REFERENCES CONFIGURATION(ID),
+                ID_DESIGN INT,
+                FOREIGN KEY (ID_DESIGN) REFERENCES DESIGN(ID),
                 FOREIGN KEY (ID_PHOTOMATON) REFERENCES PHOTOMATON(ID)
             );
             """)
@@ -76,8 +84,8 @@ def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux m
                 ImagePath VARCHAR(50),
                 PosX INT,
                 PosY INT,
-                ID_CONF INTERGER,
-                FOREIGN KEY (ID_CONF) REFERENCES CONFIGURATION(ID)
+                ID_DESIGN INTEGER,
+                FOREIGN KEY (ID_DESIGN) REFERENCES DESIGN(ID)
             );
             """)
             CONNEXION.commit()
@@ -144,9 +152,10 @@ def loadConfig(CONFIG, NOM_BOOTH):
     bAnalogRead = row[7]
 
     #chargement des données de config par défaut depuis la bdd
-    cursor.execute("SELECT ID_CONF,Prix, Format, Bkpimg, BkpPath, Background, nbPOSES, IA, LAYER.ID, ImagePath, PosX, PosY " \
-    "FROM CONFIGURATION, LAYER " \
-    "WHERE CONFIGURATION.ID = LAYER.ID_CONF " \
+    cursor.execute("SELECT ID_CONFIG, Prix, DESIGN.format, Bkpimg, BkpPath, DESIGN.Background, nbPOSES, IA, LAYER.ID, ImagePath, PosX, PosY " \
+    "FROM CONFIGURATION, DESIGN, LAYER " \
+    "WHERE CONFIGURATION.ID = DESIGN.ID_CONFIG " \
+    "AND DESIGN.ID = LAYER.ID_DESIGN " \
     "AND ID_PHOTOMATON = ? AND CONFIGURATION.bDefault = 1", (ID_BOOTH,))
     row = cursor.fetchone()
     print(row)
@@ -187,18 +196,31 @@ def initConfig(CONFIG, NOM_BOOTH):
     layers = CONFIG["layers"]
     for layer in layers.values():
         format = layer["format"]
+
         #check si on a déja créé cette config.
-        cursor.execute("SELECT * FROM CONFIGURATION WHERE Format = ?", (format,))
-    
-        #si aucune donnnée on va créer les infos dans la bdd.
-        if cursor.fetchone() is None:
-            cursor.execute("INSERT INTO CONFIGURATION (bDefault, Prix, Format, Bkpimg, BkpPath, Background, nbPOSES, IA, ID_PHOTOMATON) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (1, CONFIG["price"], format, CONFIG["bkpimg"], CONFIG["bkp_path"], "background.jpg", CONFIG["photo_count"], CONFIG["ia"], IDBOOTH))
+        cursor.execute("SELECT * FROM CONFIGURATION")
+        row = cursor.fetchone()
+        if row is None:
+            cursor.execute("INSERT INTO CONFIGURATION (bDefault, Prix, Bkpimg, BkpPath, nbPOSES, IA, ID_PHOTOMATON) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (1, CONFIG["price"], CONFIG["bkpimg"], CONFIG["bkp_path"], CONFIG["photo_count"], CONFIG["ia"], IDBOOTH))
             IDCONFIG = cursor.lastrowid
-        
-        #création des layers associés à cette config
-        cursor.execute("INSERT INTO LAYER (ImagePath, PosX, PosY, ID_CONF) VALUES (?, ?, ?, ?)",
-                (layer["img"], layer["x"], layer["y"], IDCONFIG))
+        else:
+            IDCONFIG = row[0]
+
+        #check si on a déja créé ce design.        
+        cursor.execute("SELECT * FROM DESIGN WHERE ID_CONFIG = ? AND Format = ?", (IDCONFIG, format))
+        row = cursor.fetchone()
+        if row is None:
+            #création design
+            cursor.execute("INSERT INTO DESIGN (Format, Background, ID_CONFIG) VALUES (?, ?, ?)",
+                    (format, "background.jpg", IDCONFIG))
+            IDDESIGN = cursor.lastrowid
+        else:
+            IDDESIGN = row[0]
+
+        #création des layers associés à ce design
+        cursor.execute("INSERT INTO LAYER (ImagePath, PosX, PosY, ID_DESIGN) VALUES (?, ?, ?, ?)",
+                (layer["img"], layer["x"], layer["y"], IDDESIGN))
 
     CONNEXION.commit()
 
