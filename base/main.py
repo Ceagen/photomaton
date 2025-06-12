@@ -47,7 +47,7 @@ from adafruit_ads1x15.analog_in import AnalogIn
 
 #database library
 import sqlite3
-import booth
+import bdd as bdd
 
 # Pins def
 COIN_PIN = 16
@@ -57,8 +57,7 @@ CB_PIN = 14
 SELECTOR_PIN = 19
 STOP_LIGHT_PIN = 26
 
-CONNEXION = booth.CONNEXION
-ID = os.uname().nodename
+NOM_BOOTH = os.uname().nodename
 
 # constants
 PRICE = 0
@@ -687,21 +686,6 @@ def initPhotobooth():
     # init camera
     CAMERA = init_camera()
 
-    #DataBase -> config jason
-    parser = argparse.ArgumentParser(description="Read config file path")
-    parser.add_argument(
-        "--config",
-        type=str,
-        default=Path(CURRENT_PATH, "config.json"),
-        help="Path to the configuration file"
-    )
-    args = parser.parse_args()
-
-    with open(args.config, "r") as f:
-        CONFIG = json.load(f)
-
-    booth.initBDD(CONNEXION, CONFIG, ID)
-
     #init config
     initConfig()
 
@@ -758,6 +742,11 @@ def initConfig():
 
     with open(args.config, "r") as f:
         CONFIG = json.load(f)
+
+    #init bdd
+    bdd.initBDD(CONFIG, NOM_BOOTH)
+    #load config depuis bdd
+    CONFIG = bdd.loadConfig(CONFIG, NOM_BOOTH)
         
     BKPIMG = CONFIG["bkpimg"]  # store img in a folder.
     if BKPIMG:
@@ -820,17 +809,6 @@ def initConfig():
     PRINT = CONFIG["print"]
     MARGIN = CONFIG["margin"]
 
-    #Api serveur IA
-    IA = CONFIG["ia"]
-    if IA:
-        logging.info("connexion serveur IA")
-        #time.sleep(10)#leave time for raspi to connect to wifi
-        api = webuiapi.WebUIApi()
-
-        # create API client with custom host, port
-        api = webuiapi.WebUIApi(host='192.168.1.102', port=7860, sampler = "Euler a")
-        logging.info("Serveur IA OK")
-
     #led strip module
     LEDSTRIP = CONFIG["ledstrip"]
     #analog reads (potentiometers for La voix de son maître)
@@ -857,7 +835,7 @@ def initConfig():
     
 def main():
 
-    global START, WAITFORSTART, COINS, CAMERA, MAX7219, TM1637, IA, NBPIECES, FORMAT, CURR_LED_MATRIX, LEDSTRIP, ROTATE_MATRIX
+    global START, WAITFORSTART, COINS, CAMERA, MAX7219, TM1637, IA, NBPIECES, FORMAT, CURR_LED_MATRIX, LEDSTRIP, ROTATE_MATRIX, CONFIG
     
     try:
         lastRefresh = time.time()
@@ -953,25 +931,16 @@ def main():
                 
                 with open(args.config, "r") as f:
                     CONFIG = json.load(f)
-                idNom = booth.getNom(CONNEXION,ID)
-                IdConf = booth.getIdConf(CONNEXION)
+                idNom = bdd.getNom(CONNEXION,ID)
+                IdConf = bdd.getIdConf(CONNEXION)
                 #IdphotoM = booth.getIdPhotoM(CONNEXION)
                 if GPIO.input(COIN_PIN) == GPIO.LOW: #verifie si le paiement à été fait par espèce et insere dans la base données espèce
-                    booth.insertIntoTable(CONNEXION,'PHOTO',(idNom,'Espèce','',IdConf))
+                    bdd.insertIntoTable(CONNEXION,'PHOTO',(idNom,'Espèce','',IdConf))
                 elif GPIO.input(CB_PIN) == GPIO.LOW:
-                    booth.insertIntoTable(CONNEXION,'PHOTO',(idNom,'Carte Bancaire','',IdConf))
+                    bdd.insertIntoTable(CONNEXION,'PHOTO',(idNom,'Carte Bancaire','',IdConf))
                 else:
-                    booth.insertIntoTable(CONNEXION,'PHOTO',(idNom,'Gratuit','',IdConf))
+                    bdd.insertIntoTable(CONNEXION,'PHOTO',(idNom,'Gratuit','',IdConf))
 
-                """match CONFIG['format']:
-                    case "2xPaysage":
-                        configX = 3340
-                        configY = 561
-                    case "10x15Paysage":
-                        configX = 2896
-                        configY = 2114"""
-                #booth.insertIntoTable(CONNEXION,'LAYER',('logo.png','',0,0,IdConf))
-                #booth.insertIntoTable(CONNEXION,'TYPECONF',(IdphotoM,IdConf))
                 logging.info("Done: %s seconds ---" % (time.time() - startIA))
 
                 GPIO.output(AUX_PIN, False)
@@ -998,20 +967,10 @@ def main():
                             showImg("smiley.png")
                     else:
                         showImg("smiley.png")
-                    
-                #re create gpo pins 
-                #GPIO.setup(COIN_PIN, GPIO.IN, pull_up_down=GPIO.PUD_UP)
-                #GPIO.setup(START_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
-                #GPIO.setup(CB_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
-                #restore interruptions
-                #GPIO.add_event_detect(COIN_PIN, GPIO.RISING, callback=coin_interrupt)
-                #GPIO.add_event_detect(CB_PIN, GPIO.RISING, callback=CB_interrupt)
                 
-                #if PRICE == 0:
-                #    while GPIO.input(START_PIN):
-                #        START = False
-                    #while GPIO.input(START_PIN):
-                        #START = False
+                if PRICE == 0:
+                    while GPIO.input(START_PIN):
+                        START = False
                 
     except KeyboardInterrupt:
         logging.info("Received keyboard interrupt, shutting down")
@@ -1035,4 +994,5 @@ if __name__ == "__main__":
         connNeopixel.close()
         if 'CAMERA' in globals():
             gp.gp_camera_exit(CAMERA)
+        bdd.getConnexion().close()
         logging.info("Stop")

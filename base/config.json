@@ -59,7 +59,6 @@
       "name": "Romantique",
       "positive": "realistic painting, highly detailed, flowers, people dancing in the background, in the ancient rome in the middle of celebration <lora:Oriental_romantic_paintings_by_Lawrence_Alma-Tadema_Academicism:0.5> AH_Tadema",
       "negative": "blurry"
-      ]
     },
     "1F": {
       "name": "Jantes chromées",
@@ -130,13 +129,11 @@
       "name": "Crochet",
       "positive": "RBJ_Sewing_doll, portrait, blurry_background,photo,8k,highly detailed,digital photography,hdr,realistic,high definition,<lora:SDXL_Sewing_dol_v2:1>",
       "negative": "embedding:BadDream,embedding:FastNegativeV2"
-      ]
     },
     "2I": {
       "name": "Cat's eyes",
       "positive": "portrait, suit, long black hair, detailed eyes, sitting at japanese bar, 1980's, bottles, bright light <lora:xl_yoshiaki_kawajiri_v1r64:0.6>",
-      "negative": "(worst quality, low quality:1.4)," }
-      ]
+      "negative": "(worst quality, low quality:1.4)"
     },
     "2J": {
       "name": "Comics",
@@ -167,7 +164,6 @@
       "name": "Klimt",
       "positive": "<lora:kl1m:1>kl1m gd3y golden spirals, eyes, intricate patterns, hugging, triangles",
       "negative": ""
-      ]
     },
     "3E": {
       "name": "Will eisner",
