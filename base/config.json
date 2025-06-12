@@ -26,7 +26,8 @@
 			"y": 2114
 		}
     },
-	"ia":true,
+	"ia":false,
+  "bChoixDesign":false,
 	"bkpimg":false,
 	"bkp_path":"/home/minutepapillons/BkpImg/Suzon",
 	"print": true,

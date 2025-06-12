@@ -34,6 +34,7 @@ from luma.core.legacy import text, show_message
 from luma.core.legacy.font import proportional, CP437_FONT, TINY_FONT, SINCLAIR_FONT, LCD_FONT, ATARI_FONT
 import tm1637
 import urllib3 as urllib
+from urllib.parse import urlparse
 
 # Neopixel
 import board
@@ -58,6 +59,7 @@ SELECTOR_PIN = 19
 STOP_LIGHT_PIN = 26
 
 NOM_BOOTH = os.uname().nodename
+ID_CURR_DESIGN = None
 
 # constants
 PRICE = 0
@@ -421,6 +423,7 @@ def capture_to_montage(capture_uuid):
     CAPTURE_PATH = Path(CAPTURE_FOLDER, str(capture_uuid))
     images = []
     images_ia = []
+
     PROCESS_FILE_BACKGROUND = Image.open(Path(PROCESS_ASSETS_FOLDER, "background.jpg"))
     PROCESS_FILE_MASK = Image.open(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
     PROCESS_FILE_MARGIN = Image.open(Path(PROCESS_ASSETS_FOLDER, "margin.jpg"))
@@ -879,6 +882,12 @@ def main():
                 WAITFORSTART = PRICE == 0
                 COINS = PRICE
 
+                #Récupération du design à appliquer.
+                FORMAT = "2xPaysage"
+                if CONFIG["bChoixDesign"]:
+                    if not GPIO.input(SELECTOR_PIN):
+                        FORMAT = "10x15Paysage"
+                ID_CURR_DESIGN = bdd.refreshConfig(CONFIG)
                 logging.info("Start sequence")
 
                 #remove interrupts
@@ -895,14 +904,6 @@ def main():
                 MAX7219.cleanup()
                 serial = spi(port=0, device=0, gpio=noop())
                 MAX7219 = max7219(serial)
-                
-                # switch de sélection du format dans le photophone de la cartoucherie
-                #bFormat = GPIO.input(SELECTOR_PIN)
-                #if bFormat:
-                #    FORMAT = "2xPaysage"
-                #else: 
-                #    FORMAT = "10x15Paysage"
-                FORMAT = "2xPaysage"
                 
                 capture_uuid = capture(CAMERA)
                 
@@ -921,26 +922,8 @@ def main():
                 if PRINT:
                     print_image(capture_uuid)
 
-                parser = argparse.ArgumentParser(description="Read config file path")
-                parser.add_argument(
-                    "--config",
-                    type=str,
-                    default=Path(CURRENT_PATH, "config.json"),
-                    help="Path to the configuration file"
-                )
-                args = parser.parse_args()
-                
-                with open(args.config, "r") as f:
-                    CONFIG = json.load(f)
-                idNom = bdd.getNom(CONNEXION,ID)
-                IdConf = bdd.getIdConf(CONNEXION)
-                #IdphotoM = booth.getIdPhotoM(CONNEXION)
-                if GPIO.input(COIN_PIN) == GPIO.LOW: #verifie si le paiement à été fait par espèce et insere dans la base données espèce
-                    bdd.insertIntoTable(CONNEXION,'PHOTO',(idNom,'Espèce','',IdConf))
-                elif GPIO.input(CB_PIN) == GPIO.LOW:
-                    bdd.insertIntoTable(CONNEXION,'PHOTO',(idNom,'Carte Bancaire','',IdConf))
-                else:
-                    bdd.insertIntoTable(CONNEXION,'PHOTO',(idNom,'Gratuit','',IdConf))
+                #insert photo
+                bdd.insertPhoto(ID_CURR_DESIGN,('Espèce', capture_uuid))
 
                 logging.info("Done: %s seconds ---" % (time.time() - startIA))
 
@@ -997,5 +980,5 @@ if __name__ == "__main__":
         if 'CAMERA' in globals():
             logging.info("Close camera")
             gp.gp_camera_exit(CAMERA)
-        bdd.getConnexion().close()
+        bdd.closeConnexion()
         logging.info("Stop")
