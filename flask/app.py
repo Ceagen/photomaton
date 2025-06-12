@@ -31,9 +31,10 @@ def get_photoId(photo_id):
 @app.route('/')
 def index():
 	conn = get_db_connection()
+	photomaton = conn.execute('SELECT * FROM PHOTOMATON').fetchall()
 	photo = conn.execute('SELECT * FROM PHOTO').fetchall()
 	conn.close
-	return render_template('index.html', photo=photo)
+	return render_template('index.html', photo=photo, photomaton = photomaton)
 
 @app.route('/photo/<int:photoId>')
 def photo(photoId):

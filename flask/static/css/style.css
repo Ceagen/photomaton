@@ -12,7 +12,7 @@ body {
     font-family: 'Arial', sans-serif;
 }
 
-.navbar {
+/*.navbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -39,34 +39,35 @@ body {
 
 .nav-links a:hover {
     color: #00bcd4;
-}
-
+}*/
 .nav-img {
-    width: 10vh;
+    width: 5vw;
     border-radius: 20px;
     justify-self: center;
     margin-top: 50%;
     margin-bottom: 50%;
     margin: 0;
 }
-
 .logo {
     display: grid;
-    grid-template-columns: repeat(2, 15vh);
+    grid-template-columns: repeat(2, 0.090fr);
 }
-
 .photomaton {
     font-family: 'DecomangHold', sans-serif;
     justify-self: center;
     margin-top: 50%;
     margin-bottom: 50%;
+    width: 20vw;
     margin: 0;
-    font-size: 25px;
+    font-size: 33.1px;
     filter: drop-shadow(5px 3.5px 1.5px black);
+    text-decoration: underline;
 }
 /*Index.html*/
 .index-div-main{
-    
+    display: grid;
+    justify-content: center;
+    gap: 30px;
 }
 .intro-header{
     font-family: 'DecomangHold', sans-serif;
@@ -74,14 +75,21 @@ body {
     justify-self: center;
     filter: drop-shadow(15px 4px 10px black);
 }
-.container {
+.table{
+    border-spacing: 10px 10px;
+}
+.table-head{
+    font-size: 20px;
+    font-weight: bold;
+}
+/*.container {
     display: grid;
     grid-template-columns: 1fr 1fr;
     justify-content: center;
     align-items: center;
 }
 
-@media (max-width: 768px) {/*ajuster le grid pour les mobiles*/
+@media (max-width: 768px) {ajuster le grid pour les mobiles
     .container {
         grid-template-columns: 1fr;
     }
@@ -108,6 +116,13 @@ body {
 }
 .lvdsm-ref{
     text-decoration: underline;
+}*/
+.show-photos-header{
+    width: fit-content;
+    justify-self: center;
+    margin-bottom: 10px;
+    font-weight: bold;
+    font-size: 25px;
 }
 .show-photos{
     width: fit-content;
@@ -121,7 +136,7 @@ body {
     box-shadow: 5px 3.5px 10px black;
     border-radius: 4px;
 }
-/*Footer css*/
+/*Footer css
 footer{
     background-color: rgb(194, 193, 193);
 }
@@ -140,7 +155,7 @@ footer{
     width: 100vh;
     color: black;
 
-    margin: 0 auto; /* Centers it in the document flow */
+    margin: 0 auto;  Centers it in the document flow 
     margin-top: 20px;
 }
 .footer-div{
@@ -184,4 +199,4 @@ footer{
     color: black;
     padding-top: 10px;
     text-align: center;
-}
+}*/
