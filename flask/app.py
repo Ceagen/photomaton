@@ -32,7 +32,7 @@ def get_photoId(photo_id):
 def get_capture_folder_from_db(photo_id):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('SELECT Repertoire FROM PHOTO WHERE IdPhoto = ?', (photo_id,))
+    cursor.execute('SELECT Repertoire FROM PHOTO WHERE ID = ?', (photo_id,))
     result = cursor.fetchone()
     conn.close()
     if result:
@@ -41,11 +41,12 @@ def get_capture_folder_from_db(photo_id):
 
 @app.route('/')
 def index():
-	conn = get_db_connection()
-	photomaton = conn.execute('SELECT * FROM PHOTOMATON').fetchall()
-	photo = conn.execute('SELECT * FROM PHOTO').fetchall()
-	conn.close()
-	return render_template('index.html', photo=photo, photomaton = photomaton)
+    conn = get_db_connection()
+    photomaton = conn.execute('SELECT * FROM PHOTOMATON').fetchall()
+    photo = conn.execute('SELECT * FROM PHOTO').fetchall()
+    config = conn.execute('SELECT * FROM CONFIGURATION').fetchall()
+    conn.close()
+    return render_template('index.html', photo=photo, photomaton = photomaton, config = config)
 
 @app.route('/photo/<int:photo_id>')
 def photo(photo_id):

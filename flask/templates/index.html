@@ -12,6 +12,36 @@
                 Chef d'entreprise de SARL Minute Papillons entreprisede création de photomaton.</p>
         </div>
     </div>-->
+    <div class="config">
+        {% for configs in config %}
+            <table class="table">
+                <tr>
+                    <td class="table-head">bDefault</td>
+                    <td class="table-head">Prix</td>
+                    <td class="table-head">Bkpimg</td>
+                    <td class="table-head">Bkp Path</td>
+                    <td class="table-head">Date Debut</td>
+                    <td class="table-head">Date fin</td>
+                    <td class="table-head">Nombres de poses</td>
+                    <td class="table-head">Id Photomaton</td>
+                    <td class="table-head">IA</td>
+                    <td class="table-head">b choix designe</td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+            </table>
+        {% endfor %}
+    </div>
     <div class="infos-photomaton">
         {% for photomatons in photomaton %}
             <div class="stats_photomatons">
@@ -38,7 +68,7 @@
         <div class="show-photos-header"><p>Logs des photos</p></div>
         {% for photos in photo %}
             <div class="show-photos">
-                <a class="show-a" href="{{url_for('photo', photo_id = photos['IdPhoto'])}}" target="_blank">
+                <a class="show-a" href="{{url_for('photo', photo_id = photos['ID'])}}" target="_blank">
                     <h2>{{photos['Date']}}</h2>
                 </a>
             </div>
