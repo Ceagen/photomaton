@@ -993,6 +993,7 @@ if __name__ == "__main__":
         GPIO.cleanup()
         connNeopixel.close()
         if 'CAMERA' in globals():
+            logging.info("Close camera")
             gp.gp_camera_exit(CAMERA)
         bdd.getConnexion().close()
         logging.info("Stop")
