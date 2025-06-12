@@ -136,6 +136,39 @@ body {
     box-shadow: 5px 3.5px 10px black;
     border-radius: 4px;
 }
+/*photo*/
+.container-img{
+    display: grid;
+    grid-template-columns: repeat(2, 200px);
+    gap: 10px;
+    justify-content: center;
+}
+.img-photo {
+    max-width: 100%;
+    height: auto;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    display: block;
+}
+.img-photo.open {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    
+    max-width: 90vw;  /* max width is 90% of viewport width */
+    max-height: 90vh; /* max height is 90% of viewport height */
+
+    width: auto;      /* width adjusts automatically */
+    height: auto;     /* height adjusts automatically */
+    
+    z-index: 1000;
+    background-color: rgba(0, 0, 0, 0.8);
+    box-shadow: 0 0 20px black;
+    cursor: zoom-out;
+    
+    transition: transform 0.3s ease, max-width 0.3s ease, max-height 0.3s ease;
+}
 /*Footer css
 footer{
     background-color: rgb(194, 193, 193);

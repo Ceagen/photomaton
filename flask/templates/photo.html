@@ -1,5 +1,12 @@
 {% extends 'base.html' %}
 
 {% block body %}
-
+<div class="container-img">
+    {% for image in images %}
+        <div class="Photos">
+            <img class="img-photo" src="{{ url_for('serve_image', photo_id=photo_id, filename=image) }}" 
+                 alt="Image">
+        </div>
+    {% endfor %}
+</div>
 {% endblock %}
