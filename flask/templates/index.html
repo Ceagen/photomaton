@@ -2,16 +2,25 @@
 
 {% block body %}
 <div class="index-div-main">
-    <h3>Retrouver Vos Photos, ainsi que les infos sur les Photos</h3>
-    <br>
+    <P class="intro-header">Retrouver Vos Photos, ainsi que les infos sur les Photos</p>
     <br>
     <div class="container">
         <div class="img-container">
             <img class="lvdsm-maton" src="{{url_for('static', filename='img/LVDSM-maton.jpg')}}" alt="Image du photomaton la voix de son maitre">
         </div>
         <div class="container-info">
-            <p>Cette appareil est nommé "La Voix de son maître" réference à "<a href="https://fr.wikipedia.org/wiki/La_Voix_de_son_ma%C3%AEtre">La Voix de son maître</a>"</p>
+            <p>Cette appareille, nommé "La Voix de son maître" réference à "<a class="lvdsm-ref" target="_blank" href="https://fr.wikipedia.org/wiki/La_Voix_de_son_ma%C3%AEtre">La Voix de son maître.</a>" a été conçu par Florent Gales, 
+                Chef d'entreprise de SARL Minute Papillons entreprisede création de photomaton.</p>
         </div>
+    </div>
+    <div class="Photos">
+        {% for photos in photo %}
+            <div class="show-photos">
+                <a class="show-a" href="{{url_for('photo', photoId = photos['IdPhoto'])}}">
+                    <h2>{{photos['Date']}}</h2>
+                </a>
+            </div>
+        {% endfor %}
     </div>
 </div>
 {% endblock %}

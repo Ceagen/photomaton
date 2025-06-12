@@ -68,11 +68,120 @@ body {
 .index-div-main{
     
 }
-.container{
-    display: grid;
-    grid-template-columns: repeat(2,25px);
+.intro-header{
+    font-family: 'DecomangHold', sans-serif;
+    font-size: 50px;
+    justify-self: center;
+    filter: drop-shadow(15px 4px 10px black);
 }
-.lvdsm-maton{
-    width: 30vh;
-    border-radius: 10px;
+.container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-content: center;
+    align-items: center;
+}
+
+@media (max-width: 768px) {/*ajuster le grid pour les mobiles*/
+    .container {
+        grid-template-columns: 1fr;
+    }
+}
+
+.img-container {
+    width: 100%;
+    margin-left: 100px;
+    margin-bottom: 20px;
+}
+.lvdsm-maton {
+    width: 20vw;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+.container-info{
+    margin-right: 100px;
+}
+.container-info,.lvdsm-ref{
+    text-decoration: none;
+    color: black;
+    font-size: 20px;
+}
+.lvdsm-ref{
+    text-decoration: underline;
+}
+.show-photos{
+    width: fit-content;
+    justify-self: center;
+    margin-bottom: 10px;
+}
+.show-a{
+    text-decoration: none;
+}
+.show-photos:hover{
+    box-shadow: 5px 3.5px 10px black;
+    border-radius: 4px;
+}
+/*Footer css*/
+footer{
+    background-color: rgb(194, 193, 193);
+}
+.collab-ul{
+    list-style: none;
+}
+.collab-ul:first-child{
+    font-size: 18px;
+    text-decoration: underline;
+    font-weight: bold;
+}
+.footer-div-main{
+    display: grid;
+    grid-template-columns: 50vh 50vh;
+    gap: 20vh;
+    width: 100vh;
+    color: black;
+
+    margin: 0 auto; /* Centers it in the document flow */
+    margin-top: 20px;
+}
+.footer-div{
+    width: fit-content;
+}
+.footer-ul{
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+.footer-ul > li:first-child{
+    text-decoration: underline;
+    margin-bottom: 1rem;
+}
+.footer-ul-icons {
+    font-size: 25px;
+    display: flex;
+    gap: 1rem;
+    justify-content: center; 
+}
+.fa-tiktok:hover{
+    filter:
+    drop-shadow(3.5px 0.5px 1px red)
+    drop-shadow(-3.5px -0.5px 1px cyan);
+}
+.fa-instagram:hover{
+    filter:
+    drop-shadow(-4px -2px 2px #DE3163)
+    drop-shadow(4px 1px 2px #BF40BF);
+}
+.fa-envelope:hover{
+    filter: drop-shadow(5px 2px 2px rgb(32, 111, 214));
+}
+.fa-twitch:hover{
+    filter: drop-shadow(5px 2px 2px #BF40BF);
+}
+#icon{
+    color: black;
+}
+.footer-p{
+    color: black;
+    padding-top: 10px;
+    text-align: center;
 }
