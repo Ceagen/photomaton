@@ -2,9 +2,8 @@
 
 {% block body %}
 <div class="index-div-main">
-    <P class="intro-header">Retrouver Vos Photos, ainsi que les infos sur les Photos</p>
-    <br>
-    <div class="container">
+    <P class="intro-header">Stats de la Voix de son maître.</p>
+    <!--<div class="container">
         <div class="img-container">
             <img class="lvdsm-maton" src="{{url_for('static', filename='img/LVDSM-maton.jpg')}}" alt="Image du photomaton la voix de son maitre">
         </div>
@@ -12,11 +11,34 @@
             <p>Cette appareille, nommé "La Voix de son maître" réference à "<a class="lvdsm-ref" target="_blank" href="https://fr.wikipedia.org/wiki/La_Voix_de_son_ma%C3%AEtre">La Voix de son maître.</a>" a été conçu par Florent Gales, 
                 Chef d'entreprise de SARL Minute Papillons entreprisede création de photomaton.</p>
         </div>
+    </div>-->
+    <div class="infos-photomaton">
+        {% for photomatons in photomaton %}
+            <div class="stats_photomatons">
+                <table class="table">
+                    <tr>
+                        <td class="table-head">Nom</td>
+                        <td class="table-head">Nombre de photos</td>
+                        <td class="table-head">Format par défaut</td>
+                        <td class="table-head">Temps prise entre chaque photo</td>
+                        <td class="table-head">Print</td>
+                    </tr>
+                    <tr>
+                        <td>{{photomatons['Nom']}}</td>
+                        <td>{{photomatons['NbPhoto']}}</td>
+                        <td>{{photomatons['FormatDefaut']}}</td>
+                        <td>{{photomatons['TPECP']}}</td>
+                        <td>{{photomatons['print']}}</td>
+                    </tr>
+                </table>
+            </div>
+        {% endfor %}
     </div>
     <div class="Photos">
+        <div class="show-photos-header"><p>Logs des photos</p></div>
         {% for photos in photo %}
             <div class="show-photos">
-                <a class="show-a" href="{{url_for('photo', photoId = photos['IdPhoto'])}}">
+                <a class="show-a" href="{{url_for('photo', photoId = photos['IdPhoto'])}}" target="_blank">
                     <h2>{{photos['Date']}}</h2>
                 </a>
             </div>
