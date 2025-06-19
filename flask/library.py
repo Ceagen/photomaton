@@ -160,19 +160,49 @@ def detail_photo(id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
-        design = cursor.execute("""
-            SELECT DESIGN.*
-            FROM DESIGN
-            JOIN PHOTO ON DESIGN.ID = PHOTO.ID_DESIGN
-            WHERE PHOTO.ID = ?
+        cursor.execute("""
+            SELECT PHOTO.ID AS photo_id, *
+            FROM DESIGN 
+            JOIN PHOTO ON DESIGN.ID = PHOTO.ID_DESIGN 
+            JOIN CONFIGURATION ON CONFIGURATION.ID = DESIGN.ID_CONFIG
+            WHERE PHOTO.ID = ?;
         """, (id,))
-        config = cursor.execute("""
-            SELECT CONFIGURATION.*
-            FROM CONFIGURATION
-            JOIN 
-        """)
+        return cursor.fetchone()
 
     except Exception as e:
         print(f"There was an error: {e}")
     finally:
         conn.close()
+
+def update_details(a,b,c,d,e,f,g,h,i,j,k,l,id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+    UPDATE CONFIGURATION
+    SET Format = ?,
+        Background = ?,
+        Nom = ?,
+        bDefault = ?,
+        Prix = ?,
+        Bkpimg = ?,
+        nbPOSES = ?,
+        IA = ?,
+        bChoixDesign = ?,
+        Date = ?,
+        ModePaiement = ?,
+        Repertoire = ?
+    WHERE ID = (
+        SELECT DESIGN.ID_CONFIG
+        FROM PHOTO
+        JOIN DESIGN ON DESIGN.ID = PHOTO.ID_DESIGN
+        WHERE PHOTO.ID = ?
+    );
+""", (a,b,c,d,e,f,g,h,i,j,k,l,id))
+
+    except Exception as z:
+        conn.rollback()
+        print(f"There was an error: {z}")
+    finally:
+        conn.close()
+

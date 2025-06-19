@@ -45,7 +45,9 @@ def photo(photo_id):
         if f.lower().endswith(('.jpg', '.jpeg', '.png', '.gif'))
     ]
 
-    return render_template('photo.html', photo_id=photo_id, images=image_filenames)
+    details = detail_photo(photo_id)
+
+    return render_template('photo.html', photo_id=photo_id, images=image_filenames, details = details)
 
 @app.route('/media/<int:photo_id>/<filename>')
 def serve_image(photo_id, filename):
@@ -88,6 +90,29 @@ def print_image(photo_id, filename):
     except Exception as e:
         return f"Failed to print: {str(e)}", 500
     
+@app.route('/photo/modif_details/<int:photo_id>', methods=['GET','POST'])
+def modif_details(photo_id):
+    if request.method == 'POST':
+        update_details(
+            request.form['Format'],
+            request.form['Background'],
+            request.form['Nom'],
+            request.form['bDefault'],
+            request.form['Prix'],
+            request.form['Bkpimg'],
+            request.form['nbPOSES'],
+            request.form['IA'],
+            request.form['bChoixDesign'],
+            request.form['Date'],
+            request.form['ModePaiement'],
+            request.form['Repertoire'],
+            photo_id
+        )
+        return redirect(url_for('photo', photo_id=photo_id))
+    
+    details = detail_photo(photo_id)
+    return render_template('edit_details.html', details = details)
+    
 @app.route('/add', methods=['GET', 'POST'])
 def add():
     if request.method == 'POST':
@@ -103,7 +128,7 @@ def add():
     return render_template('create.html')
 
 @app.route('/<int:config_id>/edit_configuration', methods=['GET', 'POST'])
-def edit_photomaton(config_id):
+def edit_configuration(config_id):
     if request.method == 'POST':
         update(
             request.form['bDefault'],
