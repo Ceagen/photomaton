@@ -13,34 +13,48 @@
         </div>
     </div>-->
     <div class="config">
-        {% for configs in config %}
             <table class="table">
                 <tr>
                     <td class="table-head">bDefault</td>
-                    <td class="table-head">Prix</td>
                     <td class="table-head">Bkpimg</td>
                     <td class="table-head">Bkp Path</td>
                     <td class="table-head">Date Debut</td>
                     <td class="table-head">Date fin</td>
                     <td class="table-head">Nombres de poses</td>
-                    <td class="table-head">Id Photomaton</td>
                     <td class="table-head">IA</td>
                     <td class="table-head">b choix designe</td>
+                    <td class="table-add"><a class="action" href="{{url_for('add')}}"><i class="fa-solid fa-plus-square"></i></a></td>
                 </tr>
+                {% for configs in config %}
+                {% if configs['ID'] == 1 %}
                 <tr>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
+                    <td>{{configs['bDefault']}}</td>
+                    <td>{{configs['Bkpimg']}}</td>
+                    <td>{{configs['BkpPath']}}</td>
+                    <td>{{configs['dtDebut']}}</td>
+                    <td>{{configs['dtFin']}}</td>
+                    <td>{{configs['nbPOSES']}}</td>
+                    <td>{{configs['IA']}}</td>
+                    <td>{{configs['bChoixDesign']}}</td>
                 </tr>
+                {% else %}
+                    <td>{{configs['bDefault']}}</td>
+                    <td>{{configs['Bkpimg']}}</td>
+                    <td>{{configs['BkpPath']}}</td>
+                    <td>{{configs['dtDebut']}}</td>
+                    <td>{{configs['dtFin']}}</td>
+                    <td>{{configs['nbPOSES']}}</td>
+                    <td>{{configs['IA']}}</td>
+                    <td>{{configs['bChoixDesign']}}</td>
+                    <td>
+                        <ul class="table_action">
+                            <li><a class="action" href="{{url_for('delete', config_id = configs['ID'])}}" onclick=delete_alert()><i class="fa-solid fa-delete-left"></i></a></li>
+                            <li><a class="action" href="{{url_for('edit_photomaton', config_id=configs['ID'])}}"><i class="fa-solid fa-pen"></i></a></li>
+                        </ul>
+                    </td>
+                {% endif %}
+                {% endfor %}
             </table>
-        {% endfor %}
     </div>
     <div class="infos-photomaton">
         {% for photomatons in photomaton %}
@@ -68,7 +82,7 @@
         <div class="show-photos-header"><p>Logs des photos</p></div>
         {% for photos in photo %}
             <div class="show-photos">
-                <a class="show-a" href="{{url_for('photo', photo_id = photos['ID'])}}" target="_blank">
+                <a class="show-a" href="{{url_for('photo', photo_id = photos['ID'])}}">
                     <h2>{{photos['Date']}}</h2>
                 </a>
             </div>

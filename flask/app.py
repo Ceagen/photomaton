@@ -1,61 +1,45 @@
-from flask import Flask,render_template,url_for,redirect,send_file
+from flask import Flask,render_template,url_for,redirect,send_file,request,redirect
 import os
 import sqlite3
 from werkzeug.exceptions import abort
+import subprocess
+import platform
+from library import *
+import sys
+import argparse
+import json
+from pathlib import Path
+
+base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
+sys.path.append(base_path)
+
+#import des fichiers telque printerinfo pour les info de l'imprimante
+import printerInfos
+
+#config json
+config_path = Path(base_path, "config.json")
+with open(config_path, "r") as f:
+    CONFIG = json.load(f)
+
+BKPPATH  = CONFIG['bkp_path']
 
 app = Flask(__name__)
 
-#recupération de la directory absolue de la base
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-#acces a la directory de la base
-db_path = os.path.join(BASE_DIR, '..', 'base', 'booth.db')
-
-db_path = os.path.normpath(db_path)
-
-#connection a la base données
-def get_db_connection():
-	conn = sqlite3.connect(db_path)
-	conn.row_factory = sqlite3.Row
-	return conn
-
-#fonction qui va permettre a la recupération des données en fonction de la parametre
-def get_photoId(photo_id):
-	conn = get_db_connection()
-	Id = conn.execute("SELECT * FROM PHOTO WHERE IdPhoto = ?", (photo_id,)).fetchone()
-	conn.close()
-	if Id is None:
-		abort(404)
-	return Id
-
-#fonction qui va recuperer le chemin insérer dans la base données afin qu'on puisse accéder aux photos
-def get_capture_folder_from_db(photo_id):
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute('SELECT Repertoire FROM PHOTO WHERE ID = ?', (photo_id,))
-    result = cursor.fetchone()
-    conn.close()
-    if result:
-        return result['Repertoire']
-    return None
-
 @app.route('/')
 def index():
-    conn = get_db_connection()
-    photomaton = conn.execute('SELECT * FROM PHOTOMATON').fetchall()
-    photo = conn.execute('SELECT * FROM PHOTO').fetchall()
-    config = conn.execute('SELECT * FROM CONFIGURATION').fetchall()
-    conn.close()
+    photomaton = all_photomaton()
+    photo = all_photo()
+    config = all_configuration()
     return render_template('index.html', photo=photo, photomaton = photomaton, config = config)
 
 @app.route('/photo/<int:photo_id>')
 def photo(photo_id):
-    folder_path = get_capture_folder_from_db(photo_id)
-    
+    folder_path = get_full_folder_from_db(photo_id)
+
     if not folder_path or not os.path.exists(folder_path):
         return "Photo folder not found", 404
 
-    # Avoir que les des fichiers image
+    # List only image files
     image_filenames = [
         f for f in os.listdir(folder_path)
         if f.lower().endswith(('.jpg', '.jpeg', '.png', '.gif'))
@@ -65,17 +49,82 @@ def photo(photo_id):
 
 @app.route('/media/<int:photo_id>/<filename>')
 def serve_image(photo_id, filename):
-    folder_path = get_capture_folder_from_db(photo_id)
+    folder_path = get_full_folder_from_db(photo_id)
 
     if not folder_path:
         return "Folder not found", 404
 
     full_path = os.path.join(folder_path, filename)
 
+    # Basic security check to prevent path traversal
+    if ".." in filename or filename.startswith("/"):
+        return "Invalid filename", 400
+
     if os.path.exists(full_path):
         return send_file(full_path)
     else:
         return "Image not found", 404
+
+@app.route('/print/<int:photo_id>/<filename>', methods = ['GET','POST'])
+def print_image(photo_id, filename):
+    folder_path = get_full_folder_from_db(photo_id)
+    if not folder_path:
+        return "Folder not found", 404
+
+    full_path = os.path.join(folder_path, filename)
+    if not os.path.exists(full_path):
+        return "Image not found", 404
+
+    try:
+        if platform.system() == "Windows":
+            os.startfile(full_path, "print")
+        elif platform.system() in ["Linux", "Darwin"]:
+            subprocess.run(["lp", full_path])
+        else:
+            return "Unsupported OS", 500
+
+        #return f"Sent {filename} to printer."
+        print(f"[DEBUG] Would print file: {full_path}")
+    except Exception as e:
+        return f"Failed to print: {str(e)}", 500
+    
+@app.route('/add', methods=['GET', 'POST'])
+def add():
+    if request.method == 'POST':
+        Insert(
+            request.form['bDefault'],
+            request.form['Bkpimg'],
+            request.form['BkpPath'],
+            request.form['nbPOSES'],
+            request.form['IA'],
+            request.form['bChoixDesign']
+        )
+        return redirect(url_for('index'))
+    return render_template('create.html')
+
+@app.route('/<int:config_id>/edit_configuration', methods=['GET', 'POST'])
+def edit_photomaton(config_id):
+    if request.method == 'POST':
+        update(
+            request.form['bDefault'],
+            request.form['Bkpimg'],
+            request.form['BkpPath'],
+            request.form['dtDebut'],
+            request.form['dtFin'],
+            request.form['nbPOSES'],
+            request.form['IA'],
+            request.form['bChoixDesign'],
+            config_id
+        )
+        return redirect(url_for('index'))
+
+    config = get_all_configuration_from_id(config_id)
+    return render_template('edit_configuration.html', config=config)
+
+@app.route('/<int:config_id>/delete')
+def delete(config_id):
+    Delete(config_id)
+    return redirect(url_for('index'))
 
 if __name__ == "__main__":
     app.run(debug=True)

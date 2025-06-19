@@ -63,6 +63,10 @@ body {
     filter: drop-shadow(5px 3.5px 1.5px black);
     text-decoration: underline;
 }
+.photomaton1{
+    text-decoration: none;
+    color: black;
+}
 /*Index.html*/
 .index-div-main{
     display: grid;
@@ -77,10 +81,14 @@ body {
 }
 .table{
     border-spacing: 10px 10px;
+    border: solid 1px;
 }
 .table-head{
     font-size: 20px;
     font-weight: bold;
+}
+.action{
+    color: black;
 }
 /*.container {
     display: grid;
@@ -135,6 +143,9 @@ body {
 .show-photos:hover{
     box-shadow: 5px 3.5px 10px black;
     border-radius: 4px;
+}
+.table_action{
+    list-style: none;
 }
 /*photo*/
 .container-img{

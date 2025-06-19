@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block body %}
+    <div>
+        <form method="post">
+            <table>
+                <tr>
+                    <td class="table-head">bDefault</td>
+                    <td class="table-head">Bkpimg</td>
+                    <td class="table-head">Bkp Path</td>
+                    <td class="table-head">Nombres de poses</td>
+                    <td class="table-head">IA</td>
+                    <td class="table-head">b choix designe</td>
+                </tr>
+                <tr>
+                    <td><input type="text" name="bDefault"></td>
+                    <td><input type="text" name="Bkpimg"></td>
+                    <td><input type="text" name="BkpPath"></td>
+                    <td><input type="text" name="nbPOSES"></td>
+                    <td><input type="text" name="IA"></td>
+                    <td><input type="text" name="bChoixDesign"></td>
+                </tr>
+            </table>
+            <button type="submit" class="create">Ajouter la config</button>
+        </form>
+    </div>
+{% endblock %}

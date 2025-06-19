@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block body %}
+    <div>
+        <form method="post">
+            <table>
+                <tr>
+                    <td class="table-head">bDefault</td>
+                    <td class="table-head">Bkpimg</td>
+                    <td class="table-head">Bkp Path</td>
+                    <td class="table-head">Date Debut</td>
+                    <td class="table-head">Date fin</td>
+                    <td class="table-head">Nombres de poses</td>
+                    <td class="table-head">IA</td>
+                    <td class="table-head">b choix designe</td>
+                </tr>
+                <tr>
+                    <td><input type="text" name="bDefault" value="{{ config['bDefault'] }}"></td>
+                    <td><input type="text" name="Bkpimg" value="{{ config['Bkpimg'] }}"></td>
+                    <td><input type="text" name="BkpPath" value="{{ config['BkpPath'] }}"></td>
+                    <td><input type="text" name="dtDebut" value="{{ config['dtDebut'] }}"></td>
+                    <td><input type="text" name="dtFin" value="{{ config['dtFin'] }}"></td>
+                    <td><input type="text" name="nbPOSES" value="{{ config['nbPOSES'] }}"></td>
+                    <td><input type="text" name="IA" value="{{ config['IA'] }}"></td>
+                    <td><input type="text" name="bChoixDesign" value="{{ config['bChoixDesign'] }}"></td>
+                </tr>
+            </table>
+            <button type="submit" class="modify">Modifier</button>
+        </form>
+    </div>
+{% endblock %}

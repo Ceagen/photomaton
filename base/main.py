@@ -923,7 +923,7 @@ def main():
                     print_image(capture_uuid)
 
                 #insert photo
-                bdd.insertPhoto(ID_CURR_DESIGN,('Espèce', capture_uuid))
+                bdd.insertPhoto(ID_CURR_DESIGN,('Espèce', str(Path(CAPTURE_FOLDER, str(capture_uuid)))))
 
                 logging.info("Done: %s seconds ---" % (time.time() - startIA))
 
