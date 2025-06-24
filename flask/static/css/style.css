@@ -189,6 +189,7 @@ input{
     grid-template-columns: repeat(2, 200px);
     gap: 10px;
     justify-content: center;
+    margin-top: 20px;
 }
 .img-photo {
     max-width: 100%;

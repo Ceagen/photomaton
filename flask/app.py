@@ -78,23 +78,24 @@ def printer(photo_id, filename):
 @app.route('/add', methods=['GET', 'POST'])
 def add():
     if request.method == 'POST':
-        Insert(
-            request.form['bDefault'],
-            request.form['Bkpimg'],
-            request.form['BkpPath'],
-            request.form['nbPOSES'],
-            request.form['IA'],
-            request.form['bChoixDesign'],
-            request.form['NomConfig']
-        )
-        return redirect(url_for('index'))
+        if request.form['checkBdefault'] == '1':
+            Insert(
+                0,
+                request.form['Bkpimg'],
+                request.form['BkpPath'],
+                request.form['nbPOSES'],
+                request.form['IA'],
+                request.form['bChoixDesign'],
+                request.form['NomConfig']
+            )
+            return redirect(url_for('index'))
     return render_template('create.html', name = name)
 
 @app.route('/<int:config_id>/edit_configuration', methods=['GET', 'POST'])
 def edit_configuration(config_id):
     if request.method == 'POST':
         update(
-            request.form['bDefault'],
+            request.form['checkBdefault'],
             request.form['Bkpimg'],
             request.form['BkpPath'],
             request.form['dtDebut'],
@@ -105,6 +106,8 @@ def edit_configuration(config_id):
             request.form['NomConfig'],
             config_id
         )
+        if request.form['checkBdefault'] == '1':
+            update_bdefault(config_id)
         return redirect(url_for('index'))
 
     config = get_all_configuration_from_id(config_id)

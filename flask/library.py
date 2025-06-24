@@ -209,18 +209,71 @@ def get_design_linked_with_config(id):
     finally:
         conn.close()
         
-def update_bdefault():
+def update_bdefault(id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute("""
             UPDATE CONFIGURATION
-            SET bDefault = 
-                       CASE
-                        WHEN ID = (SELECT ID FROM CONFIGURATION WHERE bDefault != 1) THEN 0
-        """)
+            SET bDefault = CASE
+                WHEN ID = ? THEN 1
+                ELSE 0
+            END;
+        """, (id,))
         conn.commit()
     except Exception as e:
         print(f"There was an error: {e}")
     finally:
         conn.close()
+
+
+def insert_config(data):
+    """
+    Inserts a new configuration and returns the inserted row ID.
+    """
+    conn = get_db_connection()
+    c = conn.cursor()
+    
+    query = """
+        INSERT INTO CONFIGURATION (bDefault, Bkpimg, BkpPath, nbPOSES, IA, bChoixDesign, NomConfig)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """
+    values = (
+        0,  # Temporary value for bDefault
+        data['Bkpimg'],
+        data['BkpPath'],
+        data['nbPOSES'],
+        data['IA'],
+        data['bChoixDesign'],
+        data['NomConfig']
+    )
+
+    c.execute(query, values)
+    new_id = c.lastrowid
+    conn.commit()
+    conn.close()
+    return new_id
+
+
+def reset_all_bdefault_except(config_id):
+    """
+    Sets bDefault = 0 for all rows except the given config_id.
+    """
+    conn = get_db_connection()
+    c = conn.cursor()
+    c.execute("UPDATE CONFIGURATION SET bDefault = 0 WHERE ID != ?", (config_id,))
+    conn.commit()
+    conn.close()
+
+
+def set_bdefault_only_for(config_id):
+    """
+    Resets all others, sets bDefault = 1 only for the given config_id.
+    """
+    reset_all_bdefault_except(config_id)
+
+    conn = get_db_connection()
+    c = conn.cursor()
+    c.execute("UPDATE CONFIGURATION SET bDefault = 1 WHERE ID = ?", (config_id,))
+    conn.commit()
+    conn.close()
