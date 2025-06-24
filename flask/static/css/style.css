@@ -109,6 +109,7 @@ input{
     display: grid;
     justify-content: center;
     gap: 30px;
+    margin-top: 30px;
 }
 .intro-header{
     font-family: 'DecomangHold', sans-serif;
@@ -224,6 +225,10 @@ input{
     align-self: center;
     margin-top: 20px;
     margin-bottom: 30px;
+}
+/*edit configuration*/
+.ul-action{
+    list-style: none;
 }
 /*Footer css
 footer{

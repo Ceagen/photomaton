@@ -277,3 +277,14 @@ def set_bdefault_only_for(config_id):
     c.execute("UPDATE CONFIGURATION SET bDefault = 1 WHERE ID = ?", (config_id,))
     conn.commit()
     conn.close()
+
+def get_layers(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT * FROM LAYER WHERE ID_DESIGN = ?", (id,))
+        return cursor.fetchall()
+    except Exception as e:
+        print(f"There was an error: {e}")
+    finally:
+        conn.close()

@@ -6,16 +6,11 @@ import subprocess
 import platform
 from library import *
 import sys
-import argparse
-import json
 from pathlib import Path
 from printer import print_image
 
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 sys.path.append(base_path)
-
-#import des fichiers telque printerinfo pour les info de l'imprimante
-import printerInfos
 
 name = get_nom()
 
@@ -154,13 +149,16 @@ def edit_configuration(config_id):
         action = switch.get(key)
         if action:
             action()
+            if form.get('checkBdefault') == '1':
+                update_bdefault(config_id)
             return redirect(url_for('index'))
         else:
             return render_template('create.html', error="Invalid combination")
 
     config = get_all_configuration_from_id(config_id)
     design = get_design_linked_with_config(config_id)
-    return render_template('edit_configuration.html', config=config, name = name, designs = design)
+    layers = get_layers(config_id)
+    return render_template('edit_configuration.html', config=config, name = name, designs = design, layers = layers)
 
 @app.route('/<int:config_id>/delete')
 def delete(config_id):

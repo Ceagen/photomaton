@@ -79,17 +79,65 @@
             </div>
         </form>
     </div>
-    <div>
-        <h3>Designs Associé</h3>
-        <table class="table">
-            {% for design in designs %}
-                <tr>
-                    <td>{{design['NomDesign']}}</td>
-                    <td>{{design['Format']}}</td>
-                    <td>{{design['Background']}}</td>
-                </tr>
-            {% endfor %}
-        </table>
-    </div>
-</div>
+    <form method="post" id="formEdit_config" class="row g-3 needs-validation" novalidate>
+        <div>
+            <h3>Designs Associé</h3>
+            <table class="table">
+                {% for design in designs %}
+                    <tr>
+                        <td>{{design['NomDesign']}}</td>
+                        <td>{{design['Format']}}</td>
+                        <td>{{design['Background']}}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+            <h3>Layers</h3>
+            <table class="table">
+                {% for layer in layers%}
+                    <tr>
+                        <td>{{layer['ImagePath']}}</td>
+                        <td>{{layer['PosX']}}</td>
+                        <td>{{layer['PosY']}}</td>
+                    </tr>
+                {% endfor %}
+                    <tr>
+                        <td>
+                            <input type="text" name="ImagePath" placeholder="ImagePath">
+                        </td>
+                        <td>
+                            <input type="number" name="PosX" placeholder="PosX">
+                        </td>
+                        <td>
+                            <input type="number" name="PosY" placeholder="PosY">
+                        </td>
+                        <td class="idDesign">
+                            <input type="number" name="ID_DESIGN" placeholder="Id Design">
+                        </td>
+                        <td>
+                            <ul class="ul-action">
+                                <li>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="ajout" name="ajout">
+                                        <label class="form-check-label" for="flexSwitchCheckDefault">Ajouter</label>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault" name="supp">
+                                        <label class="form-check-label" for="flexSwitchCheckDefault">supprimer</label>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="mod" name="mod">
+                                        <label class="form-check-label" for="flexSwitchCheckDefault">Modifier</label>
+                                    </div>
+                                </li>
+                            </ul>
+                        </td>
+                        <td><button type="submit" class="btn"><i class="fa-solid fa-plus"></i></button></td>
+                    </tr>
+            </table>
+        </div>
+    </form>
 {% endblock %}

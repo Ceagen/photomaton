@@ -49,6 +49,30 @@ document.addEventListener('DOMContentLoaded', () => {
             form.classList.add('was-validated');
         }, false);
     });
+
+    const ajout = document.querySelector('#ajout')
+    const mod = document.querySelector('#mod')
+    const supp = document.querySelector()
+    const idDesign = document.querySelector('.idDesign')
+    idDesign.style.display = "none";
+
+    ajout.addEventListener("change", () =>{
+        if (ajout.checked) {
+        idDesign.style.display = "flex"
+        mod.checked = false
+    }else{
+        idDesign.style.display = "none"
+    }
+    })
+    mod.addEventListener("change", () =>{
+        if (mod.checked) {
+        idDesign.style.display = "flex"
+        ajout.checked = false
+    }else{
+        idDesign.style.display = "none"
+    }
+    })
+
 });
 function printImage(photoId, filename) {
     fetch(`/print/${photoId}/${filename}`, {

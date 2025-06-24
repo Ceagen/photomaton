@@ -74,11 +74,11 @@
                             <td>
                                 {% if configs['Bkpimg'] == 1 %}
                                 <div class="mb-3 form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault" checked disabled>
+                                    <input class="form-check-input" type="checkbox" role="switch" value="1" id="BkpimgSwitch" checked disabled>
                                 </div>
                                 {% else %}
                                 <div class="mb-3 form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault" disabled>
+                                    <input class="form-check-input" type="checkbox" role="switch" value="1" id="BkpimgSwitch" disabled>
                                 </div>
                                 {% endif %}
                             </td>
@@ -112,11 +112,11 @@
                             <td>
                                 <div class="btn-group btn-group-sm">
                                     {% if configs['bDefault'] != 1 %}
-                                    <a class="btn" href="{{url_for('delete', config_id = configs['ID'])}}" onclick="return delete_alert()">
+                                    <a class="icons" href="{{url_for('delete', config_id = configs['ID'])}}" onclick="return delete_alert()">
                                         <i class="fas fa-trash-alt"></i>
                                     </a>
                                     {% endif %}
-                                    <a class="btn" href="{{url_for('edit_configuration', config_id=configs['ID'])}}">
+                                    <a class="icons" href="{{url_for('edit_configuration', config_id=configs['ID'])}}">
                                         <i class="fas fa-pen"></i>
                                     </a>
                                 </div>
