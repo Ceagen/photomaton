@@ -112,16 +112,16 @@ def get_all_configuration_from_id(configuration_id):
     finally:
         conn.close()
 
-def update(a, b, c, d, e, f, g, h, ID):
+def update(a, b, c, d, e, f, g, h, i, ID):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute("""
             UPDATE CONFIGURATION
             SET bDefault = ?, Bkpimg = ?, BkpPath = ?, dtDebut = ?, dtFin = ?,
-                nbPOSES = ?, IA = ?, bChoixDesign = ?
+                nbPOSES = ?, IA = ?, bChoixDesign = ?, NomConfig = ?
             WHERE ID = ?;
-        """, (a, b, c, d, e, f, g, h, ID))
+        """, (a, b, c, d, e, f, g, h, i, ID))
         conn.commit()
     except Exception as e:
         conn.rollback()
@@ -129,14 +129,14 @@ def update(a, b, c, d, e, f, g, h, ID):
     finally:
         conn.close()
 
-def Insert(a, b, c, d, e, f):
+def Insert(a, b, c, d, e, f,g):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute("""
-            INSERT INTO CONFIGURATION (bDefault,Bkpimg,BkpPath,nbPOSES,IA,bChoixDesign)
-            VALUES (?,?,?,?,?,?);
-        """, (a, b, c, d, e, f,))
+            INSERT INTO CONFIGURATION (bDefault,Bkpimg,BkpPath,nbPOSES,IA,bChoixDesign,NomConfig)
+            VALUES (?,?,?,?,?,?,?);
+        """, (a, b, c, d, e, f,g,))
         conn.commit()
     except Exception as e:
         conn.rollback()
@@ -173,36 +173,54 @@ def detail_photo(id):
         print(f"There was an error: {e}")
     finally:
         conn.close()
+def get_nom():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT Nom FROM PHOTOMATON")
+        row = cursor.fetchone()
+        return row[0]
+    except Exception as e:
+        print(f"There was an error: {e}")
+    finally:
+        conn.close()
 
-def update_details(a,b,c,d,e,f,g,h,i,j,k,l,id):
+def get_format(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT Format FROM DESIGN WHERE ID = ?", (id,))
+        row = cursor.fetchone()
+        return row[0]
+
+    except Exception as e:
+        print(f"There was an error: {e}")
+    finally:
+        conn.close()
+
+def get_design_linked_with_config(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        linked = cursor.execute("SELECT * FROM DESIGN WHERE ID_CONFIG = ?", (id,)).fetchall()
+        return linked
+    except Exception as e:
+        print(f"There was an error: {e}")
+    finally:
+        conn.close()
+        
+def update_bdefault():
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute("""
-    UPDATE CONFIGURATION
-    SET Format = ?,
-        Background = ?,
-        Nom = ?,
-        bDefault = ?,
-        Prix = ?,
-        Bkpimg = ?,
-        nbPOSES = ?,
-        IA = ?,
-        bChoixDesign = ?,
-        Date = ?,
-        ModePaiement = ?,
-        Repertoire = ?
-    WHERE ID = (
-        SELECT DESIGN.ID_CONFIG
-        FROM PHOTO
-        JOIN DESIGN ON DESIGN.ID = PHOTO.ID_DESIGN
-        WHERE PHOTO.ID = ?
-    );
-""", (a,b,c,d,e,f,g,h,i,j,k,l,id))
-
-    except Exception as z:
-        conn.rollback()
-        print(f"There was an error: {z}")
+            UPDATE CONFIGURATION
+            SET bDefault = 
+                       CASE
+                        WHEN ID = (SELECT ID FROM CONFIGURATION WHERE bDefault != 1) THEN 0
+        """)
+        conn.commit()
+    except Exception as e:
+        print(f"There was an error: {e}")
     finally:
         conn.close()
-

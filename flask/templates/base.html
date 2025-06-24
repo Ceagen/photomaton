@@ -8,6 +8,8 @@
     <link rel="icon" href="{{url_for('static', filename='img/Minute-Papillons-2-150x150.png')}}">
     <script src="https://kit.fontawesome.com/02a74f5624.js" crossorigin="anonymous"></script>
     <script src="{{url_for('static', filename='js/app.js')}}"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
 </head>
 <body>
     <!--<nav class="navbar">
@@ -19,7 +21,7 @@
             <li><a href="mailto:contact.minutepapillonsgmail.com">Contact</a></li>
         </ul>
     </nav>-->
-    <div class="logo"><img class="nav-img" src="{{url_for('static', filename='img/vdsm.jpg')}}"><a class="photomaton1" href="{{url_for('index')}}"><p class="photomaton">La voix de son maître</p></a></div>
+    <div class="logo"><img class="nav-img" src="{{url_for('static', filename='img/vdsm.jpg')}}"><a class="photomaton1" href="{{url_for('index')}}"><p class="photomaton">{% block title %}{% endblock %}</p></a></div>
     {% block body %}{% endblock %}
 </body>
 <!--<footer>

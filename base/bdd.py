@@ -44,6 +44,7 @@ def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux m
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS CONFIGURATION(
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                           // TODO: Ajouter nom design varchar 255
                 bDefault BOOL DEFAULT 0,
                 Prix INT,
                 Bkpimg BOOL,
@@ -61,6 +62,8 @@ def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux m
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS DESIGN(
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                           //TODO: Ajouter nom du design varchar 255
+                NomDesign VARCHAR(255)?
                 Format VARCHAR(10),
                 Background VARCHAR(10),
                 ID_CONFIG INT,

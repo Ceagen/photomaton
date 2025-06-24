@@ -1,24 +1,31 @@
 {% extends 'base.html' %}
 
+{% block title %}{{name}}{% endblock %}
+
 {% block body %}
     <div>
-        <form method="post">
-            <table>
+        <form method="post" class="needs-validation" novalidate>
+            <table class="table">
                 <tr>
-                    <td class="table-head">bDefault</td>
-                    <td class="table-head">Bkpimg</td>
-                    <td class="table-head">Bkp Path</td>
-                    <td class="table-head">Nombres de poses</td>
-                    <td class="table-head">IA</td>
-                    <td class="table-head">b choix designe</td>
+                <th>bDefault</th>
+                <th>Bkpimg</th>
+                <th>Bkp Path</th>
+                <th>Nombres de poses</th>
+                <th>IA</th>
+                <th>b choix designé</th>
+                <th>Nom Config</th>
                 </tr>
                 <tr>
-                    <td><input type="text" name="bDefault"></td>
-                    <td><input type="text" name="Bkpimg"></td>
-                    <td><input type="text" name="BkpPath"></td>
-                    <td><input type="text" name="nbPOSES"></td>
-                    <td><input type="text" name="IA"></td>
-                    <td><input type="text" name="bChoixDesign"></td>
+                <td>
+                    <input type="text" class="form-control" name="bDefault" pattern="[01]" required>
+                    <div class="invalid-feedback">Valeur autorisée : 0 ou 1 seulement</div>
+                </td>
+                <td><input type="text" class="form-control" name="Bkpimg" required></td>
+                <td><input type="text" class="form-control" name="BkpPath" required></td>
+                <td><input type="number" class="form-control" name="nbPOSES" required></td>
+                <td><input type="text" class="form-control" name="IA" required></td>
+                <td><input type="text" class="form-control" name="bChoixDesign" required></td>
+                <td><input type="text" class="form-control" name="NomConfig" required></td>
                 </tr>
             </table>
             <button type="submit" class="btn">Ajouter la config</button>

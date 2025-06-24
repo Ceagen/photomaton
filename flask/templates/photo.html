@@ -1,12 +1,14 @@
 {% extends 'base.html' %}
 
+{% block title %}{{name}}{% endblock %}
+
 {% block body %}
 <div class="Details">
     <table class="table">
         <tr>
             <td class="table-head">Format</td>
             <td class="table-head">Background</td>
-            <td class="table-head">Nom</td>
+            <td class="table-head">Nom Design</td>
             <td class="table-head">bDefault</td>
             <td class="table-head">Prix</td>
             <td class="table-head">Bkpimg</td>
@@ -20,7 +22,7 @@
         <tr>
             <td>{{details['Format']}}</td>
             <td>{{details['Background']}}</td>
-            <td>{{details['Nom']}}</td>
+            <td>{{details['NomDesign']}}</td>
             <td>{{details['bDefault']}}</td>
             <td>{{details['Prix']}}</td>
             <td>{{details['Bkpimg']}}</td>
@@ -29,8 +31,7 @@
             <td>{{details['bChoixDesign']}}</td>
             <td>{{details['Date']}}</td>
             <td>{{details['ModePaiement']}}</td>
-            <td>{{details['Repertoire']}}</td>
-            <td><a class="action" href="{{url_for('modif_details', photo_id=details['photo_id'])}}"><i class="fa-solid fa-pen"></i></a></td>                
+            <td>{{details['Repertoire']}}</td>            
         </tr>
     </table>
 </div>
