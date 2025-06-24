@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const ajout = document.querySelector('#ajout')
     const mod = document.querySelector('#mod')
-    const supp = document.querySelector()
+    const supp = document.querySelector('#supp')
     const idDesign = document.querySelector('.idDesign')
     idDesign.style.display = "none";
 
@@ -60,6 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (ajout.checked) {
         idDesign.style.display = "flex"
         mod.checked = false
+        supp.checked = false
     }else{
         idDesign.style.display = "none"
     }
@@ -68,10 +69,19 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mod.checked) {
         idDesign.style.display = "flex"
         ajout.checked = false
+        supp.checked = false
     }else{
         idDesign.style.display = "none"
     }
     })
+    supp.addEventListener("change", () =>{
+        if (supp.checked) {
+        idDesign.style.display = "none"
+        ajout.checked = false
+        mod.checked = false
+    }
+    })
+
 
 });
 function printImage(photoId, filename) {
