@@ -3,33 +3,72 @@
 {% block title %}{{name}}{% endblock %}
 
 {% block body %}
-    <div>
-        <form method="post" class="needs-validation" novalidate>
-            <table class="table">
-                <tr>
-                <th>bDefault</th>
-                <th>Bkpimg</th>
-                <th>Bkp Path</th>
-                <th>Nombres de poses</th>
-                <th>IA</th>
-                <th>b choix designé</th>
-                <th>Nom Config</th>
-                </tr>
-                <tr>
-                <td>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="checkBdefault" value="1" id="flexCheckDefault">
+<div class="container mt-4">
+    <form method="post" class="needs-validation" novalidate>
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Add Configuration</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <!-- Left Column -->
+                    <div class="col-md-6">
+                        <!-- bDefault -->
+                        <div class="mb-3 form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" name="checkBdefault" value="1" id="flexCheckDefault">
+                            <label class="form-check-label" for="flexCheckDefault">bDefault</label>
+                        </div>
+
+                        <!-- Bkpimg -->
+                        <div class="mb-3 form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="BkpimgSwitch" name="Bkpimg" value="1">
+                            <label class="form-check-label" for="BkpimgSwitch">Bkpimg</label>
+                        </div>
+
+                        <!-- Bkp Path -->
+                        <div class="mb-3">
+                            <label for="BkpPath" class="form-label">Bkp Path</label>
+                            <input type="text" class="form-control" id="BkpPath" name="BkpPath" required>
+                            <div class="invalid-feedback">Please provide a backup path.</div>
+                        </div>
                     </div>
-                </d>
-                <td><input type="text" class="form-control" name="Bkpimg" required></td>
-                <td><input type="text" class="form-control" name="BkpPath" required></td>
-                <td><input type="number" class="form-control" name="nbPOSES" required></td>
-                <td><input type="text" class="form-control" name="IA" required></td>
-                <td><input type="text" class="form-control" name="bChoixDesign" required></td>
-                <td><input type="text" class="form-control" name="NomConfig" required></td>
-                </tr>
-            </table>
-            <button type="submit" class="btn">Ajouter la config</button>
-        </form>
-    </div>
+
+                    <!-- Right Column -->
+                    <div class="col-md-6">
+                        <!-- Nombre de poses -->
+                        <div class="mb-3">
+                            <label for="nbPOSES" class="form-label">Nombre de poses</label>
+                            <input type="number" class="form-control" id="nbPOSES" name="nbPOSES" required>
+                            <div class="invalid-feedback">Please enter the number of poses.</div>
+                        </div>
+
+                        <!-- IA -->
+                        <div class="mb-3 form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="IASwitch" name="IA" value="1">
+                            <label class="form-check-label" for="IASwitch">IA</label>
+                        </div>
+
+                        <!-- b choix designé -->
+                        <div class="mb-3 form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="DesignSwitch" name="bChoixDesign" value="1">
+                            <label class="form-check-label" for="DesignSwitch">b choix designé</label>
+                        </div>
+
+                        <!-- Nom Config -->
+                        <div class="mb-3">
+                            <label for="NomConfig" class="form-label">Nom Config</label>
+                            <input type="text" class="form-control" id="NomConfig" name="NomConfig" required>
+                            <div class="invalid-feedback">Please provide a configuration name.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-light text-end">
+                <button type="submit" class="btn">
+                    <i class="fas fa-plus-circle me-1"></i> Ajouter la config
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
 {% endblock %}

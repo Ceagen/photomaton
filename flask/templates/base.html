@@ -21,7 +21,7 @@
             <li><a href="mailto:contact.minutepapillonsgmail.com">Contact</a></li>
         </ul>
     </nav>-->
-    <div class="logo"><img class="nav-img" src="{{url_for('static', filename='img/vdsm.jpg')}}"><a class="photomaton1" href="{{url_for('index')}}"><p class="photomaton">{% block title %}{% endblock %}</p></a></div>
+    <div class="logo"><a class="photomaton1" href="{{url_for('index')}}"><p class="photomaton">{% block title %}{% endblock %}</p></a></div>
     {% block body %}{% endblock %}
 </body>
 <!--<footer>

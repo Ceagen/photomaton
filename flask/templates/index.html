@@ -3,129 +3,139 @@
 {% block title %} {{name}} {% endblock %}
 
 {% block body %}
-<div class="index-div-main">
-    <P class="intro-header">Stats de {{name}}.</p>
-    <!--<div class="container">
-        <div class="img-container">
-            <img class="lvdsm-maton" src="{{url_for('static', filename='img/LVDSM-maton.jpg')}}" alt="Image du photomaton la voix de son maitre">
-        </div>
-        <div class="container-info">
-            <p>Cette appareille, nommé "La Voix de son maître" réference à "<a class="lvdsm-ref" target="_blank" href="https://fr.wikipedia.org/wiki/La_Voix_de_son_ma%C3%AEtre">La Voix de son maître.</a>" a été conçu par Florent Gales, 
-                Chef d'entreprise de SARL Minute Papillons entreprisede création de photomaton.</p>
-        </div>
-    </div>-->
-<div class="config">
-    <!-- Configuration Table -->
-    <div class="row">
-        {% for configs in config %}
-        <div class="col-md-6 mb-4">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Configuration #{{ configs['ID'] }}</h5>
-                    <div>
-                        {% if configs['ID'] == 1 %}
-                            <a class="btn btn-sm btn-outline-primary" href="{{url_for('edit_configuration', config_id=configs['ID'])}}">
-                                <i class="fa-solid fa-pen"></i>
-                            </a>
-                        {% else %}
-                            <a class="btn btn-sm btn-outline-danger me-1" href="{{url_for('delete', config_id=configs['ID'])}}" onclick="delete_alert()">
-                                <i class="fa-solid fa-delete-left"></i>
-                            </a>
-                            <a class="btn btn-sm btn-outline-primary" href="{{url_for('edit_configuration', config_id=configs['ID'])}}">
-                                <i class="fa-solid fa-pen"></i>
-                            </a>
-                        {% endif %}
-                    </div>
+<div class="container-fluid mt-4">
+    <!-- Photomaton Section -->
+    <div class="row mb-4">
+        {% for photomatons in photomaton %}
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0">{{ photomatons['Nom'] }}</h5>
                 </div>
                 <div class="card-body">
-                    <div class="row">
-                        <div class="col-6">
-                            <div class="mb-2">
-                                <strong>bDefault:</strong> {{configs['bDefault']}}
-                            </div>
-                            <div class="mb-2">
-                                <strong>Bkpimg:</strong> {{configs['Bkpimg']}}
-                            </div>
-                            <div class="mb-2">
-                                <strong>Bkp Path:</strong> {{configs['BkpPath']}}
-                            </div>
-                            <div class="mb-2">
-                                <strong>Date Debut:</strong> {{configs['dtDebut']}}
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="mb-2">
-                                <strong>Date Fin:</strong> {{configs['dtFin']}}
-                            </div>
-                            <div class="mb-2">
-                                <strong>Nombres de poses:</strong> {{configs['nbPOSES']}}
-                            </div>
-                            <div class="mb-2">
-                                <strong>IA:</strong> {{configs['IA']}}
-                            </div>
-                            <div class="mb-2">
-                                <strong>b choix designe:</strong> {{configs['bChoixDesign']}}
-                            </div>
-                            <div class="mb-2">
-                                <strong>Nom Config:</strong> {{configs['NomConfig']}}
-                            </div>
-                        </div>
-                    </div>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-6">Nombre de photos:</dt>
+                        <dd class="col-sm-6">{{photomatons['NbPhoto']}}</dd>
+
+                        <dt class="col-sm-6">Format par défaut:</dt>
+                        <dd class="col-sm-6">{{photomatons['FormatDefaut']}}</dd>
+
+                        <dt class="col-sm-6">Temps prise entre chaque photo:</dt>
+                        <dd class="col-sm-6">{{photomatons['TPECP']}}</dd>
+
+                        <dt class="col-sm-6">Print:</dt>
+                        <dd class="col-sm-6">{{photomatons['print']}}</dd>
+                    </dl>
                 </div>
             </div>
         </div>
         {% endfor %}
-        <div class="col-12 text-end mt-2">
-            <a class="btn btn-primary" href="{{url_for('add')}}">
-                <i class="fa-solid fa-plus-square me-1"></i> Ajouter Configuration
+    </div>
+
+    <!-- Configuration Table -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Configurations</h5>
+            <a class="btn btn-sm btn-primary" href="{{url_for('add')}}">
+                <i class="fas fa-plus-square me-1"></i> Add
             </a>
         </div>
-    </div>
-</div>
-
-<!-- Photomaton Info -->
-<div class="infos-photomaton mt-4">
-    <div class="row">
-        {% for photomatons in photomaton %}
-        <div class="col-md-6 mb-4">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">{{ photomatons['Nom'] }}</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-6">
-                            <div class="mb-2">
-                                <strong>Nombre de photos:</strong> {{photomatons['NbPhoto']}}
-                            </div>
-                            <div class="mb-2">
-                                <strong>Format par défaut:</strong> {{photomatons['FormatDefaut']}}
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="mb-2">
-                                <strong>Temps prise entre chaque photo:</strong> {{photomatons['TPECP']}}
-                            </div>
-                            <div class="mb-2">
-                                <strong>Print:</strong> {{photomatons['print']}}
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>bDefault</th>
+                            <th>Bkpimg</th>
+                            <th>Bkp Path</th>
+                            <th>Date Debut</th>
+                            <th>Date fin</th>
+                            <th>Nombres de poses</th>
+                            <th>IA</th>
+                            <th>b choix designe</th>
+                            <th>Nom Config</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for configs in config %}
+                        <tr class="{% if configs['bDefault'] == 1 %}table-primary{% endif %}">
+                            <td>
+                                {% if configs['bDefault'] == 1 %}
+                                <div class="mb-3 form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault" checked disabled>
+                                </div>
+                                {% else %}
+                                <div class="mb-3 form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault" disabled>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if configs['Bkpimg'] == 1 %}
+                                <div class="mb-3 form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault" checked disabled>
+                                </div>
+                                {% else %}
+                                <div class="mb-3 form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault" disabled>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>{{configs['BkpPath']}}</td>
+                            <td>{{configs['dtDebut']}}</td>
+                            <td>{{configs['dtFin']}}</td>
+                            <td>{{configs['nbPOSES']}}</td>
+                            <td>
+                                {% if configs['IA'] == 1 %}
+                                <div class="mb-3 form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault" checked disabled>
+                                </div>
+                                {% else %}
+                                <div class="mb-3 form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault" disabled>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if configs['bChoixDesign'] == 1 %}
+                                <div class="mb-3 form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault" checked disabled>
+                                </div>
+                                {% else %}
+                                <div class="mb-3 form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault" disabled>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>{{configs['NomConfig']}}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    {% if configs['bDefault'] != 1 %}
+                                    <a class="btn" href="{{url_for('delete', config_id = configs['ID'])}}" onclick="return delete_alert()">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                    {% endif %}
+                                    <a class="btn" href="{{url_for('edit_configuration', config_id=configs['ID'])}}">
+                                        <i class="fas fa-pen"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
-        {% endfor %}
     </div>
-</div>
-    <div class="Photos">
-        <div class="show-photos-header"><p>Logs des photos</p></div>
-        {% for photos in photo %}
-            <div class="show-photos">
-                <a class="show-a" href="{{url_for('photo', photo_id = photos['ID'])}}">
-                    <h2>{{photos['Date']}}</h2>
-                </a>
-            </div>
-        {% endfor %}
-    </div>
+<div class="Photos">
+    <div class="show-photos-header"><p>Logs des photos</p></div>
+    {% for photos in photo %}
+        <div class="show-photos">
+            <a class="show-a" href="{{url_for('photo', photo_id = photos['ID'])}}">
+                <h2>{{photos['Date']}}</h2>
+            </a>
+        </div>
+    {% endfor %}
 </div>
 {% endblock %}

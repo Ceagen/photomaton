@@ -74,41 +74,89 @@ def printer(photo_id, filename):
         return "Printing started", 200
     else:
         return "Printing failed", 500
-    
+
 @app.route('/add', methods=['GET', 'POST'])
 def add():
     if request.method == 'POST':
-        if request.form['checkBdefault'] == '1':
-            Insert(
-                0,
-                request.form['Bkpimg'],
-                request.form['BkpPath'],
-                request.form['nbPOSES'],
-                request.form['IA'],
-                request.form['bChoixDesign'],
-                request.form['NomConfig']
-            )
+        form = request.form
+
+        # Get checkbox values: default to '0' if not present
+        key = (
+            form.get('checkBdefault', '0'),
+            form.get('Bkpimg', '0'),
+            form.get('IA', '0'),
+            form.get('bChoixDesign', '0')
+        )
+
+        switch = {
+            ('0', '0', '0', '0'): lambda: Insert(0, 0, form['BkpPath'], form['nbPOSES'], 0, 0, form['NomConfig']),
+            ('1', '0', '0', '0'): lambda: Insert(1, 0, form['BkpPath'], form['nbPOSES'], 0, 0, form['NomConfig']), 
+            ('0', '1', '0', '0'): lambda: Insert(0, 1, form['BkpPath'], form['nbPOSES'], 0, 0, form['NomConfig']),
+            ('0', '0', '1', '0'): lambda: Insert(0, 0, form['BkpPath'], form['nbPOSES'], 1, 0, form['NomConfig']),
+            ('0', '0', '0', '1'): lambda: Insert(0, 0, form['BkpPath'], form['nbPOSES'], 0, 1, form['NomConfig']),
+            ('1', '1', '1', '1'): lambda: Insert(1, 1, form['BkpPath'], form['nbPOSES'], 1, 1, form['NomConfig']),
+            ('0', '0', '1', '1'): lambda: Insert(0, 0, form['BkpPath'], form['nbPOSES'], 1, 1, form['NomConfig']),
+            ('0', '1', '1', '1'): lambda: Insert(0, 1, form['BkpPath'], form['nbPOSES'], 1, 1, form['NomConfig']),
+            ('1', '0', '1', '1'): lambda: Insert(1, 0, form['BkpPath'], form['nbPOSES'], 1, 1, form['NomConfig']),
+            ('1', '1', '0', '1'): lambda: Insert(1, 1, form['BkpPath'], form['nbPOSES'], 0, 1, form['NomConfig']),
+            ('1', '1', '1', '0'): lambda: Insert(1, 1, form['BkpPath'], form['nbPOSES'], 1, 0, form['NomConfig']),
+            ('1', '0', '0', '1'): lambda: Insert(1, 0, form['BkpPath'], form['nbPOSES'], 0, 1, form['NomConfig']),
+            ('0', '1', '1', '0'): lambda: Insert(0, 1, form['BkpPath'], form['nbPOSES'], 1, 0, form['NomConfig']),
+            ('0', '1', '0', '1'): lambda: Insert(0, 1, form['BkpPath'], form['nbPOSES'], 0, 1, form['NomConfig']),
+            ('1', '0', '1', '0'): lambda: Insert(1, 0, form['BkpPath'], form['nbPOSES'], 1, 0, form['NomConfig']),
+            ('1', '1', '0', '0'): lambda: Insert(1, 1, form['BkpPath'], form['nbPOSES'], 0, 0, form['NomConfig']),
+            # You can add more combinations if needed
+        }
+
+        # Execute matching case or return error/fallback
+        action = switch.get(key)
+        if action:
+            action()
             return redirect(url_for('index'))
-    return render_template('create.html', name = name)
+        else:
+            return render_template('create.html', error="Invalid combination")
+    return render_template('create.html', name=name)
+
 
 @app.route('/<int:config_id>/edit_configuration', methods=['GET', 'POST'])
 def edit_configuration(config_id):
     if request.method == 'POST':
-        update(
-            request.form['checkBdefault'],
-            request.form['Bkpimg'],
-            request.form['BkpPath'],
-            request.form['dtDebut'],
-            request.form['dtFin'],
-            request.form['nbPOSES'],
-            request.form['IA'],
-            request.form['bChoixDesign'],
-            request.form['NomConfig'],
-            config_id
+        form = request.form
+
+        # Get checkbox values: default to '0' if not present
+        key = (
+            form.get('checkBdefault', '0'),
+            form.get('Bkpimg', '0'),
+            form.get('IA', '0'),
+            form.get('bChoixDesign', '0')
         )
-        if request.form['checkBdefault'] == '1':
-            update_bdefault(config_id)
-        return redirect(url_for('index'))
+        switch = {
+            ('0', '0', '0', '0'): lambda: update(0, 0, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 0, 0, form['NomConfig'], config_id),
+            ('1', '0', '0', '0'): lambda: update(1, 0, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 0, 0, form['NomConfig'], config_id), 
+            ('0', '1', '0', '0'): lambda: update(0, 1, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 0, 0, form['NomConfig'], config_id),
+            ('0', '0', '1', '0'): lambda: update(0, 0, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 1, 0, form['NomConfig'], config_id),
+            ('0', '0', '0', '1'): lambda: update(0, 0, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 0, 1, form['NomConfig'], config_id),
+            ('1', '1', '1', '1'): lambda: update(1, 1, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 1, 1, form['NomConfig'], config_id),
+            ('0', '0', '1', '1'): lambda: update(0, 0, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 1, 1, form['NomConfig'], config_id),
+            ('0', '1', '1', '1'): lambda: update(0, 1, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 1, 1, form['NomConfig'], config_id),
+            ('1', '0', '1', '1'): lambda: update(1, 0, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 1, 1, form['NomConfig'], config_id),
+            ('1', '1', '0', '1'): lambda: update(1, 1, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 0, 1, form['NomConfig'], config_id),
+            ('1', '1', '1', '0'): lambda: update(1, 1, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 1, 0, form['NomConfig'], config_id),
+            ('1', '0', '0', '1'): lambda: update(1, 0, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 0, 1, form['NomConfig'], config_id),
+            ('0', '1', '1', '0'): lambda: update(0, 1, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 1, 0, form['NomConfig'], config_id),
+            ('0', '1', '0', '1'): lambda: update(0, 1, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 0, 1, form['NomConfig'], config_id),
+            ('1', '0', '1', '0'): lambda: update(1, 0, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 1, 0, form['NomConfig'], config_id),
+            ('1', '1', '0', '0'): lambda: update(1, 1, form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], 0, 0, form['NomConfig'], config_id),
+            # You can add more combinations if needed
+        }
+
+        # Execute matching case or return error/fallback
+        action = switch.get(key)
+        if action:
+            action()
+            return redirect(url_for('index'))
+        else:
+            return render_template('create.html', error="Invalid combination")
 
     config = get_all_configuration_from_id(config_id)
     design = get_design_linked_with_config(config_id)
