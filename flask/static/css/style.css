@@ -108,8 +108,10 @@ input{
 .index-div-main{
     display: grid;
     justify-content: center;
+    place-items: center;
     gap: 30px;
     margin-top: 30px;
+    min-height: 100vh;
 }
 .intro-header{
     font-family: 'DecomangHold', sans-serif;

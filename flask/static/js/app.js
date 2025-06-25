@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, false);
     });
 
-    const ajout = document.querySelector('#ajout')
+    /*const ajout = document.querySelector('#ajout')
     const mod = document.querySelector('#mod')
     const supp = document.querySelector('#supp')
     const idDesign = document.querySelector('.idDesign')
@@ -80,7 +80,87 @@ document.addEventListener('DOMContentLoaded', () => {
         ajout.checked = false
         mod.checked = false
     }
-    })
+    })*/
+
+    document.querySelectorAll('.layer-table').forEach(td => {
+        const container = document.querySelector('.container'); // selects the div
+        const configId = container.dataset.configId;  // reads data-config-id attribute as a string
+        td.addEventListener('click', () => {
+            if (td.querySelector('input')) return;  // Already editing
+
+            const currentText = td.textContent.trim();
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = currentText;
+            input.style.width = '100%';
+
+            td.textContent = '';
+            td.appendChild(input);
+            input.focus();
+
+            // Save changes and remove input, replace with new text
+            function save() {
+              const newValue = input.value;
+                td.textContent = newValue;
+
+                const row = td.parentElement; // Get the parent <tr> of the current <td>
+                const rowId = row.dataset.id; // Get the row ID from the data-id attribute
+
+                // Read values from all relevant columns
+                const imagePath = row.children[0].textContent.trim();
+                const posX = row.children[1].textContent.trim();
+                const posY = row.children[2].textContent.trim();
+                const idDesign = row.children[3].textContent.trim();
+
+                // Send updated values to the server
+                fetch(`/${configId}/edit_configuration`, {
+                    method: 'POST',
+                    headers: {
+                    'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                    id: rowId,
+                    imagePath: imagePath,
+                    posX: posX,
+                    posY: posY,
+                    idDesign: idDesign
+                    })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                    console.log("Update successful");
+                    } else {
+                    console.error("Update failed:", data.error);
+                    }
+                });
+            }
+
+            // Cancel editing and revert to original text
+            /*function cancel() {
+            td.textContent = currentText;
+            }*/
+
+            input.addEventListener('focus', () => {
+            //save();
+            td.textContent = input.value; 
+            });
+
+            /*input.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                save();
+                input.blur();  // Close keyboard on mobile after save
+            }
+            else if (e.key === 'Escape') {
+                // Optional: cancel edit on desktop Escape
+                cancel();
+                input.blur();
+            }
+            });*/
+        });
+    });
 
 
 });

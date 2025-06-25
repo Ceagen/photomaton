@@ -288,3 +288,17 @@ def get_layers(id):
         print(f"There was an error: {e}")
     finally:
         conn.close()
+
+def update_layer(imgP,posX,posY,iddesign,id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""UPDATE LAYER
+                       SET ImagePath = ?, PosX = ?, PosY = ?, ID_DESIGN = ?
+                       WHERE ID = ?""", (imgP,posX,posY,iddesign,id,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
