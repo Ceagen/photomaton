@@ -1,29 +1,39 @@
 import sqlite3
 import logging
-import psutil
 import datetime
 import os
-from werkzeug.exceptions import abort
-import sqlite3
 
-#Database
-CONNEXION = sqlite3.connect('booth.db')
 #Globals
 ID_BOOTH = 0
 
-def closeConnexion():
-    CONNEXION.close()
-    logging.info("Connexion à la base de données fermée.")
+#recupération de la directory absolue de la base
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
+#récupération du chemin du dossier qui contiens les dossiers qui contiens les photos
+BASE_CAPTURE_FOLDER = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), '.', 'base', 'captures')
+)
+
+#acces a la directory de la base
+db_path = os.path.join(BASE_DIR, '.', 'base', 'booth.db')
+
+db_path = os.path.normpath(db_path)
+
+#connection a la base données
+def get_db_connection():
+	conn = sqlite3.connect(db_path)
+	conn.row_factory = sqlite3.Row
+	return conn
 
 def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux manière différente
     #1er manière est d'appeler la fonction cree table de cette manière creeTable(connexion)
     #2ème est de l'appeler mais avec des données à inserer dans la base de données
-    cursor = CONNEXION.cursor()
+    conn = get_db_connection()
+    cursor = conn.cursor()
 
     try:
 
-        ligneTable = check_if_table_exist(CONNEXION,'PHOTOMATON')
+        ligneTable = check_if_table_exist(conn,'PHOTOMATON')
         if not ligneTable:
             # Création des tables
             cursor.execute("""
@@ -97,13 +107,14 @@ def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux m
                 FOREIGN KEY (ID_DESIGN) REFERENCES DESIGN(ID)
             );
             """)
-            CONNEXION.commit()
+            conn.commit()
             logging.info("Les tables ont été créées avec succès.")
     except sqlite3.Error as e:
         logging.error(f"Les tables n'ont pas pu être créées : {e}")
 
 def insertIntoTable(table,values):
-    cursor = CONNEXION.cursor()
+    conn = get_db_connection()
+    cursor = conn.cursor()
     try:
         if table == "PHOTO":
             cursor.execute(
@@ -132,7 +143,7 @@ def insertIntoTable(table,values):
             )
         else:
             raise ValueError(f"Table '{table}' non reconnue.")
-        CONNEXION.commit()
+        conn.commit()
  
         logging.info(f"Données insérées avec succès dans la table {table}.")
     except sqlite3.Error as e:
@@ -140,7 +151,8 @@ def insertIntoTable(table,values):
 
 def loadConfig(CONFIG, NOM_BOOTH):
     global ID_BOOTH
-    cursor = CONNEXION.cursor()
+    conn = get_db_connection()
+    cursor = conn.cursor()
     cursor.execute("SELECT * FROM PHOTOMATON")
     
     #si aucune donnnée on va créer les infos dans la bdd.
@@ -191,7 +203,8 @@ def loadConfig(CONFIG, NOM_BOOTH):
 
 def initConfig(CONFIG, NOM_BOOTH):
     logging.info("Création config par défaut issue du fichier json sur la machine")
-    cursor = CONNEXION.cursor()
+    conn = get_db_connection()
+    cursor = conn.cursor()
     cursor.execute(
         "INSERT INTO PHOTOMATON (Nom, FormatDefaut, TPECP, bPRINT, bLEDSTRIP, bROTATE_MATRIX, bANALOG_READ) VALUES (?, ?, ?, ?, ?, ?, ?)",
         (NOM_BOOTH, CONFIG["format"], CONFIG["photo_count"], CONFIG["print"], CONFIG["ledstrip"], CONFIG["analog_read"], CONFIG["rotate_matrix"])
@@ -227,12 +240,13 @@ def initConfig(CONFIG, NOM_BOOTH):
         cursor.execute("INSERT INTO LAYER (ImagePath, PosX, PosY, ID_DESIGN) VALUES (?, ?, ?, ?)",
                 (layer["img"], layer["x"], layer["y"], IDDESIGN))
 
-    CONNEXION.commit()
+    conn.commit()
 
 
 def refreshConfig(CONFIG):
     global ID_BOOTH
-    cursor = CONNEXION.cursor()
+    conn = get_db_connection()
+    cursor = conn.cursor()
     cursor.execute("SELECT * FROM PHOTOMATON")
     
     #si aucune donnnée on va créer les infos dans la bdd.
@@ -300,104 +314,7 @@ def refreshConfig(CONFIG):
         }
 
     return IDDESIGN
-def insertPhoto(IDDESIGN, values):
-    global ID_BOOTH
-    cursor = CONNEXION.cursor()
-    try:
-        cursor.execute("INSERT INTO PHOTO (ID_PHOTOMATON, ID_DESIGN, ModePaiement, Repertoire) VALUES (?, ?, ?, ?)", (ID_BOOTH, IDDESIGN, *values))
-        CONNEXION.commit()
-    except sqlite3.Error as e:
-        logging.error(f"Erreur insert photo : {e}")
 
-def is_script_running(script_name='mainCopy.py'): #fonction qui nous permet de verifier si le programme mainCopy est en train d'être executer
-    for proc in psutil.process_iter(['pid','cmdline']):
-        try:
-            if any(script_name in arg for arg in proc.info['cmdline']):
-                return True
-        except (psutil.NoSuchProcess,psutil.AccessDenied):
-            continue
-    return False
-
-def getIdphoto(Connexion):
-    cursor = Connexion.cursor()
-    cursor.execute("SELECT MAX(IdPhoto) FROM PHOTO")
-    result = cursor.fetchone()[0]
-    #next_id = (result[0] or 0) + 1 # handles NULL case
-    return result
-
-def getIdConf(connexion):
-    cursor = connexion.cursor()
-    cursor.execute("SELECT MAX(IdConf) FROM CONFIGURATION")
-    result = cursor.fetchone()[0]
-    return result
-
-def getNom(connexion,Id):
-    cursor = connexion.cursor()
-    cursor.execute("SELECT Nom FROM PHOTOMATON WHERE Nom ='"+ Id+"'")
-    result = cursor.fetchone()[0]
-    return result
-def getIdPhotoM(connexion):
-    cursor = connexion.cursor()
-    cursor.execute("SELECT MAX(IdphotoM) FROM PHOTOMATON")
-    result = cursor.fetchone()[0]
-    return result
-
-def check_if_table_exist(connexion,table):
-    cursor = connexion.cursor()
-
-    # Query to check if the table exists
-    cursor.execute("""
-        SELECT name FROM sqlite_master 
-        WHERE type='table' AND name=?;
-    """, (table,))
-
-    # Fetch result
-    table_exists = cursor.fetchone()
-
-    return table_exists
-
-"""
-def main():
-    while True:
-        if is_script_running():
-            connexion = sqlite3.connect('booth.db')  #connexion la SGDB, BDD nommé (booth.db)
-
-            if CB_inte
-            
-            connexion.close()  #fermeture de la connexion a la base de données.
-    return 0  #permet de casser la boucle infinie de while True
-
-if __name__ == "__main__":  #permet de faire marcher un code que quand c'est éxécuter, pas quand elle est importé.
-    main()
-
-
-
-
-    if GPIO.input(COIN_PIN) == GPIO.LOW: #verifie si le paiement à été fait par espèce et insere dans la base données espèce
-"""
-
-#recupération de la directory absolue de la base
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-#récupération du chemin du dossier qui contiens les dossiers qui contiens les photos
-BASE_CAPTURE_FOLDER = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), '.', 'base', 'captures')
-)
-
-#connection a la base données
-def get_db_connection():
-	conn = sqlite3.connect('booth.db')
-	conn.row_factory = sqlite3.Row
-	return conn
-
-#fonction qui va permettre a la recupération des données en fonction de la parametre
-def get_photoId(photo_id):
-	conn = get_db_connection()
-	Id = conn.execute("SELECT * FROM PHOTO WHERE IdPhoto = ?", (photo_id,)).fetchone()
-	conn.close()
-	if Id is None:
-		abort(404)
-	return Id
 
 #fonction qui va recuperer le chemin insérer dans la base données afin qu'on puisse accéder aux photos
 def get_folder_name_from_db(photo_id):
