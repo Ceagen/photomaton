@@ -3,132 +3,118 @@
 {% block title %}{{name}}{% endblock %}
 
 {% block body %}
-    <div class="container min-vh-100 d-flex justify-content-center align-items-center" data-config-id="{{config_id}}">
-  <div class="parent w-100 p-4 bg-white rounded" style="max-width: 900px;">
-    <form method="post" id="formEdit_config" class="row g-3 needs-validation" novalidate>
-      <div class="row">
-        <!-- Left Column -->
-        <div class="col-md-6">
-          <!-- bDefault -->
-          <div class="mb-3 form-check form-switch">
-            <input class="form-check-input" type="checkbox" role="switch" name="checkBdefault" value="1" id="flexCheckDefault">
-            <label class="form-check-label" for="flexCheckDefault">bDefault</label>
+  <div class="container min-vh-100 d-flex justify-content-center align-items-center" data-config-id="{{config_id}}">
+    <div class="parent w-100 p-4 bg-white rounded" style="max-width: 900px;">
+      <form method="post" id="formEdit_config" class="row g-3 needs-validation" novalidate>
+        <div class="row">
+          <!-- Left Column -->
+          <div class="col-md-6">
+            <!-- bDefault -->
+            <div class="mb-3 form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" name="checkBdefault" value="1" id="flexCheckDefault">
+              <label class="form-check-label" for="flexCheckDefault">bDefault</label>
+            </div>
+
+            <!-- Bkpimg -->
+            <div class="mb-3 form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" id="BkpimgSwitch" name="Bkpimg" value="1">
+              <label class="form-check-label" for="BkpimgSwitch">Bkpimg</label>
+            </div>
+
+            <!-- Bkp Path -->
+            <div class="mb-3">
+              <label for="BkpPath" class="form-label">Bkp Path</label>
+              <input class="form-control" id="BkpPath" type="text" name="BkpPath" value="{{ config['BkpPath'] }}" required>
+              <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
+            </div>
+
+            <!-- Date Début -->
+            <div class="mb-3">
+              <label for="dtDebut" class="form-label">Date Début</label>
+              <input class="form-control" id="dtDebut" type="datetime-local" name="dtDebut" value="{{ config['dtDebut'] }}" required>
+              <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
+            </div>
           </div>
 
-          <!-- Bkpimg -->
-          <div class="mb-3 form-check form-switch">
-            <input class="form-check-input" type="checkbox" role="switch" id="BkpimgSwitch" name="Bkpimg" value="1">
-            <label class="form-check-label" for="BkpimgSwitch">Bkpimg</label>
-          </div>
+          <!-- Right Column -->
+          <div class="col-md-6">
+            <!-- Date Fin -->
+            <div class="mb-3">
+              <label for="dtFin" class="form-label">Date Fin</label>
+              <input class="form-control" id="dtFin" type="datetime-local" name="dtFin" value="{{ config['dtFin'] }}" required>
+              <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
+            </div>
 
-          <!-- Bkp Path -->
-          <div class="mb-3">
-            <label for="BkpPath" class="form-label">Bkp Path</label>
-            <input class="form-control" id="BkpPath" type="text" name="BkpPath" value="{{ config['BkpPath'] }}" required>
-            <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
-          </div>
+            <!-- Nombre de poses -->
+            <div class="mb-3">
+              <label for="nbPOSES" class="form-label">Nombre de poses</label>
+              <input class="form-control" id="nbPOSES" type="text" name="nbPOSES" value="{{ config['nbPOSES'] }}" required>
+              <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
+            </div>
 
-          <!-- Date Début -->
-          <div class="mb-3">
-            <label for="dtDebut" class="form-label">Date Début</label>
-            <input class="form-control" id="dtDebut" type="datetime-local" name="dtDebut" value="{{ config['dtDebut'] }}" required>
-            <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
+            <!-- IA -->
+            <div class="mb-3 form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" id="IASwitch" name="IA" value="1">
+              <label class="form-check-label" for="IASwitch">IA</label>
+            </div>
+
+            <!-- b choix designé -->
+            <div class="mb-3 form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" id="DesignSwitch" name="bChoixDesign" value="1">
+              <label class="form-check-label" for="DesignSwitch">b choix design</label>
+            </div>
+
+            <!-- Nom Config -->
+            <div class="mb-3">
+              <label for="NomConfig" class="form-label">Nom Config</label>
+              <input class="form-control" id="NomConfig" type="text" name="NomConfig" value="{{ config['NomConfig'] }}" required>
+              <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
+            </div>
           </div>
         </div>
-
-        <!-- Right Column -->
-        <div class="col-md-6">
-          <!-- Date Fin -->
-          <div class="mb-3">
-            <label for="dtFin" class="form-label">Date Fin</label>
-            <input class="form-control" id="dtFin" type="datetime-local" name="dtFin" value="{{ config['dtFin'] }}" required>
-            <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
-          </div>
-
-          <!-- Nombre de poses -->
-          <div class="mb-3">
-            <label for="nbPOSES" class="form-label">Nombre de poses</label>
-            <input class="form-control" id="nbPOSES" type="text" name="nbPOSES" value="{{ config['nbPOSES'] }}" required>
-            <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
-          </div>
-
-          <!-- IA -->
-          <div class="mb-3 form-check form-switch">
-            <input class="form-check-input" type="checkbox" role="switch" id="IASwitch" name="IA" value="1">
-            <label class="form-check-label" for="IASwitch">IA</label>
-          </div>
-
-          <!-- b choix designé -->
-          <div class="mb-3 form-check form-switch">
-            <input class="form-check-input" type="checkbox" role="switch" id="DesignSwitch" name="bChoixDesign" value="1">
-            <label class="form-check-label" for="DesignSwitch">b choix designé</label>
-          </div>
-
-          <!-- Nom Config -->
-          <div class="mb-3">
-            <label for="NomConfig" class="form-label">Nom Config</label>
-            <input class="form-control" id="NomConfig" type="text" name="NomConfig" value="{{ config['NomConfig'] }}" required>
-            <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
-          </div>
+        <!-- Submit Button -->
+        <div class="col-12 mt-4">
+          <button class="btn" type="submit" onclick="save()">Modifier</button>
         </div>
-      </div>
-      <!-- Submit Button -->
-      <div class="col-12 mt-4">
-        <button class="btn" type="submit" onclick="save()">Modifier</button>
-      </div>
-    </form>
-          <!-- Designs Table -->
-      <div class="mt-4">
-        <h3>Designs Associés</h3>
-        <table class="table table-bordered table-hover">
-          <thead>
-            <tr>
-              <th>NomDesign</th>
-              <th>Format</th>
-              <th>Background</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for design in designs %}
+      </form>
+        <!-- Designs Table -->
+        <div class="mt-4">
+          <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Designs Associés</h5>
+            <a class="btn btn-sm btn-primary" href="{{url_for('addDesign', config_id = config_id)}}">
+                <i class="fas fa-plus-square me-1"></i> Add
+            </a>
+        </div>
+          <table class="table table-bordered table-hover">
+            <thead>
               <tr>
-                <td>{{design['NomDesign']}}</td>
-                <td>{{design['Format']}}</td>
-                <td>{{design['Background']}}</td>
+                <th>NomDesign</th>
+                <th>Format</th>
+                <th>Background</th>
               </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-
-        <!-- Layers Table -->
-        <h3>Layers</h3>
-        <table class="table table-bordered table-hover">
-          <thead>
-            <tr>
-              <th>ImagePath</th>
-              <th>PosX</th>
-              <th>PosY</th>
-              <th>ID_DESIGN</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for layer in layers %}
-              <tr data-id="{{ layer['ID'] }}">
-                <td class="layer-table">{{layer['ImagePath']}}</td>
-                <td class="layer-table">{{layer['PosX']}}</td>
-                <td class="layer-table">{{layer['PosY']}}</td>
-                <td class="layer-table">{{layer['ID_DESIGN']}}</td>
-                <td><a href=""><i class="fas fa-trash-alt"></i></a></td>
-              </tr>
-            {% endfor %}
-            <tr>
-              <td><input type="text" class="form-control" name="ImagePath" placeholder="ImagePath"></td>
-              <td><input type="number" class="form-control" name="PosX" placeholder="PosX"></td>
-              <td><input type="number" class="form-control" name="PosY" placeholder="PosY"></td>
-              <td class="idDesign"><input type="number" class="form-control" name="ID_DESIGN" placeholder="Id Design"></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {% for design in designs %}
+                <tr>
+                  <td>{{design['NomDesign']}}</td>
+                  <td>{{design['Format']}}</td>
+                  <td>{{design['Background']}}</td>
+                  <td>
+                    <div class="btn-group btn-group-sm">
+                        <a class="icons" href="{{url_for('deleteDesign', designs_id = design['ID'])}}" onclick="return delete_alert()">
+                            <i class="fas fa-trash-alt"></i>
+                        </a>
+                        <a class="icons" href="{{url_for('Design', designs_id = design['ID'], config_id = config_id)}}">
+                            <i class="fas fa-pen"></i>
+                        </a>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </form>
+    </div>
   </div>
-</div>
 {% endblock %}
