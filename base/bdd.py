@@ -346,6 +346,14 @@ def refreshConfig(config: Config):
         }
     return IDDESIGN
 
+def insertPhoto(IDDESIGN, values):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("INSERT INTO PHOTO (ID_PHOTOMATON, ID_DESIGN, ModePaiement, Repertoire) VALUES (?, ?, ?, ?)", (ID_BOOTH, IDDESIGN, *values))
+        conn.commit()
+    except sqlite3.Error as e:
+        logging.error(f"Erreur insert photo : {e}")
 
 #fonction qui va recuperer le chemin insérer dans la base données afin qu'on puisse accéder aux photos
 def get_folder_name_from_db(photo_id):

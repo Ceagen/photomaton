@@ -342,7 +342,7 @@ def save_ia_image(capture_path, index, prompt):
 
 def threadIA(capture_uuid, id):
     CAPTURE_PATH = Path(CAPTURE_FOLDER, str(capture_uuid))
-    
+    print(CONFIG.prompts)
     # choix 
     if CONFIG.analog_read:
         pose = 0
@@ -408,7 +408,7 @@ def capture_to_montage(capture_uuid):
         
     logging.info("FORMAT=" + str(FORMAT))
 
-    for i in range(PHOTO_COUNT):
+    for i in range(CONFIG.photo_count):
         # Récupère l'image normale
         img_path = Path(CAPTURE_PATH, f"{i}.jpg")
         img = Image.open(img_path)
@@ -426,8 +426,8 @@ def capture_to_montage(capture_uuid):
     
     if CONFIG.bkpimg:
         for idx, img_ia in enumerate(images_ia):
-            img.save(Path(BKP_PATH, f"{capture_uuid}_{idx+1}.jpg"), quality=95)
-            img_ia.save(Path(BKP_PATH, f"{capture_uuid}_{idx+1}NB.jpg"), quality=95)
+            img.save(Path(CONFIG.bkp_path, f"{capture_uuid}_{idx+1}.jpg"), quality=95)
+            img_ia.save(Path(CONFIG.bkp_path, f"{capture_uuid}_{idx+1}NB.jpg"), quality=95)
 
     if FORMAT == "2xPaysage":
         images = [img.rotate(90, expand=True) for img in images]
@@ -463,9 +463,9 @@ def capture_to_montage(capture_uuid):
     # Ajout des marges 
     PROCESS_FILE_MARGIN.paste(PROCESS_FILE_BACKGROUND, (MARGIN['x'], MARGIN['y']))
     PROCESS_FILE_MARGIN.save(Path(CAPTURE_PATH, "print.jpg"), quality=95)
-    if BKPIMG:
-        PROCESS_FILE_MARGIN.save(Path(BKP_PATH, f"{capture_uuid}_print.jpg"), quality=95)
-    
+    if CONFIG.bkpimg:
+        PROCESS_FILE_MARGIN.save(Path(CONFIG.bkp_path, f"{capture_uuid}_print.jpg"), quality=95)
+
     #Fermeture ressources
     mask.close()
     PROCESS_FILE_MARGIN.close()
