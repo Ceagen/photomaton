@@ -7,7 +7,6 @@ import datetime
 from datetime import date
 import sys
 from PIL import Image, ImageDraw, ImageFont
-import cups
 from tempfile import mktemp
 import logging
 from pathlib import Path
@@ -49,6 +48,9 @@ from adafruit_ads1x15.analog_in import AnalogIn
 import sqlite3
 import bdd as bdd
 
+#printer
+import printer as printer
+
 # Pins def
 COIN_PIN = 16
 START_PIN = 20
@@ -61,14 +63,13 @@ NOM_BOOTH = os.uname().nodename
 ID_CURR_DESIGN = None
 
 # constants
-PRICE = 0
 COINS_MULTI = 50
-COINS = PRICE
+COINS = 0
 WAITFORSTART = True
 START = False
 
 #Globals
-CONFIG = None
+CONFIG = bdd.Config()
 NBPIECES = 0
 CURR_LED_MATRIX = ""
 CAMERA = None
@@ -77,11 +78,10 @@ MAX7219 = None
 SERVER_ADDR = "uncanny.taile7da6.ts.net"
 SERVER_PORT = 7860
 
-global CURRENT_PATH,USB_STICK, BKPIMG, BKP_PATH, PHOTO_COUNT,PHOTO_PAUSE,VERTICAL, PROCESS_ASSETS_FOLDER
-global CAPTURE_FOLDER, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK, ADD_LOGO,PROCESS_FILE_LOGO1, PROCESS_FILE_LOGO2
-global LOGO1_POS, LOGO2_POS, PROCESS_FILE_MARGIN, PRINT, MARGIN, IA, api, DETECT_FACES
-global ADS1115, A0, A1, A2, A3, ANALOG_READ, ROTATE_MATRIX, FORMAT
-global LEDSTRIP,connNeopixel
+global CURRENT_PATH, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK
+global LOGO1_POS, LOGO2_POS, PROCESS_FILE_MARGIN, MARGIN, IA, api, DETECT_FACES
+global ADS1115, A0, A1, A2, A3, FORMAT
+global connNeopixel
 connNeopixel= None
 
 CURRENT_PATH = os.path.dirname(os.path.abspath(__file__))
@@ -157,14 +157,14 @@ def capture(camera):
     logging.info("Capture - Start shooting - " + str(capture_uuid))
     nextShot = time.time()
     current = nextShot
-    for image_index in range(PHOTO_COUNT):
+    for image_index in range(CONFIG.photo_count):
         logging.info("Shot " + str(image_index))
         filename = str(image_index) + ".jpg"
         target = os.path.join(CAPTURE_PATH, filename)
         
         #countdown
         MAX7219.clear()
-        for second in reversed(range(1,PHOTO_PAUSE + 1)):
+        for second in reversed(range(1, CONFIG.photo_pause + 1)):
             MAX7219.clear()
             with canvas(MAX7219) as draw:
                 text(draw, (1, 1), str(second), fill="white", font=proportional(CP437_FONT))
@@ -377,11 +377,11 @@ def threadIA(capture_uuid, id):
             pose = getPotPosition(ADS.P3)
         pose = 10 - pose
         lettres = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K']
-        save_ia_image(CAPTURE_PATH, id, CONFIG["prompts"][str(id+1)+ str(lettres[pose])])
+        save_ia_image(CAPTURE_PATH, id, CONFIG.prompts[str(id+1)+ str(lettres[pose])])
     else:
         # mode alÃ©atoire
         lettres = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K']
-        save_ia_image(CAPTURE_PATH, id, CONFIG["prompts"][str(id+1)+ str(random.choice(lettres))])
+        save_ia_image(CAPTURE_PATH, id, CONFIG.prompts[str(id+1)+ str(random.choice(lettres))])
 
 
 
@@ -445,7 +445,7 @@ def capture_to_montage(capture_uuid):
 
     mask = PROCESS_FILE_MASK.resize(images[0].size).convert("L")
     
-    if BKPIMG:
+    if CONFIG.bkpimg:
         for idx, img_ia in enumerate(images_ia):
             img.save(Path(BKP_PATH, f"{capture_uuid}_{idx+1}.jpg"), quality=95)
             img_ia.save(Path(BKP_PATH, f"{capture_uuid}_{idx+1}NB.jpg"), quality=95)
@@ -474,7 +474,7 @@ def capture_to_montage(capture_uuid):
             #PROCESS_FILE_BACKGROUND.paste(img_ia, (x_pos, 1262), mask)
 
     # Gestion des layers
-    layers = CONFIG["layers"]
+    layers = CONFIG.layers
     filtered_layers = [layer for layer in layers.values() if layer["format"] == FORMAT]
     for layer in filtered_layers:
         img = Image.open(Path(PROCESS_ASSETS_FOLDER, layer["img"]))
@@ -492,43 +492,6 @@ def capture_to_montage(capture_uuid):
     PROCESS_FILE_MARGIN.close()
     PROCESS_FILE_BACKGROUND.close()
     PROCESS_FILE_MARGIN.close()
-
-def print_image(capture_uuid):
-    # impression
-    #logging.info("Print Image - start")
-
-    # Set up CUPS
-    conn = cups.Connection()
-    printers = conn.getPrinters()
-    printer_name = list(printers.keys())[0]
-    cups.setUser("pi")
-
-    # Save data to a temporary file
-    CAPTURE_PATH = Path(CAPTURE_FOLDER, str(capture_uuid))
-    imgPrint = Image.open(os.path.join(CAPTURE_PATH, "print.jpg"))
-
-    output = mktemp(prefix="jpg")
-    imgPrint.save(output, format="jpeg")
-
-
-    # Options d'impression incluant le nombre de copies
-    if FORMAT == "10x15Paysage":
-        print_options = {
-            'PageSize': 'w288h432'  # 10x15
-        }
-    else:
-        print_options = {
-            'PageSize': 'w288h432-div2'  # 2 x 2x3
-        }
-    
-    print_id = conn.printFile(printer_name, output, "nofilterbooth", print_options)
-    imgPrint.close()
-    
-    logging.info("Print Image - print id: " + str(print_id))
-    # Wait until the job finishes
-    # from time import sleep
-    # while conn.getJobs().get(print_id, None):
-    # sleep(1)
 
      
 def showImg(img):
@@ -579,7 +542,7 @@ def getPotPosition(analogPin):
     
     
 def refreshStrip():
-    global ADS, connNeopixel, LEDSTRIP
+    global ADS, connNeopixel, CONFIG
     
     bClassic = GPIO.input(SELECTOR_PIN)
 
@@ -596,7 +559,7 @@ def refreshStrip():
             connNeopixel = Client(('localhost', 6000), authkey=b'neopixel')
         except ConnectionRefusedError:
             logging.error("Erreur accés serveur neopixel. Neopixel desactivé")
-            LEDSTRIP = False
+            CONFIG.ledstrip = False
         
     #time.sleep(1)
     #conn.send('close connection')
@@ -659,7 +622,7 @@ def start_interrupt(channel):
     
 def initPhotobooth():
     logging.info("initPhotobooth")
-    global CAMERA, MAX7219, TM1637, ADS1115, LEDSTRIP, connNeopixel, ROTATE_MATRIX
+    global CAMERA, MAX7219, TM1637, ADS1115, connNeopixel
     global CONFIG
     
     logging.info("initGPIO")
@@ -692,30 +655,30 @@ def initPhotobooth():
     #init config
     initConfig()
 
-    if ROTATE_MATRIX:
+    if CONFIG.rotate_matrix:
         MAX7219.rotate = 2
     
-    if ANALOG_READ:
+    if CONFIG.analog_read:
         # Initialize the I2C interface
         i2c = busio.I2C(board.SCL, board.SDA)
         ADS1115 = ADS.ADS1115(i2c)
         gains = (2 / 3, 1, 2, 4, 8, 16)
         ADS1115.gain = gains[0]
 
-    if LEDSTRIP:
+    if CONFIG.ledstrip:
         try:
             connNeopixel = Client(('localhost', 6000), authkey=b'neopixel')
         except ConnectionRefusedError:
             logging.error("Erreur accés serveur neopixel. Neopixel desactivé")
-            LEDSTRIP = False
+            CONFIG.ledstrip = False
             
         #strip = neopixel.NeoPixel(board.D12, 169)
         #strip.auto_write = False
 
-    if PRICE == 0:
+    if CONFIG.price == 0:
         TM1637.show("Free", colon=False)
     else:
-        TM1637.show(" " + str(PRICE), colon=True)
+        TM1637.show(" " + str(CONFIG.price), colon=True)
         
     GPIO.add_event_detect(COIN_PIN, GPIO.FALLING, callback=coin_interrupt)
     GPIO.add_event_detect(START_PIN, GPIO.RISING, callback=start_interrupt)
@@ -727,12 +690,11 @@ def initPhotobooth():
     
 def initConfig():
     logging.info("initConfig")
-    global CONFIG, START, WAITFORSTART, PRICE, COINS
-    global CURRENT_PATH, BKPIMG, BKP_PATH, PHOTO_COUNT,PHOTO_PAUSE,PROCESS_ASSETS_FOLDER
+    global CONFIG, START, WAITFORSTART, COINS
+    global CURRENT_PATH, PROCESS_ASSETS_FOLDER
     global CAPTURE_FOLDER, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK
-    global PROCESS_FILE_MARGIN, PRINT, MARGIN, IA, api, FORMAT
-    global LEDSTRIP, ANALOG_READ, ROTATE_MATRIX, DETECT_FACES
-    
+    global PROCESS_FILE_MARGIN, MARGIN, IA, api, FORMAT
+
     #config json
     parser = argparse.ArgumentParser(description="Read config file path")
     parser.add_argument(
@@ -744,21 +706,14 @@ def initConfig():
     args = parser.parse_args()
 
     with open(args.config, "r") as f:
-        CONFIG = json.load(f)
+        JSON = json.load(f)
 
     #init bdd
-    bdd.initBDD(CONFIG, NOM_BOOTH)
+    bdd.initBDD(NOM_BOOTH)
     #load config depuis bdd
-    CONFIG = bdd.loadConfig(CONFIG, NOM_BOOTH)
-        
-    BKPIMG = CONFIG["bkpimg"]  # store img in a folder.
-    if BKPIMG:
-        BKP_PATH = os.path.abspath(CONFIG["bkp_path"])
+    CONFIG = bdd.loadConfig(JSON, NOM_BOOTH)
 
-
-    PHOTO_COUNT = CONFIG["photo_count"]  # number of photos to take
-    PHOTO_PAUSE = CONFIG["photo_pause"]  # in seconds
-    FORMAT = CONFIG["format"] # 2xPortrait :2 strips portrait / 2xPaysage 2 strips paysage / 10x15Paysage : planche entiére 10x15cm 
+    FORMAT = CONFIG.format # 2xPortrait :2 strips portrait / 2xPaysage 2 strips paysage / 10x15Paysage : planche entiére 10x15cm 
 
     # Folder containing background
     PROCESS_ASSETS_FOLDER = Path(CURRENT_PATH, "assets/")
@@ -795,38 +750,24 @@ def initConfig():
         PROCESS_FILE_MARGIN.save(Path(PROCESS_ASSETS_FOLDER, "margin.png"))
     PROCESS_FILE_MARGIN.close()
     
-    PRINT = CONFIG["print"]
-    MARGIN = CONFIG["margin"]
+    MARGIN = {"x": 0, "y": 0}
 
     #Api serveur IA
-    IA = CONFIG["ia"]
+    IA = CONFIG.ia
     if IA:
         logging.info("connexion serveur IA")
         time.sleep(10)
         api = webuiapi.WebUIApi()
-
-        # create API client with custom host, port
         api = webuiapi.WebUIApi(host=SERVER_ADDR, port=SERVER_PORT, sampler = "Euler a")
         logging.info("Serveur IA OK")
 
-    PRINT = CONFIG["print"]
-    MARGIN = CONFIG["margin"]
-
-    #led strip module
-    LEDSTRIP = CONFIG["ledstrip"]
-    #analog reads (potentiometers for La voix de son maître)
-    ANALOG_READ = CONFIG["analog_read"]
-    ROTATE_MATRIX = CONFIG["rotate_matrix"]
-    DETECT_FACES = CONFIG["detect_faces"]
-    
-    PRICE = CONFIG["price"]
-    COINS = PRICE
-    WAITFORSTART = PRICE == 0
+    COINS = CONFIG.price
+    WAITFORSTART = CONFIG.price == 0
 
     if WAITFORSTART:
         showImg("arrow.png")
     else:
-        if CONFIG["ia"]:
+        if CONFIG.ia:
             IA = not GPIO.input(SELECTOR_PIN)
             if IA:
                 showImg("ia.png")
@@ -851,12 +792,12 @@ def main():
                 
             #refresh Segment
             currTime = time.time()
-            if PRICE > 0 and currTime - lastRefresh >= 0.5:
+            if CONFIG.price > 0 and currTime - lastRefresh >= 0.5:
                 TM1637.show(" " + str(COINS), colon=True)
                 lastRefresh = currTime
                 
             #refresgh led matrix
-            if CONFIG["ia"]:
+            if CONFIG.ia:
                 IA = not GPIO.input(SELECTOR_PIN)
                 if not WAITFORSTART and IA and CURR_LED_MATRIX != "ia.png":
                     showImg("ia.png")
@@ -867,25 +808,22 @@ def main():
                 showImg("arrow.png")
                 GPIO.output(STOP_LIGHT_PIN, True)
 
-            #check fichier de démarrage.
-            if os.path.exists("start.txt"):
-                os.remove("start.txt")
-                START = True
-
             # refresh strips
-            if LEDSTRIP:
+            if CONFIG.ledstrip:
                 refreshStrip()
                     
             if START:
                 START = False
-                WAITFORSTART = PRICE == 0
-                COINS = PRICE
+                WAITFORSTART = CONFIG.price == 0
+                COINS = CONFIG.price
 
                 #Récupération du design à appliquer.
-                FORMAT = "2xPaysage"
-                if CONFIG["bChoixDesign"]:
+                FORMAT = CONFIG.format
+                if CONFIG.bChoixDesign:
                     if not GPIO.input(SELECTOR_PIN):
                         FORMAT = "10x15Paysage"
+                    else:
+                        FORMAT = "2xPaysage"
                 ID_CURR_DESIGN = bdd.refreshConfig(CONFIG)
                 logging.info("Start sequence")
 
@@ -918,8 +856,8 @@ def main():
                 
                 output = capture_to_montage(capture_uuid)
                 
-                if PRINT:
-                    print_image(capture_uuid)
+                if CONFIG.print:
+                    printer.print_image(capture_uuid, FORMAT)
 
                 #insert photo
                 bdd.insertPhoto(ID_CURR_DESIGN,('Espèce', str(Path(CAPTURE_FOLDER, str(capture_uuid)))))
@@ -931,8 +869,8 @@ def main():
 
                 #Re init
                 START = False
-                WAITFORSTART = PRICE == 0
-                COINS = PRICE
+                WAITFORSTART = CONFIG.price == 0
+                COINS = CONFIG.price
 
                 #recreate max7219
                 CURR_LED_MATRIX=""
@@ -942,7 +880,7 @@ def main():
                 if WAITFORSTART:
                     showImg("arrow.png")
                 else:
-                    if CONFIG["ia"]:
+                    if CONFIG.ia:
                         IA = GPIO.input(SELECTOR_PIN)
                         if IA:
                             showImg("ia.png")
@@ -951,7 +889,7 @@ def main():
                     else:
                         showImg("smiley.png")
                 
-                if PRICE == 0:
+                if CONFIG.price == 0:
                     while GPIO.input(START_PIN):
                         START = False
                 
