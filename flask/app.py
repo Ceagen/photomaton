@@ -93,8 +93,7 @@ def edit_configuration(config_id):
         return redirect(url_for('index'))       
     config = get_all_configuration_from_id(config_id)
     design = get_design_linked_with_config(config_id)
-    layers = get_layers(config_id)
-    return render_template('edit_configuration.html', config=config, name = name, designs = design, layers = layers, config_id = config_id)
+    return render_template('edit_configuration.html', config=config, name = name, designs = design, config_id = config_id)
 
 @app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>', methods = ['GET', 'POST'])
 def Design(config_id, designs_id):
