@@ -61,16 +61,12 @@ def serve_image(photo_id, filename):
     else:
         return "Image not found", 404
 
-@app.route('/print/<int:photo_id>/<filename>', methods = ['GET','POST'])
-def printer(photo_id, filename):
+@app.route('/printer/<int:photo_id>', methods = ['GET','POST'])
+def printer(photo_id):
     repertoire = get_folder_name_from_db(photo_id)
     Format = get_format(photo_id)
-
     printer = print_image(repertoire,Format)
-    if printer:
-        return "Printing started", 200
-    else:
-        return "Printing failed", 500
+    return "Printing started", 200
 
 @app.route('/add', methods=['GET', 'POST'])
 def add():
@@ -122,10 +118,6 @@ def addDesign(config_id):
         insertIntoDesign(form['nomDesign'],form['format'],form['background'],config_id)
         return redirect(url_for('edit_configuration', config_id = config_id))
     return render_template('createDesign.html', name = name, config_id = config_id)
-
-@app.route('addLayer/<int:designs_id>')
-def addLayer(designs_id):
-    return render_template()
 
 @app.route('/<int:config_id>/delete')
 def delete(config_id):
