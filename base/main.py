@@ -824,7 +824,7 @@ def main():
                 capture_uuid = capture(CAMERA)
                 
                 startIA = time.time()
-                print(IA)
+
                 if IA:
                     showImg("ia.png")
                     #logging.info("Process:" + str(threading.active_count()))

@@ -69,5 +69,5 @@ def getPaperCounter():
     match = re.search(r"\d+", msg)  # Cherche le 1er nombre dans la chaîne
     if match:
         counter = int(match.group()) 
-    print("Counter: ", counter)
+
     return counter
