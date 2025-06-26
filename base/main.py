@@ -758,7 +758,7 @@ def initConfig():
     
 def main():
 
-    global START, WAITFORSTART, COINS, CAMERA, MAX7219, TM1637, NBPIECES, FORMAT, CURR_LED_MATRIX,CONFIG, IA
+    global START, WAITFORSTART, COINS, CAMERA, TM1637, NBPIECES, FORMAT, CURR_LED_MATRIX,CONFIG, IA
     
     try:
         lastRefresh = time.time()
@@ -811,20 +811,12 @@ def main():
                 ID_CURR_DESIGN = bdd.refreshConfig(CONFIG)
                 logging.info("Start sequence")
 
-                #remove interrupts
-                #GPIO.remove_event_detect(COIN_PIN)
-                #GPIO.remove_event_detect(START_PIN)
-                #GPIO.remove_event_detect(CB_PIN)
-
                 #aux lamp on
                 GPIO.output(AUX_PIN, True)
 
                 #recreate led matrix (noise from aux_pin)
                 TM1637.show("BUSY", colon=False)
                 CURR_LED_MATRIX = ""
-                MAX7219.cleanup()
-                serial = spi(port=0, device=0, gpio=noop())
-                MAX7219 = max7219(serial)
                 
                 capture_uuid = capture(CAMERA)
                 
@@ -859,9 +851,7 @@ def main():
 
                 #recreate max7219
                 CURR_LED_MATRIX=""
-                MAX7219.cleanup()
-                serial = spi(port=0, device=0, gpio=noop())
-                MAX7219 = max7219(serial)
+
                 if WAITFORSTART:
                     showImg("arrow.png")
                 else:
