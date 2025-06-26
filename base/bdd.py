@@ -539,7 +539,7 @@ def get_design_linked_with_config(id):
     finally:
         conn.close()
         
-def update_bdefault(id):
+def updateBdefault(id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
