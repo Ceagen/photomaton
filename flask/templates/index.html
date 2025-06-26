@@ -9,9 +9,6 @@
         {% for photomatons in photomaton %}
         <div class="col-lg-6 mb-4">
             <div class="card h-100 shadow-sm">
-                <div class="card-header bg-light">
-                    <h5 class="card-title mb-0">{{ photomatons['Nom'] }}</h5>
-                </div>
                 <div class="card-body">
                     <dl class="row mb-0">
                         <dt class="col-sm-6">Photos restantes:</dt>
@@ -21,9 +18,7 @@
                         <dd class="col-sm-6">{{photomatons['FormatDefaut']}}</dd>
 
                         <dt class="col-sm-6">Imprimante activée:</dt>
-                        <dd class="col-sm-6"><input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault" checked disabled>
-                            
-                            {{photomatons['bPRINT']}}</dd>
+                        <dd class="col-sm-6"><input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault" {% if photomatons['bPRINT'] == 1 %}checked{% endif %} disabled></dd>
                     </dl>
                 </div>
             </div>
