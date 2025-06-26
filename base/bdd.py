@@ -15,7 +15,7 @@ BASE_CAPTURE_FOLDER = os.path.abspath(
 )
 
 #acces a la directory de la base
-db_path = os.path.join(BASE_DIR, '.', 'base', 'booth.db')
+db_path = os.path.join(BASE_DIR, '..', 'base', 'booth.db')
 
 db_path = os.path.normpath(db_path)
 
@@ -57,13 +57,12 @@ def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux m
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS CONFIGURATION(
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                           // TODO: Ajouter nom design varchar 255
                 bDefault BOOL DEFAULT 0,
                 Prix INT,
                 Bkpimg BOOL,
                 BkpPath BOOL,
-                dtDebut DATETIME DEFAULT CURRENT_TIMESTAMP,
-                dtFin DATETIME DEFAULT CURRENT_TIMESTAMP,
+                dtDebut DATETIME DEFAULT (datetime('now', 'localtime')),
+                dtFin DATETIME DEFAULT (datetime('now', 'localtime')),
                 nbPOSES INT,
                 ID_PHOTOMATON INT,
                 IA BOOL DEFAULT 0,
@@ -75,7 +74,6 @@ def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux m
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS DESIGN(
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                           //TODO: Ajouter nom du design varchar 255
                 NomDesign VARCHAR(255)?
                 Format VARCHAR(10),
                 Background VARCHAR(10),
@@ -415,7 +413,7 @@ def update(a, b, c, d, e, f, g, h, i, ID):
     finally:
         conn.close()
 
-def Insert(a, b, c, d, e, f,g):
+def insertConfig(a, b, c, d, e, f,g):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
@@ -540,30 +538,6 @@ def insert_config(data):
     conn.close()
     return new_id
 
-
-def reset_all_bdefault_except(config_id):
-    """
-    Sets bDefault = 0 for all rows except the given config_id.
-    """
-    conn = get_db_connection()
-    c = conn.cursor()
-    c.execute("UPDATE CONFIGURATION SET bDefault = 0 WHERE ID != ?", (config_id,))
-    conn.commit()
-    conn.close()
-
-
-def set_bdefault_only_for(config_id):
-    """
-    Resets all others, sets bDefault = 1 only for the given config_id.
-    """
-    reset_all_bdefault_except(config_id)
-
-    conn = get_db_connection()
-    c = conn.cursor()
-    c.execute("UPDATE CONFIGURATION SET bDefault = 1 WHERE ID = ?", (config_id,))
-    conn.commit()
-    conn.close()
-
 def get_layers(id):
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -586,5 +560,89 @@ def update_layer(imgP,posX,posY,iddesign,id):
     except Exception as e:
         conn.rollback()
         print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+
+def updateDesign(nomDesign,format,background,id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            UPDATE DESIGN
+            SET NomDesign = ?, Format = ?, Background = ?
+            WHERE ID = ?
+        """, (nomDesign,format,background,id))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+
+def getDesignById(id, configId):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        linked = cursor.execute("SELECT * FROM DESIGN WHERE ID = ? AND ID_CONFIG = ?", (id,configId,)).fetchone()
+        return linked
+    except Exception as e:
+        print(f"There was an error: {e}")
+    finally:
+        conn.close()
+
+def delDesign(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            DELETE FROM DESIGN
+            WHERE ID = ?
+        """, (id,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur : {e}")
+    finally:
+        conn.close()
+
+def delLayer(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            DELETE FROM LAYER
+            WHERE ID_DESIGN = ?
+        """, (id,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur : {e}")
+    finally:
+        conn.close()
+
+def insertIntoDesign(nomDesign,format,background,id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            INSERT INTO DESIGN (NomDesign,Format,Background,ID_CONFIG)
+            VALUES(?,?,?,?)
+        """, (nomDesign,format,background,id,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur : {e}")
+    finally:
+        conn.close()
+
+def getConfigId(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT ID FROM CONFIGURATION WHERE ID = ?",(id,))
+        row = cursor.fetchone()
+        return row[0]
+    except Exception as e:
+        print(f"Il Y a eu une erreur: {e}")
     finally:
         conn.close()
