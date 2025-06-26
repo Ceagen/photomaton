@@ -5,6 +5,7 @@ from tempfile import mktemp
 import sys
 import os
 import logging
+import re
 
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 sys.path.append(base_path)
@@ -52,3 +53,21 @@ def print_image(capture_uuid, FORMAT):
     # from time import sleep
     # while conn.getJobs().get(print_id, None):
     # sleep(1)
+
+def getPaperCounter():
+    counter = 0
+    msg = ""
+    conn = cups.Connection()
+    printers = conn.getPrinters()
+    printer_name = list(printers.keys())[0]
+    cups.setUser("pi")
+    attr = conn.getPrinterAttributes(printer_name)
+    for key, value in attr.items():
+        if key=="marker-message":
+            msg = value
+    counter = msg
+    match = re.search(r"\d+", msg)  # Cherche le 1er nombre dans la chaîne
+    if match:
+        counter = int(match.group()) 
+    print("Counter: ", counter)
+    return counter

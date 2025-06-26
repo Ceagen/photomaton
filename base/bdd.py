@@ -84,7 +84,8 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
                 bPRINT BOOL DEFAULT 1,
                 bLEDSTRIP BOOL DEFAULT 0,
                 bROTATE_MATRIX BOOL DEFAULT 0,
-                bANALOG_READ BOOL DEFAULT 0
+                bANALOG_READ BOOL DEFAULT 0,
+                nbPhotoLeft INT DEFAULT 0
             );
             """)
 
@@ -347,11 +348,13 @@ def refreshConfig(config: Config):
         }
     return IDDESIGN
 
-def insertPhoto(IDDESIGN, values):
+def insertPhoto(IDDESIGN, paperCounter, values):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute("INSERT INTO PHOTO (ID_PHOTOMATON, ID_DESIGN, ModePaiement, Repertoire) VALUES (?, ?, ?, ?)", (ID_BOOTH, IDDESIGN, *values))
+        cursor.execute("UPDATE PHOTOMATON SET nbPhotoLeft = ? WHERE ID = ?", (paperCounter, ID_BOOTH))
+        
         conn.commit()
     except sqlite3.Error as e:
         logging.error(f"Erreur insert photo : {e}")

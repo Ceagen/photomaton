@@ -837,7 +837,7 @@ def main():
                     printer.print_image(capture_uuid, FORMAT)
 
                 #insert photo
-                bdd.insertPhoto(ID_CURR_DESIGN,('Espèce', str(Path(CAPTURE_FOLDER, str(capture_uuid)))))
+                bdd.insertPhoto(ID_CURR_DESIGN,printer.getPaperCounter(),('Espèce', str(Path(CAPTURE_FOLDER, str(capture_uuid)))))
 
                 logging.info("Done: %s seconds ---" % (time.time() - startIA))
 
