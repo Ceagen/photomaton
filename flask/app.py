@@ -112,6 +112,13 @@ def Design(config_id, designs_id):
             form['Background'],
             designs_id
         )
+        updateLayer(
+            form['imagePath'],
+            form['posX'],
+            form['posY'],
+            designs_id,
+            form['layerId']
+        )
         return redirect(url_for('edit_configuration', config_id = config_id))
     return render_template('edit_design.html',name = name, design = design, layers = layers, config_id = config_id, designs_id = designs_id)
 
@@ -123,9 +130,13 @@ def addDesign(config_id):
         return redirect(url_for('edit_configuration', config_id = config_id))
     return render_template('createDesign.html', name = name, config_id = config_id)
 
-@app.route('addLayer/<int:designs_id>')
-def addLayer(designs_id):
-    return render_template()
+@app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>/addLayer', methods = ['GET', 'POST'])
+def addLayer(designs_id, config_id):
+    if request.method == 'POST':
+        form = request.form
+        insertIntoLayer(form['imagePath'],form['posX'],form['posY'],designs_id)
+        return redirect(url_for('Design', config_id=config_id, designs_id=designs_id))
+    return render_template('createLayer.html', name = name, config_id = config_id)
 
 @app.route('/<int:config_id>/delete')
 def delete(config_id):
@@ -138,6 +149,11 @@ def deleteDesign(designs_id,config_id):
     if delete:
         delLayer(designs_id)
     return redirect(url_for('edit_configuration', config_id = config_id))
+
+@app.route('/<int:config_id>/edit_design/<int:designs_id>/delete_layer/<int:layer_id>')
+def deleteLayer(config_id,designs_id,layer_id):
+    delLayer(layer_id)
+    return redirect(url_for('Design', config_id = config_id, designs_id = designs_id, layer_id = layer_id))
 
 if __name__ == "__main__":
     app.run(debug=True)

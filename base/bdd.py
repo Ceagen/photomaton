@@ -92,7 +92,6 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS CONFIGURATION(
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                           // TODO: Ajouter nom design varchar 255
                 bDefault BOOL DEFAULT 0,
                 Prix INT,
                 Bkpimg BOOL,
@@ -110,7 +109,6 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS DESIGN(
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                           //TODO: Ajouter nom du design varchar 255
                 NomDesign VARCHAR(255)?
                 Format VARCHAR(10),
                 Background VARCHAR(10),
@@ -595,7 +593,7 @@ def get_layers(id):
     finally:
         conn.close()
 
-def update_layer(imgP,posX,posY,iddesign,id):
+def updateLayer(imgP,posX,posY,iddesign,id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
@@ -657,7 +655,7 @@ def delLayer(id):
     try:
         cursor.execute("""
             DELETE FROM LAYER
-            WHERE ID_DESIGN = ?
+            WHERE ID = ?
         """, (id,))
         conn.commit()
     except Exception as e:
@@ -693,13 +691,15 @@ def getConfigId(id):
     finally:
         conn.close()
 
-def insertIntoLayer(imagePath,posX,):
+def insertIntoLayer(imagePath,posX,posY,id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute("""
-            INSERT INTO
-        """)
+            INSERT INTO LAYER (ImagePath, PosX, PosY, ID_DESIGN)
+            VALUES (?,?,?,?)
+        """,(imagePath,posX,posY,id,))
+        conn.commit()
     except Exception as e:
         conn.rollback()
         print(f"Il y a eu une erreur: {e}")
