@@ -21,6 +21,10 @@ class Config:
         self.analog_read = False
         self.ia = False
         self.layers = {}
+        self.prompts = {}
+        self.bChoixDesign = False
+
+        
 
 #recupération de la directory absolue de la base
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -136,6 +140,18 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
                 FOREIGN KEY (ID_DESIGN) REFERENCES DESIGN(ID)
             );
             """)
+
+            cursor.execute("""
+            CREATE TABLE IF NOT EXISTS PROMPT(
+                ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                ID_PHOTOMATON INT,
+                positive VARCHAR(255),
+                negative VARCHAR(255),
+                name VARCHAR(255),
+                emplacement VARCHAR(2),
+                FOREIGN KEY (ID_PHOTOMATON) REFERENCES PHOTOMATON(ID)
+            );
+            """)
             conn.commit()
             logging.info("Les tables ont été créées avec succès.")
     except sqlite3.Error as e:
@@ -194,6 +210,15 @@ def loadConfig(JSON, NOM_BOOTH):
             "format": row[2]
         }
 
+    #chargement des prompts
+    config.prompts = {}
+    cursor.execute("SELECT ID_PHOTOMATON, positive, negative, name, emplacement FROM PROMPT WHERE ID_PHOTOMATON = ?", (ID_BOOTH,))
+    for lrow in cursor:
+        config.prompts[lrow[4]] = {
+            "positive": lrow[1],
+            "negative": lrow[2],
+            "name": lrow[3]
+        }
     return config
 
 def initConfig(CONFIG, NOM_BOOTH):
@@ -235,6 +260,11 @@ def initConfig(CONFIG, NOM_BOOTH):
         cursor.execute("INSERT INTO LAYER (ImagePath, PosX, PosY, ID_DESIGN) VALUES (?, ?, ?, ?)",
                 (layer["img"], layer["x"], layer["y"], IDDESIGN))
 
+    prompts = CONFIG["prompts"]
+    for promptId, prompt in prompts.items():
+         cursor.execute("INSERT INTO PROMPT (ID_PHOTOMATON, positive, negative, name, emplacement) VALUES (?,?, ?, ?, ?)",
+                (ID_BOOTH, prompt["positive"], prompt["negative"], prompt["name"], promptId))
+    # On commit les changements                                         
     conn.commit()
 
 
@@ -306,6 +336,14 @@ def refreshConfig(config: Config):
             "format": format
         }
 
+    #chargement des prompts
+    cursor.execute("SELECT ID_PHOTOMATON, positive, negative, name, emplacement FROM PROMPT WHERE ID_PHOTOMATON = ?", (ID_BOOTH,))
+    for lrow in cursor:
+        config.prompts[lrow[4]] = {
+            "positive": lrow[1],
+            "negative": lrow[2],
+            "name": lrow[3]
+        }
     return IDDESIGN
 
 

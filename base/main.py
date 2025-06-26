@@ -342,27 +342,6 @@ def save_ia_image(capture_path, index, prompt):
 
 def threadIA(capture_uuid, id):
     CAPTURE_PATH = Path(CAPTURE_FOLDER, str(capture_uuid))
-
-    #parser = argparse.ArgumentParser(description="Read IA config file path")
-    #parser.add_argument(
-    #    "--config",
-    #    type=str,
-    #    default=Path(CURRENT_PATH, "configIA.json"),
-    #    help="Path to the configuration file"
-    #)
-    #args = parser.parse_args()
-
-    #with open(args.config, "r") as f:
-    #    config = json.load(f)
-
-    #current_prompt = config[id]
-    #save_ia_image(CAPTURE_PATH, id, current_prompt)
-
-    # mode webui
-    #with urllib.request.urlopen("http://uncanny.taile7da6.ts.net:5000/config.json") as url:
-    #   prompts = json.load(url)
-    #    current_prompt = prompts[id]
-    #    save_ia_image(CAPTURE_PATH, id, current_prompt)
     
     # choix 
     if CONFIG.analog_read:
@@ -717,7 +696,6 @@ def initConfig():
 
     # Folder containing background
     PROCESS_ASSETS_FOLDER = Path(CURRENT_PATH, "assets/")
-    logging.info(PROCESS_ASSETS_FOLDER)
     if not PROCESS_ASSETS_FOLDER.exists():
         os.makedirs(PROCESS_ASSETS_FOLDER)
 
@@ -779,7 +757,7 @@ def initConfig():
     
 def main():
 
-    global START, WAITFORSTART, COINS, CAMERA, MAX7219, TM1637, NBPIECES, FORMAT, CURR_LED_MATRIX,CONFIG
+    global START, WAITFORSTART, COINS, CAMERA, MAX7219, TM1637, NBPIECES, FORMAT, CURR_LED_MATRIX,CONFIG, IA
     
     try:
         lastRefresh = time.time()
@@ -850,6 +828,7 @@ def main():
                 capture_uuid = capture(CAMERA)
                 
                 startIA = time.time()
+                print(IA)
                 if IA:
                     showImg("ia.png")
                     #logging.info("Process:" + str(threading.active_count()))
