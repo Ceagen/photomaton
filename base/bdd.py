@@ -4,7 +4,7 @@ import datetime
 import os
 
 #Globals
-ID_BOOTH = 0
+IDBOOTH = 0
 
 class Config:
     def __init__(self):
@@ -222,6 +222,7 @@ def loadConfig(JSON, NOM_BOOTH):
     return config
 
 def initConfig(CONFIG, NOM_BOOTH):
+    global ID_BOOTH
     logging.info("Création config par défaut issue du fichier json sur la machine")
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -229,7 +230,7 @@ def initConfig(CONFIG, NOM_BOOTH):
         "INSERT INTO PHOTOMATON (Nom, FormatDefaut, TPECP, bPRINT, bLEDSTRIP, bROTATE_MATRIX, bANALOG_READ) VALUES (?, ?, ?, ?, ?, ?, ?)",
         (NOM_BOOTH, CONFIG["format"], CONFIG["photo_count"], CONFIG["print"], CONFIG["ledstrip"], CONFIG["analog_read"], CONFIG["rotate_matrix"])
     )
-    IDBOOTH = cursor.lastrowid
+    ID_BOOTH = cursor.lastrowid
 
     layers = CONFIG["layers"]
     for layer in layers.values():
@@ -240,7 +241,7 @@ def initConfig(CONFIG, NOM_BOOTH):
         row = cursor.fetchone()
         if row is None:
             cursor.execute("INSERT INTO CONFIGURATION (NomConfig, bDefault, Prix, Bkpimg, BkpPath, nbPOSES, IA, ID_PHOTOMATON, bChoixDesign) VALUES (?,?, ?, ?, ?, ?, ?, ?, ?)",
-                ("Default",1, CONFIG["price"], CONFIG["bkpimg"], CONFIG["bkp_path"], CONFIG["photo_count"], CONFIG["ia"], IDBOOTH, CONFIG["bChoixDesign"]))
+                ("Default",1, CONFIG["price"], CONFIG["bkpimg"], CONFIG["bkp_path"], CONFIG["photo_count"], CONFIG["ia"], ID_BOOTH, CONFIG["bChoixDesign"]))
             IDCONFIG = cursor.lastrowid
         else:
             IDCONFIG = row[0]

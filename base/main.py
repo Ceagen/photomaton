@@ -34,6 +34,8 @@ from luma.core.legacy.font import proportional, CP437_FONT, TINY_FONT, SINCLAIR_
 import tm1637
 import urllib3 as urllib
 from urllib.parse import urlparse
+import socket
+import requests
 
 # Neopixel
 from multiprocessing.connection import Client
@@ -342,7 +344,6 @@ def save_ia_image(capture_path, index, prompt):
 
 def threadIA(capture_uuid, id):
     CAPTURE_PATH = Path(CAPTURE_FOLDER, str(capture_uuid))
-    print(CONFIG.prompts)
     # choix 
     if CONFIG.analog_read:
         pose = 0
