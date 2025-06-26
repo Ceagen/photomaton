@@ -37,8 +37,6 @@ import urllib3 as urllib
 from urllib.parse import urlparse
 
 # Neopixel
-import board
-import neopixel
 from multiprocessing.connection import Client
 
 # analog to digital board ADS1115
@@ -980,5 +978,4 @@ if __name__ == "__main__":
         if 'CAMERA' in globals():
             logging.info("Close camera")
             gp.gp_camera_exit(CAMERA)
-        bdd.closeConnexion()
         logging.info("Stop")

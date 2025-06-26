@@ -11,11 +11,11 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 #récupération du chemin du dossier qui contiens les dossiers qui contiens les photos
 BASE_CAPTURE_FOLDER = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), '.', 'base', 'captures')
+    os.path.join(os.path.dirname(__file__), '..', 'base', 'captures')
 )
 
 #acces a la directory de la base
-db_path = os.path.join(BASE_DIR, '.', 'base', 'booth.db')
+db_path = os.path.join(BASE_DIR, '..', 'base', 'booth.db')
 
 db_path = os.path.normpath(db_path)
 
@@ -24,6 +24,20 @@ def get_db_connection():
 	conn = sqlite3.connect(db_path)
 	conn.row_factory = sqlite3.Row
 	return conn
+
+def check_if_table_exist(connexion,table):
+    cursor = connexion.cursor()
+
+    # Query to check if the table exists
+    cursor.execute("""
+        SELECT name FROM sqlite_master 
+        WHERE type='table' AND name=?;
+    """, (table,))
+
+    # Fetch result
+    table_exists = cursor.fetchone()
+
+    return table_exists
 
 def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux manière différente
     #1er manière est d'appeler la fonction cree table de cette manière creeTable(connexion)
