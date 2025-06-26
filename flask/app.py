@@ -4,13 +4,15 @@ import sqlite3
 from werkzeug.exceptions import abort
 import subprocess
 import platform
-from library import *
+
 import sys
 from pathlib import Path
-from printer import print_image
 
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 sys.path.append(base_path)
+
+from printer import print_image
+from bdd import *
 
 name = get_nom()
 
