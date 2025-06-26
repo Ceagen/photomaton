@@ -100,7 +100,7 @@
         </div>
     </div>
 <div class="Photos">
-    <div class="show-photos-header"><p>Logs des photos</p></div>
+    <div class="show-photos-header"><p>10 derniéres photos</p></div>
     {% for photos in photo %}
         <div class="show-photos">
             <a class="show-a" href="{{url_for('photo', photo_id = photos['ID'])}}">

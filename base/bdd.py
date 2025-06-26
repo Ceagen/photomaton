@@ -396,7 +396,7 @@ def all_photo():
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
-        photo = cursor.execute("SELECT * FROM PHOTO ORDER BY Date").fetchall()
+        photo = cursor.execute("SELECT * FROM PHOTO ORDER BY Date DESC LIMIT 10").fetchall()
         return photo
     except Exception as e:
         conn.rollback()
