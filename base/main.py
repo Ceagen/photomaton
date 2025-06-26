@@ -365,7 +365,7 @@ def threadIA(capture_uuid, id):
     #    save_ia_image(CAPTURE_PATH, id, current_prompt)
     
     # choix 
-    if ANALOG_READ:
+    if CONFIG.analog_read:
         pose = 0
         if id == 0:
             pose = getPotPosition(ADS.P0)
@@ -779,7 +779,7 @@ def initConfig():
     
 def main():
 
-    global START, WAITFORSTART, COINS, CAMERA, MAX7219, TM1637, IA, NBPIECES, FORMAT, CURR_LED_MATRIX, LEDSTRIP, ROTATE_MATRIX, CONFIG
+    global START, WAITFORSTART, COINS, CAMERA, MAX7219, TM1637, NBPIECES, FORMAT, CURR_LED_MATRIX,CONFIG
     
     try:
         lastRefresh = time.time()
@@ -811,6 +811,11 @@ def main():
             # refresh strips
             if CONFIG.ledstrip:
                 refreshStrip()
+
+            #check fichier de démarrage.
+            if os.path.exists("start.txt"):
+                os.remove("start.txt")
+                START = True
                     
             if START:
                 START = False
