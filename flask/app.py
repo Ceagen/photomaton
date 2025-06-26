@@ -123,18 +123,20 @@ def addDesign(config_id):
         return redirect(url_for('edit_configuration', config_id = config_id))
     return render_template('createDesign.html', name = name, config_id = config_id)
 
+@app.route('addLayer/<int:designs_id>')
+def addLayer(designs_id):
+    return render_template()
+
 @app.route('/<int:config_id>/delete')
 def delete(config_id):
     Delete(config_id)
     return redirect(url_for('index'))
 
-@app.route('/delete_design/<int:designs_id>')
-def deleteDesign(designs_id):
+@app.route('/<int:config_id>/delete_design/<int:designs_id>')
+def deleteDesign(designs_id,config_id):
     delete = delDesign(designs_id)
     if delete:
         delLayer(designs_id)
-    config_id = getConfigId(designs_id)  # You'll need to implement this
-    
     return redirect(url_for('edit_configuration', config_id = config_id))
 
 if __name__ == "__main__":

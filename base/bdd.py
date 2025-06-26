@@ -692,3 +692,16 @@ def getConfigId(id):
         print(f"Il Y a eu une erreur: {e}")
     finally:
         conn.close()
+
+def insertIntoLayer(imagePath,posX,):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            INSERT INTO
+        """)
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()

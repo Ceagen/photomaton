@@ -101,7 +101,7 @@
                   <td>{{design['Background']}}</td>
                   <td>
                     <div class="btn-group btn-group-sm">
-                        <a class="icons" href="{{url_for('deleteDesign', designs_id = design['ID'])}}" onclick="return delete_alert()">
+                        <a class="icons" href="{{url_for('deleteDesign', designs_id = design['ID'], config_id = config_id)}}" onclick="return delete_alert()">
                             <i class="fas fa-trash-alt"></i>
                         </a>
                         <a class="icons" href="{{url_for('Design', designs_id = design['ID'], config_id = config_id)}}">
