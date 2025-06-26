@@ -1,22 +1,19 @@
 import cups
 from pathlib import Path
-from library import BASE_CAPTURE_FOLDER
 from PIL import Image
 from tempfile import mktemp
-import json
 import sys
 import os
 import logging
+import re
 
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 sys.path.append(base_path)
 
-#config json
-#config_path = Path(base_path, "config.json")
-#with open(config_path, "r") as f:
-#    CONFIG = json.load(f)
-#
-#FORMAT  = CONFIG['format']
+#récupération du chemin du dossier qui contiens les dossiers qui contiens les photos
+BASE_CAPTURE_FOLDER = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), '..', 'base', 'captures')
+)
 
 CAPTURE_FOLDER = BASE_CAPTURE_FOLDER
 
@@ -56,3 +53,21 @@ def print_image(capture_uuid, FORMAT):
     # from time import sleep
     # while conn.getJobs().get(print_id, None):
     # sleep(1)
+
+def getPaperCounter():
+    counter = 0
+    msg = ""
+    conn = cups.Connection()
+    printers = conn.getPrinters()
+    printer_name = list(printers.keys())[0]
+    cups.setUser("pi")
+    attr = conn.getPrinterAttributes(printer_name)
+    for key, value in attr.items():
+        if key=="marker-message":
+            msg = value
+    counter = msg
+    match = re.search(r"\d+", msg)  # Cherche le 1er nombre dans la chaîne
+    if match:
+        counter = int(match.group()) 
+
+    return counter

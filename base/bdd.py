@@ -4,14 +4,34 @@ import datetime
 import os
 
 #Globals
-ID_BOOTH = 0
+IDBOOTH = 0
+
+class Config:
+    def __init__(self):
+        self.price = 0
+        self.format = "10x15"
+        self.bkpimg = False
+        self.bkp_path = ""
+        self.background = "background.jpg"
+        self.photo_count = 4
+        self.photo_pause = 3
+        self.print = True
+        self.ledstrip = False
+        self.rotate_matrix = False
+        self.analog_read = False
+        self.ia = False
+        self.layers = {}
+        self.prompts = {}
+        self.bChoixDesign = False
+
+        
 
 #recupération de la directory absolue de la base
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 #récupération du chemin du dossier qui contiens les dossiers qui contiens les photos
 BASE_CAPTURE_FOLDER = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), '.', 'base', 'captures')
+    os.path.join(os.path.dirname(__file__), '..', 'base', 'captures')
 )
 
 #acces a la directory de la base
@@ -25,8 +45,22 @@ def get_db_connection():
 	conn.row_factory = sqlite3.Row
 	return conn
 
-def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux manière différente
-    #1er manière est d'appeler la fonction cree table de cette manière creeTable(connexion)
+def check_if_table_exist(connexion,table):
+    cursor = connexion.cursor()
+
+    # Query to check if the table exists
+    cursor.execute("""
+        SELECT name FROM sqlite_master 
+        WHERE type='table' AND name=?;
+    """, (table,))
+
+    # Fetch result
+    table_exists = cursor.fetchone()
+
+    return table_exists
+
+def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière différente
+    #1er manière est d'appeler la fonction creeTable(connexion)
     #2ème est de l'appeler mais avec des données à inserer dans la base de données
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -50,13 +84,15 @@ def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux m
                 bPRINT BOOL DEFAULT 1,
                 bLEDSTRIP BOOL DEFAULT 0,
                 bROTATE_MATRIX BOOL DEFAULT 0,
-                bANALOG_READ BOOL DEFAULT 0
+                bANALOG_READ BOOL DEFAULT 0,
+                nbPhotoLeft INT DEFAULT 0
             );
             """)
 
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS CONFIGURATION(
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                           // TODO: Ajouter nom design varchar 255
                 bDefault BOOL DEFAULT 0,
                 Prix INT,
                 Bkpimg BOOL,
@@ -74,6 +110,7 @@ def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux m
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS DESIGN(
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                           //TODO: Ajouter nom du design varchar 255
                 NomDesign VARCHAR(255)?
                 Format VARCHAR(10),
                 Background VARCHAR(10),
@@ -105,50 +142,26 @@ def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux m
                 FOREIGN KEY (ID_DESIGN) REFERENCES DESIGN(ID)
             );
             """)
+
+            cursor.execute("""
+            CREATE TABLE IF NOT EXISTS PROMPT(
+                ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                ID_PHOTOMATON INT,
+                positive VARCHAR(255),
+                negative VARCHAR(255),
+                name VARCHAR(255),
+                emplacement VARCHAR(2),
+                FOREIGN KEY (ID_PHOTOMATON) REFERENCES PHOTOMATON(ID)
+            );
+            """)
             conn.commit()
             logging.info("Les tables ont été créées avec succès.")
     except sqlite3.Error as e:
         logging.error(f"Les tables n'ont pas pu être créées : {e}")
 
-def insertIntoTable(table,values):
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    try:
-        if table == "PHOTO":
-            cursor.execute(
-                "INSERT INTO PHOTO (Nom, ModePaiement, Repertoire, IdConf) VALUES (?, ?, ?, ?)",
-                values
-            )
-        elif table == "PHOTOMATON":
-            cursor.execute(
-                "INSERT INTO PHOTOMATON (Nom, FormatDefaut, NbPhoto, TPECP, Print) VALUES (?, ?, ?, ?, ?)",
-                values
-            )
-        elif table == "CONFIGURATION":
-            cursor.execute(
-                "INSERT INTO CONFIGURATION (Prix, Format, Bkpimg, BkpPath, Background) VALUES (?, ?, ?, ?, ?)",
-                values
-            )
-        elif table == "LAYER":
-            cursor.execute(
-                "INSERT INTO LAYER (ImagePath, PosX, PosY, IdConf) VALUES (?, ?, ?, ?, ?)",
-                values
-            )
-        elif table == "TYPECONF":
-            cursor.execute(
-                "INSERT INTO TYPECONF (IdphotoM, IdConf) VALUES (?, ?)",
-                values
-            )
-        else:
-            raise ValueError(f"Table '{table}' non reconnue.")
-        conn.commit()
- 
-        logging.info(f"Données insérées avec succès dans la table {table}.")
-    except sqlite3.Error as e:
-            logging.error(f"Erreur d'insertion dans la table {table} : {e}")
-
-def loadConfig(CONFIG, NOM_BOOTH):
+def loadConfig(JSON, NOM_BOOTH):
     global ID_BOOTH
+    config = Config()
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT * FROM PHOTOMATON")
@@ -156,7 +169,7 @@ def loadConfig(CONFIG, NOM_BOOTH):
     #si aucune donnnée on va créer les infos dans la bdd.
     row = cursor.fetchone()
     if row is None:
-        ID_BOOTH = initConfig(CONFIG, NOM_BOOTH)
+        ID_BOOTH = initConfig(JSON, NOM_BOOTH)
         cursor.execute("SELECT * FROM PHOTOMATON")
         row = cursor.fetchone()
     
@@ -168,38 +181,50 @@ def loadConfig(CONFIG, NOM_BOOTH):
     bAnalogRead = row[7]
 
     #chargement des données de config par défaut depuis la bdd
-    cursor.execute("SELECT ID_CONFIG, Prix, DESIGN.format, Bkpimg, BkpPath, DESIGN.Background, nbPOSES, IA, LAYER.ID, ImagePath, PosX, PosY " \
+    cursor.execute("SELECT ID_CONFIG, Prix, DESIGN.format, Bkpimg, BkpPath, DESIGN.Background, nbPOSES, IA, bChoixDesign, LAYER.ID, ImagePath, PosX, PosY " \
     "FROM CONFIGURATION, DESIGN, LAYER " \
     "WHERE CONFIGURATION.ID = DESIGN.ID_CONFIG " \
     "AND DESIGN.ID = LAYER.ID_DESIGN " \
     "AND ID_PHOTOMATON = ? AND CONFIGURATION.bDefault = 1", (ID_BOOTH,))
     row = cursor.fetchone()
 
-    CONFIG["price"] = row[1]
-    CONFIG["format"] = row[2]
-    CONFIG["bkpimg"] = bool(row[3])
-    CONFIG["bkp_path"] = row[4]
-    CONFIG["background"] = row[5]
-    CONFIG["photo_count"] = row[6]
-    CONFIG["photo_pause"] = tpecp
-    CONFIG["print"] = bool(bPrint)
-    CONFIG["ledstrip"] = bool(bLedStrip)
-    CONFIG["rotate_matrix"] = bool(bRotateMatrix)
-    CONFIG["analog_read"] = bool(bAnalogRead)
-    CONFIG["ia"] = bool(row[7])
+    config.price = row[1]
+    config.format = row[2]
+    config.bkpimg = bool(row[3])
+    config.bkp_path = row[4]
+    config.background = row[5]
+    config.photo_count = row[6]
+    config.photo_pause = tpecp
+    config.print = bool(bPrint)
+    config.ledstrip = bool(bLedStrip)
+    config.rotate_matrix = bool(bRotateMatrix)
+    config.analog_read = bool(bAnalogRead)
+    config.ia = bool(row[7])
+    config.bChoixDesign = bool(row[8])
 
     #chargement des layers associés aux configs
-    for row in cursor:
-        CONFIG["layers"][row[8]] = {
-            "img": row[9],
-            "x": row[10],
-            "y": row[11],
+    config.layers = {}
+    for lrow in cursor:
+        config.layers[lrow[9]] = {
+            "img": lrow[10],
+            "x": lrow[11],
+            "y": lrow[12],
             "format": row[2]
         }
 
-    return CONFIG
+    #chargement des prompts
+    config.prompts = {}
+    cursor.execute("SELECT ID_PHOTOMATON, positive, negative, name, emplacement FROM PROMPT WHERE ID_PHOTOMATON = ?", (ID_BOOTH,))
+    for lrow in cursor:
+        config.prompts[lrow[4]] = {
+            "positive": lrow[1],
+            "negative": lrow[2],
+            "name": lrow[3]
+        }
+    return config
 
 def initConfig(CONFIG, NOM_BOOTH):
+    global ID_BOOTH
     logging.info("Création config par défaut issue du fichier json sur la machine")
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -207,7 +232,7 @@ def initConfig(CONFIG, NOM_BOOTH):
         "INSERT INTO PHOTOMATON (Nom, FormatDefaut, TPECP, bPRINT, bLEDSTRIP, bROTATE_MATRIX, bANALOG_READ) VALUES (?, ?, ?, ?, ?, ?, ?)",
         (NOM_BOOTH, CONFIG["format"], CONFIG["photo_count"], CONFIG["print"], CONFIG["ledstrip"], CONFIG["analog_read"], CONFIG["rotate_matrix"])
     )
-    IDBOOTH = cursor.lastrowid
+    ID_BOOTH = cursor.lastrowid
 
     layers = CONFIG["layers"]
     for layer in layers.values():
@@ -217,8 +242,8 @@ def initConfig(CONFIG, NOM_BOOTH):
         cursor.execute("SELECT * FROM CONFIGURATION")
         row = cursor.fetchone()
         if row is None:
-            cursor.execute("INSERT INTO CONFIGURATION (bDefault, Prix, Bkpimg, BkpPath, nbPOSES, IA, ID_PHOTOMATON, bChoixDesign) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (1, CONFIG["price"], CONFIG["bkpimg"], CONFIG["bkp_path"], CONFIG["photo_count"], CONFIG["ia"], IDBOOTH, CONFIG["bChoixDesign"]))
+            cursor.execute("INSERT INTO CONFIGURATION (NomConfig, bDefault, Prix, Bkpimg, BkpPath, nbPOSES, IA, ID_PHOTOMATON, bChoixDesign) VALUES (?,?, ?, ?, ?, ?, ?, ?, ?)",
+                ("Default",1, CONFIG["price"], CONFIG["bkpimg"], CONFIG["bkp_path"], CONFIG["photo_count"], CONFIG["ia"], ID_BOOTH, CONFIG["bChoixDesign"]))
             IDCONFIG = cursor.lastrowid
         else:
             IDCONFIG = row[0]
@@ -228,8 +253,8 @@ def initConfig(CONFIG, NOM_BOOTH):
         row = cursor.fetchone()
         if row is None:
             #création design
-            cursor.execute("INSERT INTO DESIGN (Format, Background, ID_CONFIG) VALUES (?, ?, ?)",
-                    (format, "background.jpg", IDCONFIG))
+            cursor.execute("INSERT INTO DESIGN (NomDesign, Format, Background, ID_CONFIG) VALUES (?,?, ?, ?)",
+                    (format, format, "background.jpg", IDCONFIG))
             IDDESIGN = cursor.lastrowid
         else:
             IDDESIGN = row[0]
@@ -238,16 +263,20 @@ def initConfig(CONFIG, NOM_BOOTH):
         cursor.execute("INSERT INTO LAYER (ImagePath, PosX, PosY, ID_DESIGN) VALUES (?, ?, ?, ?)",
                 (layer["img"], layer["x"], layer["y"], IDDESIGN))
 
+    prompts = CONFIG["prompts"]
+    for promptId, prompt in prompts.items():
+         cursor.execute("INSERT INTO PROMPT (ID_PHOTOMATON, positive, negative, name, emplacement) VALUES (?,?, ?, ?, ?)",
+                (ID_BOOTH, prompt["positive"], prompt["negative"], prompt["name"], promptId))
+    # On commit les changements                                         
     conn.commit()
 
 
-def refreshConfig(CONFIG):
+def refreshConfig(config: Config):
     global ID_BOOTH
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT * FROM PHOTOMATON")
     
-    #si aucune donnnée on va créer les infos dans la bdd.
     row = cursor.fetchone()
     ID_BOOTH = row[0] 
     bPrint = row[4] 
@@ -257,7 +286,7 @@ def refreshConfig(CONFIG):
     bAnalogRead = row[7]
 
     #chargement des données de config par défaut depuis la bdd
-    cursor.execute("SELECT ID_CONFIG, Prix, Bkpimg, BkpPath, nbPOSES, IA, DtDebut, DtFin, bDefault " \
+    cursor.execute("SELECT ID_CONFIG, Prix, Bkpimg, BkpPath, nbPOSES, IA, bChoixDesign, DtDebut, DtFin, bDefault " \
     "FROM CONFIGURATION, DESIGN, LAYER " \
     "WHERE CONFIGURATION.ID = DESIGN.ID_CONFIG " \
     "AND DESIGN.ID = LAYER.ID_DESIGN " \
@@ -266,30 +295,29 @@ def refreshConfig(CONFIG):
     activeRow = None
     currentDate = datetime.datetime.now()
     for row in cursor:
-        if row[8] == 1:  # Vérifie si c'est la config par défaut
+        if row[9] == 1:  # Vérifie si c'est la config par défaut
             activeRow = row
             break
         else:
-            dtDebut = datetime.datetime.strptime(row[6], "%Y-%m-%d %H:%M:%S")
-            dtFin = datetime.datetime.strptime(row[7], "%Y-%m-%d %H:%M:%S")
-
+            dtDebut = datetime.datetime.strptime(row[7], "%Y-%m-%d %H:%M:%S")
+            dtFin = datetime.datetime.strptime(row[8], "%Y-%m-%d %H:%M:%S")
             if dtDebut <= currentDate <= dtFin:
-                # Config active trouvée !
                 activeRow = row
-                break  # Prend la première config active trouvée
+                break
 
     row = cursor.fetchone()
     IDCONF = activeRow[0]
-    CONFIG["price"] = activeRow[1]
-    CONFIG["bkpimg"] = bool(activeRow[2])
-    CONFIG["bkp_path"] = activeRow[3]
-    CONFIG["photo_count"] = activeRow[4]
-    CONFIG["photo_pause"] = tpecp
-    CONFIG["print"] = bool(bPrint)
-    CONFIG["ledstrip"] = bool(bLedStrip)
-    CONFIG["rotate_matrix"] = bool(bRotateMatrix)
-    CONFIG["analog_read"] = bool(bAnalogRead)
-    CONFIG["ia"] = bool(activeRow[5])
+    config.price = activeRow[1]
+    config.bkpimg = bool(activeRow[2])
+    config.bkp_path = activeRow[3]
+    config.photo_count = activeRow[4]
+    config.photo_pause = tpecp
+    config.print = bool(bPrint)
+    config.ledstrip = bool(bLedStrip)
+    config.rotate_matrix = bool(bRotateMatrix)
+    config.analog_read = bool(bAnalogRead)
+    config.ia = bool(activeRow[5])
+    config.bChoixDesign = bool(activeRow[6])
 
     #chargement des designs et layers correspondants à la config active
     cursor.execute("SELECT DESIGN.ID, DESIGN.Format, DESIGN.Background, LAYER.ID, LAYER.ImagePath, LAYER.PosX, LAYER.PosY " \
@@ -299,20 +327,38 @@ def refreshConfig(CONFIG):
     row = cursor.fetchone()
     IDDESIGN = row[0]
     format = row[1]
-    CONFIG["background"] = row[2]
-    CONFIG["format"] = row[1]
+    config.background = row[2]
+    config.format = row[1]
 
-    #chargement des layers associés aux configs
+    config.layers = {}
     for row in cursor:
-        CONFIG["layers"][row[3]] = {
+        config.layers[row[3]] = {
             "img": row[4],
             "x": row[5],
             "y": row[6],
             "format": format
         }
 
+    #chargement des prompts
+    cursor.execute("SELECT ID_PHOTOMATON, positive, negative, name, emplacement FROM PROMPT WHERE ID_PHOTOMATON = ?", (ID_BOOTH,))
+    for lrow in cursor:
+        config.prompts[lrow[4]] = {
+            "positive": lrow[1],
+            "negative": lrow[2],
+            "name": lrow[3]
+        }
     return IDDESIGN
 
+def insertPhoto(IDDESIGN, paperCounter, values):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("INSERT INTO PHOTO (ID_PHOTOMATON, ID_DESIGN, ModePaiement, Repertoire) VALUES (?, ?, ?, ?)", (ID_BOOTH, IDDESIGN, *values))
+        cursor.execute("UPDATE PHOTOMATON SET nbPhotoLeft = ? WHERE ID = ?", (paperCounter, ID_BOOTH))
+        
+        conn.commit()
+    except sqlite3.Error as e:
+        logging.error(f"Erreur insert photo : {e}")
 
 #fonction qui va recuperer le chemin insérer dans la base données afin qu'on puisse accéder aux photos
 def get_folder_name_from_db(photo_id):
