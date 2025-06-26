@@ -125,10 +125,13 @@ def addDesign(config_id):
         return redirect(url_for('edit_configuration', config_id = config_id))
     return render_template('createDesign.html', name = name, config_id = config_id)
 
-@app.route('addLayer/<int:designs_id>')
-def addLayer(designs_id):
-    return render_template()
-
+@app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>/addLayer', methods = ['GET', 'POST'])
+def addLayer(designs_id, config_id):
+    if request.method == 'POST':
+        form = request.form
+        insertIntoLayer(form['imagePath'],form['posX'],form['posY'],designs_id)
+        return redirect(url_for('Design', config_id=config_id, designs_id=designs_id))
+    return render_template('createLayer.html', name = name, config_id = config_id)
 @app.route('/<int:config_id>/delete')
 def delete(config_id):
     Delete(config_id)
