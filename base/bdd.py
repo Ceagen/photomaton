@@ -71,7 +71,7 @@ def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux m
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS CONFIGURATION(
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                           // TODO: Ajouter nom design varchar 255
+                NomConfig VARCHAR(255),
                 bDefault BOOL DEFAULT 0,
                 Prix INT,
                 Bkpimg BOOL,
@@ -89,8 +89,7 @@ def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux m
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS DESIGN(
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                           //TODO: Ajouter nom du design varchar 255
-                NomDesign VARCHAR(255)?
+                NomDesign VARCHAR(255),
                 Format VARCHAR(10),
                 Background VARCHAR(10),
                 ID_CONFIG INT,
@@ -125,43 +124,6 @@ def initBDD(CONFIG, ID):#nous pemert d'appeler la fonction crée table de deux m
             logging.info("Les tables ont été créées avec succès.")
     except sqlite3.Error as e:
         logging.error(f"Les tables n'ont pas pu être créées : {e}")
-
-def insertIntoTable(table,values):
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    try:
-        if table == "PHOTO":
-            cursor.execute(
-                "INSERT INTO PHOTO (Nom, ModePaiement, Repertoire, IdConf) VALUES (?, ?, ?, ?)",
-                values
-            )
-        elif table == "PHOTOMATON":
-            cursor.execute(
-                "INSERT INTO PHOTOMATON (Nom, FormatDefaut, NbPhoto, TPECP, Print) VALUES (?, ?, ?, ?, ?)",
-                values
-            )
-        elif table == "CONFIGURATION":
-            cursor.execute(
-                "INSERT INTO CONFIGURATION (Prix, Format, Bkpimg, BkpPath, Background) VALUES (?, ?, ?, ?, ?)",
-                values
-            )
-        elif table == "LAYER":
-            cursor.execute(
-                "INSERT INTO LAYER (ImagePath, PosX, PosY, IdConf) VALUES (?, ?, ?, ?, ?)",
-                values
-            )
-        elif table == "TYPECONF":
-            cursor.execute(
-                "INSERT INTO TYPECONF (IdphotoM, IdConf) VALUES (?, ?)",
-                values
-            )
-        else:
-            raise ValueError(f"Table '{table}' non reconnue.")
-        conn.commit()
- 
-        logging.info(f"Données insérées avec succès dans la table {table}.")
-    except sqlite3.Error as e:
-            logging.error(f"Erreur d'insertion dans la table {table} : {e}")
 
 def loadConfig(CONFIG, NOM_BOOTH):
     global ID_BOOTH
@@ -233,8 +195,8 @@ def initConfig(CONFIG, NOM_BOOTH):
         cursor.execute("SELECT * FROM CONFIGURATION")
         row = cursor.fetchone()
         if row is None:
-            cursor.execute("INSERT INTO CONFIGURATION (bDefault, Prix, Bkpimg, BkpPath, nbPOSES, IA, ID_PHOTOMATON, bChoixDesign) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (1, CONFIG["price"], CONFIG["bkpimg"], CONFIG["bkp_path"], CONFIG["photo_count"], CONFIG["ia"], IDBOOTH, CONFIG["bChoixDesign"]))
+            cursor.execute("INSERT INTO CONFIGURATION (NomConfig, bDefault, Prix, Bkpimg, BkpPath, nbPOSES, IA, ID_PHOTOMATON, bChoixDesign) VALUES (?,?, ?, ?, ?, ?, ?, ?, ?)",
+                ("Default",1, CONFIG["price"], CONFIG["bkpimg"], CONFIG["bkp_path"], CONFIG["photo_count"], CONFIG["ia"], IDBOOTH, CONFIG["bChoixDesign"]))
             IDCONFIG = cursor.lastrowid
         else:
             IDCONFIG = row[0]
@@ -244,8 +206,8 @@ def initConfig(CONFIG, NOM_BOOTH):
         row = cursor.fetchone()
         if row is None:
             #création design
-            cursor.execute("INSERT INTO DESIGN (Format, Background, ID_CONFIG) VALUES (?, ?, ?)",
-                    (format, "background.jpg", IDCONFIG))
+            cursor.execute("INSERT INTO DESIGN (NomDesign, Format, Background, ID_CONFIG) VALUES (?,?, ?, ?)",
+                    (format, format, "background.jpg", IDCONFIG))
             IDDESIGN = cursor.lastrowid
         else:
             IDDESIGN = row[0]
