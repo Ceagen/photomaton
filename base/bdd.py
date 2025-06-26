@@ -92,12 +92,13 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS CONFIGURATION(
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                NomConfig VARCHAR(255),
                 bDefault BOOL DEFAULT 0,
                 Prix INT,
                 Bkpimg BOOL,
                 BkpPath BOOL,
-                dtDebut DATETIME DEFAULT (datetime('now', 'localtime')),
-                dtFin DATETIME DEFAULT (datetime('now', 'localtime')),
+                dtDebut DATETIME DEFAULT CURRENT_TIMESTAMP,
+                dtFin DATETIME DEFAULT CURRENT_TIMESTAMP,
                 nbPOSES INT,
                 ID_PHOTOMATON INT,
                 IA BOOL DEFAULT 0,
@@ -109,6 +110,7 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS DESIGN(
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                           //TODO: Ajouter nom du design varchar 255
                 NomDesign VARCHAR(255)?
                 Format VARCHAR(10),
                 Background VARCHAR(10),
@@ -352,7 +354,7 @@ def insertPhoto(IDDESIGN, paperCounter, values):
     cursor = conn.cursor()
     try:
         cursor.execute("INSERT INTO PHOTO (ID_PHOTOMATON, ID_DESIGN, ModePaiement, Repertoire) VALUES (?, ?, ?, ?)", (ID_BOOTH, IDDESIGN, *values))
-        cursor.execute("UPDATE PHOTOMATON SET nbPhotoLeft = ? WHERE ID = ?", (paperCounter, ID_BOOTH))
+        cursor.execute("UPDATE PHOTOMATON SET TPECP = ? WHERE ID = ?", (paperCounter, ID_BOOTH))
         
         conn.commit()
     except sqlite3.Error as e:
@@ -395,7 +397,7 @@ def all_photo():
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
-        photo = cursor.execute("SELECT * FROM PHOTO ORDER BY Date").fetchall()
+        photo = cursor.execute("SELECT * FROM PHOTO ORDER BY Date DESC LIMIT 10").fetchall()
         return photo
     except Exception as e:
         conn.rollback()
@@ -457,7 +459,7 @@ def update(a, b, c, d, e, f, g, h, i, ID):
     finally:
         conn.close()
 
-def insertConfig(a, b, c, d, e, f,g):
+def Insert(a, b, c, d, e, f,g):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
@@ -582,6 +584,30 @@ def insert_config(data):
     conn.close()
     return new_id
 
+
+def reset_all_bdefault_except(config_id):
+    """
+    Sets bDefault = 0 for all rows except the given config_id.
+    """
+    conn = get_db_connection()
+    c = conn.cursor()
+    c.execute("UPDATE CONFIGURATION SET bDefault = 0 WHERE ID != ?", (config_id,))
+    conn.commit()
+    conn.close()
+
+
+def set_bdefault_only_for(config_id):
+    """
+    Resets all others, sets bDefault = 1 only for the given config_id.
+    """
+    reset_all_bdefault_except(config_id)
+
+    conn = get_db_connection()
+    c = conn.cursor()
+    c.execute("UPDATE CONFIGURATION SET bDefault = 1 WHERE ID = ?", (config_id,))
+    conn.commit()
+    conn.close()
+
 def get_layers(id):
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -655,7 +681,7 @@ def delLayer(id):
     try:
         cursor.execute("""
             DELETE FROM LAYER
-            WHERE ID = ?
+            WHERE ID_DESIGN = ?
         """, (id,))
         conn.commit()
     except Exception as e:
@@ -691,15 +717,13 @@ def getConfigId(id):
     finally:
         conn.close()
 
-def insertIntoLayer(imagePath,posX,posY,id):
+def insertIntoLayer(imagePath,posX,):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute("""
-            INSERT INTO LAYER (ImagePath, PosX, PosY, ID_DESIGN)
-            VALUES (?,?,?,?)
-        """,(imagePath,posX,posY,id,))
-        conn.commit()
+            INSERT INTO
+        """)
     except Exception as e:
         conn.rollback()
         print(f"Il y a eu une erreur: {e}")

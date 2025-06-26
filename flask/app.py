@@ -61,16 +61,12 @@ def serve_image(photo_id, filename):
     else:
         return "Image not found", 404
 
-@app.route('/print/<int:photo_id>/<filename>', methods = ['GET','POST'])
-def printer(photo_id, filename):
+@app.route('/printer/<int:photo_id>', methods = ['GET','POST'])
+def printer(photo_id):
     repertoire = get_folder_name_from_db(photo_id)
     Format = get_format(photo_id)
-
     printer = print_image(repertoire,Format)
-    if printer:
-        return "Printing started", 200
-    else:
-        return "Printing failed", 500
+    return "Printing started", 200
 
 @app.route('/add', methods=['GET', 'POST'])
 def add():
@@ -97,8 +93,7 @@ def edit_configuration(config_id):
         return redirect(url_for('index'))       
     config = get_all_configuration_from_id(config_id)
     design = get_design_linked_with_config(config_id)
-    layers = get_layers(config_id)
-    return render_template('edit_configuration.html', config=config, name = name, designs = design, layers = layers, config_id = config_id)
+    return render_template('edit_configuration.html', config=config, name = name, designs = design, config_id = config_id)
 
 @app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>', methods = ['GET', 'POST'])
 def Design(config_id, designs_id):
@@ -130,13 +125,9 @@ def addDesign(config_id):
         return redirect(url_for('edit_configuration', config_id = config_id))
     return render_template('createDesign.html', name = name, config_id = config_id)
 
-@app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>/addLayer', methods = ['GET', 'POST'])
-def addLayer(designs_id, config_id):
-    if request.method == 'POST':
-        form = request.form
-        insertIntoLayer(form['imagePath'],form['posX'],form['posY'],designs_id)
-        return redirect(url_for('Design', config_id=config_id, designs_id=designs_id))
-    return render_template('createLayer.html', name = name, config_id = config_id)
+@app.route('addLayer/<int:designs_id>')
+def addLayer(designs_id):
+    return render_template()
 
 @app.route('/<int:config_id>/delete')
 def delete(config_id):

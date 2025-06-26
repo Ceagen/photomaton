@@ -57,5 +57,5 @@
         </div>
     {% endfor %}
 </div>
-<button class="btn" onclick="printImage('{{ photo_id }}', '{{ filename }}')">🖨️ Imprimer</button>
+<a href="{{ url_for('printer', photo_id=photo_id) }}"><button class="btn">🖨️ Imprimer</button></a>
 {% endblock %}

@@ -20,7 +20,7 @@ CAPTURE_FOLDER = BASE_CAPTURE_FOLDER
 def print_image(capture_uuid, FORMAT):
     # impression
     #logging.info("Print Image - start")
-
+    print("Print Image - start")
     # Set up CUPS
     conn = cups.Connection()
     printers = conn.getPrinters()

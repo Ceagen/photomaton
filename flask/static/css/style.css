@@ -88,16 +88,14 @@ input{
 .logo {
     display: grid;
     grid-template-columns: repeat(2, 0.090fr);
+    justify-self: center;
 }
 .photomaton {
-    font-family: 'DecomangHold', sans-serif;
+    font-family: sans-serif;
     justify-self: center;
-    margin-top: 50%;
-    margin-bottom: 50%;
+    margin: auto;
     width: 20vw;
-    margin: 0;
-    font-size: 33.1px;
-    filter: drop-shadow(5px 3.5px 1.5px black);
+    font-size: 50px;
     text-decoration: underline;
 }
 .photomaton1{
