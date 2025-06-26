@@ -76,6 +76,7 @@ NBPIECES = 0
 CURR_LED_MATRIX = ""
 CAMERA = None
 MAX7219 = None
+MODE_PAIEMENT = "FREE"  # CB, ESPECES, FREE
 
 SERVER_ADDR = "uncanny.taile7da6.ts.net"
 SERVER_PORT = 7860
@@ -562,6 +563,7 @@ def CB_interrupt(channel):
         time.sleep(1)
         WAITFORSTART = True
         COINS = 0
+        MODE_PAIEMENT = "CB"
         #GPIO.remove_event_detect(COIN_PIN)
         #GPIO.remove_event_detect(CB_PIN)
         #GPIO.add_event_detect(START_PIN, GPIO.RISING, callback=start_interrupt)
@@ -577,6 +579,7 @@ def coin_interrupt(channel):
         #GPIO.remove_event_detect(CB_PIN)
         WAITFORSTART = True
         COINS = 0
+        MODE_PAIEMENT = "ESPECES"
         logging.info("COINS")
         #GPIO.add_event_detect(START_PIN, GPIO.RISING, callback=start_interrupt)
     
@@ -837,7 +840,7 @@ def main():
                     printer.print_image(capture_uuid, FORMAT)
 
                 #insert photo
-                bdd.insertPhoto(ID_CURR_DESIGN,printer.getPaperCounter(),('Espèce', str(Path(CAPTURE_FOLDER, str(capture_uuid)))))
+                bdd.insertPhoto(ID_CURR_DESIGN,printer.getPaperCounter(),(MODE_PAIEMENT, str(Path(CAPTURE_FOLDER, str(capture_uuid)))))
 
                 logging.info("Done: %s seconds ---" % (time.time() - startIA))
 
