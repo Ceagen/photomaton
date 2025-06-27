@@ -167,11 +167,16 @@ def capture(camera):
         
         #countdown
         MAX7219.clear()
-        for second in reversed(range(1, CONFIG.photo_pause + 1)):
+        print(CONFIG.photo_pause)
+        for second in reversed(range(1, 5)):
+            print("draw1")
             MAX7219.clear()
+            print("draw2")
             with canvas(MAX7219) as draw:
                 text(draw, (1, 1), str(second), fill="white", font=proportional(CP437_FONT))
+            print("draw3")
             CURR_LED_MATRIX = str(second)
+            print("draw_fin")
             time.sleep(1)
         showImg("smiley.png")
 
@@ -457,6 +462,7 @@ def capture_to_montage(capture_uuid):
     # Gestion des layers
     layers = CONFIG.layers
     filtered_layers = [layer for layer in layers.values() if layer["format"] == FORMAT]
+    print(f"Filtered layers: {filtered_layers}")
     for layer in filtered_layers:
         img = Image.open(Path(PROCESS_ASSETS_FOLDER, layer["img"]))
         PROCESS_FILE_BACKGROUND.paste(img, (layer["x"], layer["y"]), img)
@@ -560,7 +566,6 @@ def CB_interrupt(channel):
     #logging.debug("CB duration=")
     #logging.debug(endMillis - startMillis)
     if endMillis - startMillis > 0:
-        time.sleep(1)
         WAITFORSTART = True
         COINS = 0
         MODE_PAIEMENT = "CB"
@@ -668,9 +673,6 @@ def initPhotobooth():
     GPIO.add_event_detect(CB_PIN, GPIO.RISING, callback=CB_interrupt)
 
 
-
-    
-    
 def initConfig():
     logging.info("initConfig")
     global CONFIG, START, WAITFORSTART, COINS
@@ -732,14 +734,13 @@ def initConfig():
         PROCESS_FILE_MARGIN.save(Path(PROCESS_ASSETS_FOLDER, "margin.png"))
     PROCESS_FILE_MARGIN.close()
     
-    MARGIN = {"x": 0, "y": 0}
+    MARGIN = {"x": 50, "y": 50}
 
     #Api serveur IA
     IA = CONFIG.ia
     if IA:
         logging.info("connexion serveur IA")
         time.sleep(10)
-        api = webuiapi.WebUIApi()
         api = webuiapi.WebUIApi(host=SERVER_ADDR, port=SERVER_PORT, sampler = "Euler a")
         logging.info("Serveur IA OK")
 

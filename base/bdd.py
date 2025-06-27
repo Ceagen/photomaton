@@ -14,7 +14,7 @@ class Config:
         self.bkp_path = ""
         self.background = "background.jpg"
         self.photo_count = 4
-        self.photo_pause = 3
+        self.photo_pause = 4
         self.print = True
         self.ledstrip = False
         self.rotate_matrix = False
@@ -175,6 +175,7 @@ def loadConfig(JSON, NOM_BOOTH):
     ID_BOOTH = row[0] 
     bPrint = row[4] 
     tpecp = row[3] 
+    print(row[3])
     bLedStrip = row[5]
     bRotateMatrix = row[6]
     bAnalogRead = row[7]
@@ -280,6 +281,7 @@ def refreshConfig(config: Config):
     ID_BOOTH = row[0] 
     bPrint = row[4] 
     tpecp = row[3] 
+    print(row[3])
     bLedStrip = row[5]
     bRotateMatrix = row[6]
     bAnalogRead = row[7]
@@ -296,7 +298,6 @@ def refreshConfig(config: Config):
     for row in cursor:
         if row[9] == 1:  # Vérifie si c'est la config par défaut
             activeRow = row
-            break
         else:
             dtDebut = datetime.datetime.strptime(row[7], "%Y-%m-%d %H:%M:%S")
             dtFin = datetime.datetime.strptime(row[8], "%Y-%m-%d %H:%M:%S")
@@ -304,7 +305,6 @@ def refreshConfig(config: Config):
                 activeRow = row
                 break
 
-    row = cursor.fetchone()
     IDCONF = activeRow[0]
     config.price = activeRow[1]
     config.bkpimg = bool(activeRow[2])
@@ -323,19 +323,17 @@ def refreshConfig(config: Config):
                    "FROM DESIGN, LAYER " \
                    "WHERE DESIGN.ID = LAYER.ID_DESIGN AND DESIGN.ID_CONFIG = ? ", (IDCONF,))
 
-    row = cursor.fetchone()
-    IDDESIGN = row[0]
-    format = row[1]
-    config.background = row[2]
-    config.format = row[1]
-
+    #row = cursor.fetchone()
     config.layers = {}
     for row in cursor:
+        IDDESIGN = row[0]
+        config.background = row[2]
+        config.format = row[1]
         config.layers[row[3]] = {
             "img": row[4],
             "x": row[5],
             "y": row[6],
-            "format": format
+            "format": row[1]
         }
 
     #chargement des prompts
