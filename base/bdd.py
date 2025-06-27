@@ -14,7 +14,7 @@ class Config:
         self.bkp_path = ""
         self.background = "background.jpg"
         self.photo_count = 4
-        self.photo_pause = 3
+        self.photo_pause = 4
         self.print = True
         self.ledstrip = False
         self.rotate_matrix = False
@@ -110,8 +110,7 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS DESIGN(
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                           //TODO: Ajouter nom du design varchar 255
-                NomDesign VARCHAR(255)?
+                NomDesign VARCHAR(255),
                 Format VARCHAR(10),
                 Background VARCHAR(10),
                 ID_CONFIG INT,
@@ -183,6 +182,7 @@ def loadConfig(JSON, NOM_BOOTH):
     ID_BOOTH = row[0] 
     bPrint = row[4] 
     tpecp = row[3] 
+    print(row[3])
     bLedStrip = row[5]
     bRotateMatrix = row[6]
     bAnalogRead = row[7]
@@ -288,6 +288,7 @@ def refreshConfig(config: Config):
     ID_BOOTH = row[0] 
     bPrint = row[4] 
     tpecp = row[3] 
+    print(row[3])
     bLedStrip = row[5]
     bRotateMatrix = row[6]
     bAnalogRead = row[7]
@@ -304,7 +305,6 @@ def refreshConfig(config: Config):
     for row in cursor:
         if row[9] == 1:  # Vérifie si c'est la config par défaut
             activeRow = row
-            break
         else:
             dtDebut = datetime.datetime.strptime(row[7], "%Y-%m-%d %H:%M:%S")
             dtFin = datetime.datetime.strptime(row[8], "%Y-%m-%d %H:%M:%S")
@@ -312,7 +312,6 @@ def refreshConfig(config: Config):
                 activeRow = row
                 break
 
-    row = cursor.fetchone()
     IDCONF = activeRow[0]
     config.price = activeRow[1]
     config.bkpimg = bool(activeRow[2])
@@ -331,19 +330,18 @@ def refreshConfig(config: Config):
                    "FROM DESIGN, LAYER " \
                    "WHERE DESIGN.ID = LAYER.ID_DESIGN AND DESIGN.ID_CONFIG = ? ", (IDCONF,))
 
-    row = cursor.fetchone()
-    IDDESIGN = row[0]
-    format = row[1]
-    config.background = row[2]
-    config.format = row[1]
-
+    #row = cursor.fetchone()
     config.layers = {}
     for row in cursor:
+        if config.format == row[1]:  # Vérifie si le format correspond à la config
+            IDDESIGN = row[0]
+            config.background = row[2]
+            config.format = row[1]
         config.layers[row[3]] = {
             "img": row[4],
             "x": row[5],
             "y": row[6],
-            "format": format
+            "format": row[1]
         }
 
     #chargement des prompts
@@ -361,7 +359,7 @@ def insertPhoto(IDDESIGN, paperCounter, values):
     cursor = conn.cursor()
     try:
         cursor.execute("INSERT INTO PHOTO (ID_PHOTOMATON, ID_DESIGN, ModePaiement, Repertoire) VALUES (?, ?, ?, ?)", (ID_BOOTH, IDDESIGN, *values))
-        cursor.execute("UPDATE PHOTOMATON SET TPECP = ? WHERE ID = ?", (paperCounter, ID_BOOTH))
+        cursor.execute("UPDATE PHOTOMATON SET nbPhotoLeft = ? WHERE ID = ?", (paperCounter, ID_BOOTH))
         
         conn.commit()
     except sqlite3.Error as e:
@@ -466,7 +464,7 @@ def update(a, b, c, d, e, f, g, h, i, ID):
     finally:
         conn.close()
 
-def insertConfig(a, b, c, d, e, f,g):
+def Insert(a, b, c, d, e, f,g):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
@@ -546,7 +544,7 @@ def get_design_linked_with_config(id):
     finally:
         conn.close()
         
-def updateBdefault(id):
+def update_bdefault(id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
@@ -626,7 +624,7 @@ def get_layers(id):
     finally:
         conn.close()
 
-def updateLayer(imgP,posX,posY,iddesign,id):
+def update_layer(imgP,posX,posY,iddesign,id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:

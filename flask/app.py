@@ -139,7 +139,7 @@ def edit_configuration(config_id):
         if action:
             action()
         if form.get('checkBdefault') == '1':
-                updateBdefault(config_id)
+                update_bdefault(config_id)
         return redirect(url_for('index'))       
     config = get_all_configuration_from_id(config_id)
     design = get_design_linked_with_config(config_id)
