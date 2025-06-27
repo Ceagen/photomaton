@@ -88,7 +88,7 @@ def edit_configuration(config_id):
         action = update(form.get('checkBdefault'),form.get('Bkpimg'), form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'], config_id)
         if action:
             action()
-            if form.get('checkBdefault') == '1':
+        if form.get('checkBdefault') == '1':
                 updateBdefault(config_id)
         return redirect(url_for('index'))       
     config = get_all_configuration_from_id(config_id)
