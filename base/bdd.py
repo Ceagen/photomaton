@@ -154,6 +154,13 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
                 FOREIGN KEY (ID_PHOTOMATON) REFERENCES PHOTOMATON(ID)
             );
             """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS USER(
+                    ID INT PRIMARY KEY AUTOINCREMENT,
+                    Login VARCHAR(25),
+                    Mdp VARCHAR(50)
+                )
+            """)
             conn.commit()
             logging.info("Les tables ont été créées avec succès.")
     except sqlite3.Error as e:
@@ -764,5 +771,17 @@ def get_design_Id_linked_with_config(id):
         return linked[0]
     except Exception as e:
         print(f"There was an error: {e}")
+    finally:
+        conn.close()
+
+def getLogin(login):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT * FROM USER WHERE Login = ?",(login,))
+        user = cursor.fetchone()
+        return user
+    except Exception as e:
+        print(f"Il y a eu une erreur: {e}")
     finally:
         conn.close()
