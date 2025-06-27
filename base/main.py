@@ -169,14 +169,10 @@ def capture(camera):
         MAX7219.clear()
         print(CONFIG.photo_pause)
         for second in reversed(range(1, 5)):
-            print("draw1")
             MAX7219.clear()
-            print("draw2")
             with canvas(MAX7219) as draw:
                 text(draw, (1, 1), str(second), fill="white", font=proportional(CP437_FONT))
-            print("draw3")
             CURR_LED_MATRIX = str(second)
-            print("draw_fin")
             time.sleep(1)
         showImg("smiley.png")
 
@@ -812,6 +808,7 @@ def main():
                         FORMAT = "10x15Paysage"
                     else:
                         FORMAT = "2xPaysage"
+                    CONFIG.format = FORMAT
                 ID_CURR_DESIGN = bdd.refreshConfig(CONFIG)
                 logging.info("Start sequence")
 
