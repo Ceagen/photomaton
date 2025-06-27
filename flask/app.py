@@ -88,8 +88,8 @@ def edit_configuration(config_id):
         action = update(form.get('checkBdefault'),form.get('Bkpimg'), form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'], config_id)
         if action:
             action()
-            if form.get('checkBdefault') == '1':
-                update_bdefault(config_id)
+        if form.get('checkBdefault') == '1':
+                updateBdefault(config_id)
         return redirect(url_for('index'))       
     config = get_all_configuration_from_id(config_id)
     design = get_design_linked_with_config(config_id)
@@ -107,6 +107,13 @@ def Design(config_id, designs_id):
             form['Background'],
             designs_id
         )
+        updateLayer(
+            form['imagePath'],
+            form['posX'],
+            form['posY'],
+            designs_id,
+            form['layerId']
+        )
         return redirect(url_for('edit_configuration', config_id = config_id))
     return render_template('edit_design.html',name = name, design = design, layers = layers, config_id = config_id, designs_id = designs_id)
 
@@ -118,9 +125,20 @@ def addDesign(config_id):
         return redirect(url_for('edit_configuration', config_id = config_id))
     return render_template('createDesign.html', name = name, config_id = config_id)
 
+@app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>/addLayer', methods = ['GET', 'POST'])
+def addLayer(designs_id, config_id):
+    if request.method == 'POST':
+        form = request.form
+        insertIntoLayer(form['imagePath'],form['posX'],form['posY'],designs_id)
+        return redirect(url_for('Design', config_id=config_id, designs_id=designs_id))
+    return render_template('createLayer.html', name = name, config_id = config_id)
 @app.route('/<int:config_id>/delete')
 def delete(config_id):
+    design_id = get_design_Id_linked_with_config(config_id)
+
     Delete(config_id)
+    delDesignAssocieAConfig(config_id)
+    delLayerAssocieADesign(design_id)
     return redirect(url_for('index'))
 
 @app.route('/<int:config_id>/delete_design/<int:designs_id>')
@@ -129,6 +147,11 @@ def deleteDesign(designs_id,config_id):
     if delete:
         delLayer(designs_id)
     return redirect(url_for('edit_configuration', config_id = config_id))
+
+@app.route('/<int:config_id>/edit_design/<int:designs_id>/delete_layer/<int:layer_id>')
+def deleteLayer(config_id,designs_id,layer_id):
+    delLayer(layer_id)
+    return redirect(url_for('Design', config_id = config_id, designs_id = designs_id, layer_id = layer_id))
 
 if __name__ == "__main__":
     app.run(debug=True)
