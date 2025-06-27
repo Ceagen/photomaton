@@ -459,7 +459,7 @@ def update(a, b, c, d, e, f, g, h, i, ID):
     finally:
         conn.close()
 
-def Insert(a, b, c, d, e, f,g):
+def insertConfig(a, b, c, d, e, f,g):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
@@ -681,7 +681,7 @@ def delLayer(id):
     try:
         cursor.execute("""
             DELETE FROM LAYER
-            WHERE ID_DESIGN = ?
+            WHERE ID = ?
         """, (id,))
         conn.commit()
     except Exception as e:
@@ -717,15 +717,52 @@ def getConfigId(id):
     finally:
         conn.close()
 
-def insertIntoLayer(imagePath,posX,):
+def insertIntoLayer(imagePath,posX,posY,id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute("""
-            INSERT INTO
-        """)
+            INSERT INTO LAYER (ImagePath, PosX, PosY,ID_DESIGN)
+            VALUES (?,?,?,?)
+        """, (imagePath,posX,posY,id,))
+        conn.commit()
     except Exception as e:
         conn.rollback()
         print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+    
+def delDesignAssocieAConfig(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(" DELETE FROM DESIGN WHERE ID_CONFIG = ?", (id,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+    
+def delLayerAssocieADesign(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(" DELETE FROM LAYER WHERE ID_DESIGN = ?", (id,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+        
+def get_design_Id_linked_with_config(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        linked = cursor.execute("SELECT ID FROM DESIGN WHERE ID_CONFIG = ?", (id,)).fetchone()
+        return linked[0]
+    except Exception as e:
+        print(f"There was an error: {e}")
     finally:
         conn.close()

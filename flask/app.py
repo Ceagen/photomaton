@@ -134,7 +134,11 @@ def addLayer(designs_id, config_id):
     return render_template('createLayer.html', name = name, config_id = config_id)
 @app.route('/<int:config_id>/delete')
 def delete(config_id):
+    design_id = get_design_Id_linked_with_config(config_id)
+
     Delete(config_id)
+    delDesignAssocieAConfig(config_id)
+    delLayerAssocieADesign(design_id)
     return redirect(url_for('index'))
 
 @app.route('/<int:config_id>/delete_design/<int:designs_id>')
