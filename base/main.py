@@ -550,7 +550,7 @@ def refreshStrip():
 
 
 def CB_interrupt(channel):
-    global COINS, WAITFORSTART
+    global COINS, WAITFORSTART, MODE_PAIEMENT
     #Calc signal duration
     startMillis = time.monotonic()
     endMillis = startMillis
@@ -570,7 +570,7 @@ def CB_interrupt(channel):
         logging.info("CB")
 
 def coin_interrupt(channel):
-    global COINS, COINS_MULTI, START, WAITFORSTART, TM1637, NBPIECES
+    global COINS, COINS_MULTI, START, WAITFORSTART, TM1637, NBPIECES, MODE_PAIEMENT
 
     COINS = COINS - COINS_MULTI
     NBPIECES = NBPIECES +1
