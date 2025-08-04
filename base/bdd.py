@@ -153,6 +153,13 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
                 FOREIGN KEY (ID_PHOTOMATON) REFERENCES PHOTOMATON(ID)
             );
             """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS USER(
+                    ID INT PRIMARY KEY AUTOINCREMENT,
+                    Login VARCHAR(25),
+                    Mdp VARCHAR(50)
+                )
+            """)
             conn.commit()
             logging.info("Les tables ont été créées avec succès.")
     except sqlite3.Error as e:
@@ -627,6 +634,152 @@ def update_layer(imgP,posX,posY,iddesign,id):
         conn.commit()
     except Exception as e:
         conn.rollback()
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+
+def updateDesign(nomDesign,format,background,id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            UPDATE DESIGN
+            SET NomDesign = ?, Format = ?, Background = ?
+            WHERE ID = ?
+        """, (nomDesign,format,background,id))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+
+def getDesignById(id, configId):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        linked = cursor.execute("SELECT * FROM DESIGN WHERE ID = ? AND ID_CONFIG = ?", (id,configId,)).fetchone()
+        return linked
+    except Exception as e:
+        print(f"There was an error: {e}")
+    finally:
+        conn.close()
+
+def delDesign(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            DELETE FROM DESIGN
+            WHERE ID = ?
+        """, (id,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur : {e}")
+    finally:
+        conn.close()
+
+def delLayer(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            DELETE FROM LAYER
+            WHERE ID = ?
+        """, (id,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur : {e}")
+    finally:
+        conn.close()
+
+def insertIntoDesign(nomDesign,format,background,id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            INSERT INTO DESIGN (NomDesign,Format,Background,ID_CONFIG)
+            VALUES(?,?,?,?)
+        """, (nomDesign,format,background,id,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur : {e}")
+    finally:
+        conn.close()
+
+def getConfigId(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT ID FROM CONFIGURATION WHERE ID = ?",(id,))
+        row = cursor.fetchone()
+        return row[0]
+    except Exception as e:
+        print(f"Il Y a eu une erreur: {e}")
+    finally:
+        conn.close()
+
+def insertIntoLayer(imagePath,posX,posY,id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            INSERT INTO LAYER (ImagePath, PosX, PosY,ID_DESIGN)
+            VALUES (?,?,?,?)
+        """, (imagePath,posX,posY,id,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+    
+def delDesignAssocieAConfig(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(" DELETE FROM DESIGN WHERE ID_CONFIG = ?", (id,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+    
+def delLayerAssocieADesign(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(" DELETE FROM LAYER WHERE ID_DESIGN = ?", (id,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+        
+def get_design_Id_linked_with_config(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        linked = cursor.execute("SELECT ID FROM DESIGN WHERE ID_CONFIG = ?", (id,)).fetchone()
+        return linked[0]
+    except Exception as e:
+        print(f"There was an error: {e}")
+    finally:
+        conn.close()
+
+def getLogin(login):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT * FROM USER WHERE Login = ?",(login,))
+        user = cursor.fetchone()
+        return user
+    except Exception as e:
         print(f"Il y a eu une erreur: {e}")
     finally:
         conn.close()

@@ -1,9 +1,11 @@
-from flask import Flask,render_template,url_for,redirect,send_file,request,redirect,jsonify
+from flask import Flask,render_template,url_for,redirect,send_file,request,redirect,jsonify, session, flash
 import os
 import sqlite3
 from werkzeug.exceptions import abort
+from werkzeug.security import generate_password_hash, check_password_hash
 import subprocess
 import platform
+from functools import wraps
 
 import sys
 from pathlib import Path
@@ -16,9 +18,54 @@ from bdd import *
 
 name = get_nom()
 
+def login_required(view_func):
+    @wraps(view_func)
+    def wrapper(*args, **kwargs):
+        if 'user_id' not in session:
+            flash('Veuillez vous connecter.', 'warning')
+            return redirect(url_for('login'))
+        return view_func(*args, **kwargs)
+    return wrapper
+
 app = Flask(__name__)
+app.secret_key = 'd535091fec965e3ec840d8e48e00c26bec5d446277e57d90183fcf1385b16af0'
+
+#permet a celui qui est connecter d'avoir access sur chacune des templates
+@app.context_processor
+def inject_user():
+    return {
+        'user': {
+            'is_logged_in':'user_id' in session,
+            'username': session.get('username')
+        }
+    }
+
+@app.route('/Authentification', methods = ['GET','POST'])
+def login():
+    if request.method == 'POST':
+        username = request.form.get('username')
+        pwd = request.form.get('password')
+        user = getLogin(username)
+
+        if user and check_password_hash(user['Mdp'], pwd):
+            session['user_id'] = user['ID']
+            session['username'] = user['Login']
+            flash('Connecté avec succès !', 'success')
+            return redirect(url_for('index'))
+        else:
+            flash('Identifiants invalides.', 'danger')
+            return redirect(url_for('login'))
+
+    return render_template('login.html')
+
+@app.route('/logout')
+def logout():
+    session.clear()
+    flash('Logged out.', 'info')
+    return redirect(url_for('index'))
 
 @app.route('/')
+@login_required
 def index():
     photomaton = all_photomaton()
     photo = all_photo()
@@ -27,6 +74,7 @@ def index():
     return render_template('index.html', photo=photo, photomaton = photomaton, config = config, name = name)
 
 @app.route('/photo/<int:photo_id>')
+@login_required
 def photo(photo_id):
     folder_path = get_full_folder_from_db(photo_id)
 
@@ -69,6 +117,7 @@ def printer(photo_id):
     return "Printing started", 200
 
 @app.route('/add', methods=['GET', 'POST'])
+@login_required
 def add():
     if request.method == 'POST':
         form = request.form
@@ -80,6 +129,7 @@ def add():
 
 
 @app.route('/<int:config_id>/edit_configuration', methods=['GET', 'POST'])
+@login_required
 def edit_configuration(config_id):
     if request.method == 'POST':
             
@@ -96,6 +146,7 @@ def edit_configuration(config_id):
     return render_template('edit_configuration.html', config=config, name = name, designs = design, config_id = config_id)
 
 @app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>', methods = ['GET', 'POST'])
+@login_required
 def Design(config_id, designs_id):
     design = getDesignById(designs_id,config_id)
     layers = get_layers(designs_id)
@@ -118,6 +169,7 @@ def Design(config_id, designs_id):
     return render_template('edit_design.html',name = name, design = design, layers = layers, config_id = config_id, designs_id = designs_id)
 
 @app.route('/<int:config_id>/add/design', methods = ['GET', 'POST'])
+@login_required
 def addDesign(config_id):
     if request.method == "POST":
         form = request.form
@@ -126,12 +178,14 @@ def addDesign(config_id):
     return render_template('createDesign.html', name = name, config_id = config_id)
 
 @app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>/addLayer', methods = ['GET', 'POST'])
+@login_required
 def addLayer(designs_id, config_id):
     if request.method == 'POST':
         form = request.form
         insertIntoLayer(form['imagePath'],form['posX'],form['posY'],designs_id)
         return redirect(url_for('Design', config_id=config_id, designs_id=designs_id))
     return render_template('createLayer.html', name = name, config_id = config_id)
+
 @app.route('/<int:config_id>/delete')
 def delete(config_id):
     design_id = get_design_Id_linked_with_config(config_id)

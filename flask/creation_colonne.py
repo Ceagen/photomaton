@@ -1,4 +1,11 @@
-from library import get_db_connection
+import os
+import sys
+from werkzeug.security import generate_password_hash
+
+base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
+sys.path.append(base_path)
+
+from bdd import get_db_connection
 
 conn = get_db_connection()
 
@@ -26,27 +33,39 @@ cursor = conn.cursor()
 #    ALTER TABLE PHOTOMATON
 #    ADD NbConsoleLeft INT;
 #""")
-cursor.execute(
-    """
-    CREATE TABLE CONFIGURATION(
-                ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                bDefault BOOL DEFAULT 0,
-                Prix INT,
-                Bkpimg BOOL,
-                BkpPath BOOL,
-                dtDebut DATETIME DEFAULT (datetime('now', 'localtime')),
-                dtFin DATETIME DEFAULT (datetime('now', 'localtime')),
-                nbPOSES INT,
-                ID_PHOTOMATON INT,
-                IA BOOL DEFAULT 0,
-                bChoixDesign BOOL DEFAULT 0, NomConfig VARCHAR(255),
-                FOREIGN KEY (ID_PHOTOMATON) REFERENCES PHOTOMATON(ID)
-            );
-    """
-)
+#cursor.execute(
+#    """
+#    CREATE TABLE CONFIGURATION(
+#                ID INTEGER PRIMARY KEY AUTOINCREMENT,
+#                bDefault BOOL DEFAULT 0,
+#                Prix INT,
+#                Bkpimg BOOL,
+#                BkpPath BOOL,
+#                dtDebut DATETIME DEFAULT (datetime('now', 'localtime')),
+#                dtFin DATETIME DEFAULT (datetime('now', 'localtime')),
+#                nbPOSES INT,
+#                ID_PHOTOMATON INT,
+#                IA BOOL DEFAULT 0,
+#                bChoixDesign BOOL DEFAULT 0, NomConfig VARCHAR(255),
+#                FOREIGN KEY (ID_PHOTOMATON) REFERENCES PHOTOMATON(ID)
+#            );
+#    """
+#)
 #cursor.execute(
 #    """
 #    DELETE FROM LAYER;
 #    """
 #)
+#cursor.execute("""
+#                CREATE TABLE IF NOT EXISTS USER(
+#                    ID INTEGER PRIMARY KEY AUTOINCREMENT,
+#                    Login VARCHAR(25),
+#                    Mdp VARCHAR(50)
+#                )
+#            """)
+login = "SONO Nana"
+plain_pwd = "#Nana18minutepapillons"
+hashed_pwd = generate_password_hash(plain_pwd)
+
+cursor.execute("INSERT INTO USER (Login, Mdp) VALUES (?, ?)", (login, hashed_pwd,))
 conn.commit()
