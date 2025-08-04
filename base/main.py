@@ -147,11 +147,10 @@ def init_camera():
     return CAMERA
 
 
-def capture(camera):
+def capture(camera, capture_uuid):
     global MAX7219, CURR_LED_MATRIX
     
     #capture_uuid = uuid.uuid4()
-    capture_uuid = datetime.datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
     CAPTURE_PATH = Path(CAPTURE_FOLDER, str(capture_uuid))
 
     if not CAPTURE_PATH.exists():
@@ -217,7 +216,6 @@ def capture(camera):
             task.start()
 
     logging.info("fin capture")
-    return capture_uuid
 
 def is_server_available(url):
     """Vérifie si le serveur est accessible."""
@@ -818,7 +816,9 @@ def main():
                 TM1637.show("BUSY", colon=False)
                 CURR_LED_MATRIX = ""
                 
-                capture_uuid = capture(CAMERA)
+                currDate = datetime.datetime.now()
+                capture_uuid = currDate.strftime("%Y_%m_%d_%H_%M_%S")
+                capture(CAMERA, capture_uuid)
                 
                 startIA = time.time()
 
@@ -837,7 +837,7 @@ def main():
                     printer.print_image(capture_uuid, FORMAT)
 
                 #insert photo
-                bdd.insertPhoto(ID_CURR_DESIGN,printer.getPaperCounter(),(MODE_PAIEMENT, str(Path(CAPTURE_FOLDER, str(capture_uuid)))))
+                bdd.insertPhoto(currDate, ID_CURR_DESIGN,printer.getPaperCounter(),(MODE_PAIEMENT, str(Path(CAPTURE_FOLDER, str(capture_uuid)))))
 
                 logging.info("Done: %s seconds ---" % (time.time() - startIA))
 
