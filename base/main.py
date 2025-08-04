@@ -167,8 +167,7 @@ def capture(camera):
         
         #countdown
         MAX7219.clear()
-        print(CONFIG.photo_pause)
-        for second in reversed(range(1, 5)):
+        for second in reversed(range(1, CONFIG.photo_pause+1)):
             MAX7219.clear()
             with canvas(MAX7219) as draw:
                 text(draw, (1, 1), str(second), fill="white", font=proportional(CP437_FONT))
