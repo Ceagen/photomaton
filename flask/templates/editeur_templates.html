@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}{{name}}{% endblock %}
+
+{% block body %}
+    <div class="main_body">
+        <form action="POST" class="formEditeur">
+            <div class="editor_container">
+                <span><h5>Nom:</h5><input type="text" placeholder="Nom" size="10"></span>
+                <span><h5>Format:</h5><select name="format" id="format">
+                    <option value="2xPaysage">2xPaysage</option>
+                    <option value="2xPortrait">2xPortrait</option>
+                    <option value="10x15Paysage">10x15Paysage</option>
+                </select></span>
+                <span><h5>Défaut:</h5><input type="checkbox" placeholder="Défaut"></span><!--hide 'debut' and 'fin' if this is checked-->
+                <span><h5>Début:</h5><input type="datetime-local" placeholder="Début"></span>
+                <span><h5>Fin:</h5><input type="datetime-local" placeholder="Fin"></span>
+                <span><h5>Background:</h5><input type="button" value="selectionner un photo" class="selectPhotoButton"></span>
+            </div>
+            <div class="selection_photo_display" id="selection_photo_display">
+                <button id="serverBtn">Server</button>
+                <input id="uploadBtn" type="file" accept="image/*">
+            </div>
+            <div class="Images"></div>
+            <input type="hidden" name="serverImage" id="selectedImage">
+        </form>
+    </div>
+{% endblock %}

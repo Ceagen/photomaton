@@ -171,7 +171,49 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    const selectPhotoOption = document.querySelector(".selectPhotoButton")
+    const photoDisplay = document.querySelector(".selection_photo_display")
 
+    selectPhotoOption.addEventListener('click', ()=>{
+        photoDisplay.classList.toggle('open')
+    })
+
+    document.getElementById('serverBtn').addEventListener('click', (e) => {
+        e.preventDefault(); // stop form submit on button click
+        fetch('/list_images')
+            .then(res => res.json())
+            .then(images => {
+                const container = document.querySelector('.Images'); // matches your HTML
+                container.innerHTML = ''; // reset
+                container.style.display = 'block';
+                images.forEach(img => {
+                    const el = document.createElement('img');
+                    el.src = '/base/assets/' + img; // fixed path
+                    el.style.width = '100px';
+                    el.style.margin = '5px';
+                    el.style.cursor = 'pointer';
+                    el.onclick = () => {
+                        // Save selected file name in hidden input
+                        document.getElementById("selectedImage").value = img;
+                        let selected = [];
+
+                        el.onclick = () => {
+                            if (selected.includes(img)) {
+                                // Unselect
+                                selected = selected.filter(i => 4 !== img);
+                                el.style.border = ""; 
+                            } else {
+                                // Select
+                                selected.push(img);
+                                el.style.border = "3px solid blue"; // highlight
+                            }
+                            document.getElementById("selectedImage").value = JSON.stringify(selected);
+                        };
+                    };
+                    container.appendChild(el);
+                });
+            });
+    });
 });
 function printImage(photoId, filename) {
     fetch(`/print/${photoId}/${filename}`, {

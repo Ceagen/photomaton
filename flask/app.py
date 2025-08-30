@@ -1,4 +1,4 @@
-from flask import Flask,render_template,url_for,redirect,send_file,request,redirect,jsonify, session, flash
+from flask import Flask,render_template,url_for,redirect,send_file,request,redirect,jsonify, session, flash,send_from_directory
 import os
 import sqlite3
 from werkzeug.exceptions import abort
@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
+assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','assets'))
 sys.path.append(base_path)
 
 from printer import print_image
@@ -127,7 +128,6 @@ def add():
         return redirect(url_for('index'))
     return render_template('create.html', name=name)
 
-
 @app.route('/<int:config_id>/edit_configuration', methods=['GET', 'POST'])
 @login_required
 def edit_configuration(config_id):
@@ -206,6 +206,23 @@ def deleteDesign(designs_id,config_id):
 def deleteLayer(config_id,designs_id,layer_id):
     delLayer(layer_id)
     return redirect(url_for('Design', config_id = config_id, designs_id = designs_id, layer_id = layer_id))
+
+@app.route('/editeur_templates', methods = ['GET', 'POST'])
+def editeurTemplate():
+    return render_template('editeur_templates.html', name = name)
+
+@app.route('/list_images')
+def list_images():
+    folder = assets_path
+    files = []
+    for f in os.listdir(folder):
+        if f.lower().endswith(('.png', '.jpg', '.jpeg', '.gif')):
+            files.append(f)
+    return jsonify(files)
+
+@app.route('/base/assets/<path:filename>')
+def serve_assets(filename):
+    return send_from_directory(assets_path, filename)
 
 if __name__ == "__main__":
     app.run(debug=True)

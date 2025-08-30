@@ -370,3 +370,44 @@ footer{
     padding-top: 10px;
     text-align: center;
 }*/
+
+/*éditeur de templates*/
+.main_body{
+    width: 100%;
+    height: 100%;
+}
+.formEditeur{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+span{
+    display: flex   ;
+    justify-content: center;
+    align-items: center;
+}
+.selection_photo_display{
+    visibility: hidden;
+}
+.selection_photo_display.open{
+    visibility: visible;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 50%;
+    transform: translate(-50%, -50%);
+    
+    max-width: 90vw;  /* max width is 90% of viewport width */
+    max-height: 90vh; /* max height is 90% of viewport height */
+
+    width: auto;      /* width adjusts automatically */
+    height: auto;     /* height adjusts automatically */
+    
+    z-index: 1000;
+    cursor: zoom-out;
+    
+    transition: transform 0.3s ease, max-width 0.3s ease, max-height 0.3s ease;
+}
+input[type="file"] {
+  width: 300px; /* or whatever fits */
+}
