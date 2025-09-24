@@ -119,6 +119,7 @@ def init_camera():
 
     while True:
         logging.info("Camera init - connexion")
+        time.sleep(2)
         error = gp.gp_camera_init(CAMERA)
 
         if error >= gp.GP_OK:
@@ -132,6 +133,7 @@ def init_camera():
 
     # capture pour enclencher le process sinon ÃÂÃÂÃÂÃÂ§a le fait pas
     logging.info("Camera init - first capture")
+    time.sleep(5)
     init = False
     while init == False:
         try:

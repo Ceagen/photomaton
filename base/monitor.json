@@ -1,0 +1,16 @@
+{
+  "photomatons": [
+    {
+      "nom": "Cartoucherie",
+      "ip": "cartoucherie.taild9b38.ts.net",
+      "user": "minutepapillons",
+      "script_path": "/home/minutepapillons/photomaiton/base/printerInfos.py"
+    },
+    {
+      "nom": "Bikini",
+      "ip": "bikini.taild9b38.ts.net",
+      "user": "minutepapillons",
+      "script_path": "/home/minutepapillons/photomaiton/base/printerInfos.py"
+    }
+  ]
+}
