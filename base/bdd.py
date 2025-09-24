@@ -358,7 +358,7 @@ def insertPhoto(currDate, IDDESIGN, paperCounter, values):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
-        sqlite_date = currDate.isoformat()
+        sqlite_date = currDate.isoformat(" ", "seconds")
         cursor.execute("INSERT INTO PHOTO (ID_PHOTOMATON, Date, ID_DESIGN, ModePaiement, Repertoire) VALUES (?, ?, ?, ?, ?)", (ID_BOOTH, sqlite_date, IDDESIGN, *values))
         cursor.execute("UPDATE PHOTOMATON SET nbPhotoLeft = ? WHERE ID = ?", (paperCounter, ID_BOOTH))
         
