@@ -7,8 +7,22 @@
       "script_path": "/home/minutepapillons/photomaiton/base/printerInfos.py"
     },
     {
-      "nom": "Bikini",
-      "ip": "bikini.taild9b38.ts.net",
+      "nom": "Suzon",
+      "ip": "suzon.taild9b38.ts.net",
+      "user": "minutepapillons",
+      "script_path": "/home/minutepapillons/photomaiton/base/printerInfos.py"
+    }
+    ,
+    {
+      "nom": "Little O Clock",
+      "ip": "littleoclock.taild9b38.ts.net",
+      "user": "minutepapillons",
+      "script_path": "/home/minutepapillons/photomaiton/base/printerInfos.py"
+    }
+    ,
+    {
+      "nom": "Flashback",
+      "ip": "flashback.taild9b38.ts.net",
       "user": "minutepapillons",
       "script_path": "/home/minutepapillons/photomaiton/base/printerInfos.py"
     }

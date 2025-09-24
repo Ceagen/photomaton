@@ -17,9 +17,5 @@ def main():
 
     return 1
 
-
 if __name__ == "__main__":
-    while True:
-        main()
-        time.sleep(300)
-
+    main()  # Une seule exécution au lieu de la boucle infinie

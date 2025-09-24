@@ -3,11 +3,13 @@ import json
 import sqlite3
 import pandas as pd
 from datetime import datetime
+import re
 
 # --- CONFIGURATION ---
 DATABASE_FILE = 'photomatons_status.db'
 CONFIG_FILE = 'monitor.json'
-PAPER_LOW_THRESHOLD = 50 # Seuil pour l'alerte de pénurie
+PAPER_LOW_THRESHOLD = 20 # Seuil pour l'alerte de pénurie
+SSH_PASSWORD = "nofilterbooth"  # Mot de passe SSH en dur
 
 # --- FONCTIONS ---
 
@@ -40,22 +42,38 @@ def update_status_in_db(booth_info, paper_level=None, status="OK"):
 
     # Prépare les données à insérer ou mettre à jour
     if status == "Éteint" and paper_level is None:
-        # Si la machine est éteinte, on met juste à jour le statut sans toucher au niveau de papier
-        # On va chercher le dernier niveau connu pour ne pas l'écraser
-        last_known_level = pd.read_sql(f"SELECT niveau_papier FROM status WHERE nom='{booth_info['nom']}'", conn)
-        if not last_known_level.empty:
-            paper_level = last_known_level.iloc[0]['niveau_papier']
+        # Si la machine est éteinte, on garde le dernier niveau connu
+        c = conn.cursor()
+        c.execute("SELECT niveau_papier FROM status WHERE nom = ?", (booth_info['nom'],))
+        result = c.fetchone()
+        if result:
+            paper_level = result[0]
 
-    # Utilisation de pandas pour simplifier l'écriture (INSERT ou REPLACE)
-    df = pd.DataFrame([{
-        'nom': booth_info['nom'],
-        'ip': booth_info['ip'],
-        'niveau_papier': paper_level,
-        'derniere_verif': now,
-        'statut': status
-    }])
-    df.to_sql('status', conn, if_exists='replace', index=False, dtype={'nom': 'TEXT PRIMARY KEY'})
+    # Utilisation de SQLite directement pour un meilleur contrôle
+    c = conn.cursor()
+    c.execute('''
+        INSERT OR REPLACE INTO status (nom, ip, niveau_papier, derniere_verif, statut)
+        VALUES (?, ?, ?, ?, ?)
+    ''', (booth_info['nom'], booth_info['ip'], paper_level, now, status))
+    
+    conn.commit()
     conn.close()
+
+def extract_paper_level(output):
+    """Extrait le niveau de papier de la chaîne de caractères retournée."""
+    # Recherche le motif numérique dans la chaîne
+    # Exemple: "marker-message: 247 native prints remaining on 6x4 (PC) media"
+    match = re.search(r'marker-message:\s*(\d+)', output)
+    if match:
+        return int(match.group(1))
+    
+    # Si le motif principal n'est pas trouvé, essaye de trouver n'importe quel nombre
+    match = re.search(r'(\d+)', output)
+    if match:
+        return int(match.group(1))
+    
+    # Si aucun nombre n'est trouvé
+    return None
 
 def check_booth(booth_info):
     """Se connecte à un photomaton et récupère le niveau de papier."""
@@ -64,21 +82,42 @@ def check_booth(booth_info):
     ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
 
     try:
-        ssh.connect(booth_info['ip'], username=booth_info['user'], port=22, timeout=5, passphrase="nofilterbooth")
+        ssh.connect(booth_info['ip'], username=booth_info['user'], port=22, timeout=10, password=SSH_PASSWORD)
+        
+        # Tue les anciens processus pour éviter les conflits
+        ssh.exec_command("pkill -f printerInfos.py", timeout=5)
         
         # Exécute le script à distance
-        stdin, stdout, stderr = ssh.exec_command(f"python3 {booth_info['script_path']}")
+        stdin, stdout, stderr = ssh.exec_command(f"timeout 10s python3 {booth_info['script_path']}", timeout=15)
         
+        # Attend la fin de l'exécution
+        exit_status = stdout.channel.recv_exit_status()
         output = stdout.read().decode().strip()
         errors = stderr.read().decode().strip()
 
-        if errors:
-            print(f"  -> Erreur sur '{booth_info['nom']}': {errors}")
+        print(f"  -> Sortie brute: '{output}'")
+        print(f"  -> Erreurs: '{errors}'")
+        print(f"  -> Code de retour: {exit_status}")
+
+        if exit_status != 0 and not output:
+            print(f"  -> Erreur sur '{booth_info['nom']}' (timeout ou erreur)")
             update_status_in_db(booth_info, status="Erreur script")
             return
 
-        paper_level = int(output)
-        print(f"  -> Niveau de papier : {paper_level}")
+        if not output:
+            print(f"  -> Aucune sortie détectée")
+            update_status_in_db(booth_info, status="Aucune sortie")
+            return
+
+        # Extrait le niveau de papier de la chaîne
+        paper_level = extract_paper_level(output)
+        
+        if paper_level is None:
+            print(f"  -> Impossible d'extraire le niveau de papier de la réponse")
+            update_status_in_db(booth_info, status="Format invalide")
+            return
+
+        print(f"  -> Niveau de papier extrait : {paper_level}")
         update_status_in_db(booth_info, paper_level, status="En ligne")
         
         # Vérification du seuil d'alerte
@@ -103,9 +142,12 @@ if __name__ == "__main__":
         
     for booth in config['photomatons']:
         check_booth(booth)
+        print()  # Ligne vide pour séparer les résultats
 
     print("\n--- État actuel de tous les photomatons ---")
     conn = sqlite3.connect(DATABASE_FILE)
-    df = pd.read_sql('SELECT * FROM status', conn)
-    print(df.to_string())
+    
+    # Utilisation de pandas uniquement pour l'affichage final
+    df = pd.read_sql('SELECT * FROM status ORDER BY nom', conn)
+    print(df.to_string(index=False))
     conn.close()
