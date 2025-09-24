@@ -3,26 +3,51 @@
 {% block title %}{{name}}{% endblock %}
 
 {% block body %}
-    <div class="main_body">
-        <form action="POST" class="formEditeur">
-            <div class="editor_container">
-                <span><h5>Nom:</h5><input type="text" placeholder="Nom" size="10"></span>
-                <span><h5>Format:</h5><select name="format" id="format">
+<div class="main_body">
+    <form method="POST" action="" class="formEditeur">
+        <div class="editor_container">
+            <span><h5>Nom:</h5><input type="text" placeholder="Nom" size="10"></span>
+            <span><h5>Format:</h5>
+                <select name="format" id="format">
                     <option value="2xPaysage">2xPaysage</option>
                     <option value="2xPortrait">2xPortrait</option>
                     <option value="10x15Paysage">10x15Paysage</option>
-                </select></span>
-                <span><h5>Défaut:</h5><input type="checkbox" placeholder="Défaut"></span><!--hide 'debut' and 'fin' if this is checked-->
-                <span><h5>Début:</h5><input type="datetime-local" placeholder="Début"></span>
-                <span><h5>Fin:</h5><input type="datetime-local" placeholder="Fin"></span>
-                <span><h5>Background:</h5><input type="button" value="selectionner un photo" class="selectPhotoButton"></span>
+                </select>
+            </span>
+            <span>
+                <h5>Défaut:</h5>
+                <div class="mb-3 form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" value="1" id="DefautTemplate">
+                </div>
+            </span>
+            <span class="dates"><h5>Début:</h5><input type="datetime-local" placeholder="Début"></span>
+            <span class="dates1"><h5>Fin:</h5><input type="datetime-local" placeholder="Fin"></span>
+            <span><h5>Background:</h5><input type="button" value="selectionner un photo" class="selectPhotoButton"></span>
+        </div>
+
+        <div class="selection_photo_display" id="selection_photo_display">
+            <button id="serverBtn">Server</button>
+            <input id="uploadBtn" type="file" accept=".jpg,.jpeg">
+            <label for="uploadBtn" class="uploadBtn">Upload</label>
+        </div>
+
+        <div class="Images"></div>
+        <input type="hidden" name="serverImage" id="selectedImage">
+
+        <div class="templates_container">
+            <!-- 🎯 Canvas with controlled aspect ratio -->
+            <div class="canvas-wrapper">
+                <canvas id="canvas"></canvas>
             </div>
-            <div class="selection_photo_display" id="selection_photo_display">
-                <button id="serverBtn">Server</button>
-                <input id="uploadBtn" type="file" accept="image/*">
+
+            <div class="templates_edit">
+                <button class="delete_image">Supprimer</button>
+                X: <input type="number" class="pos_X">
+                Y: <input type="number" class="pos_Y">
+                size: <input type="number" class="size">
+                <input class="add_image" id="add_image" type="file"> <label for="add_image" class="add_image">Ajouter</label>
             </div>
-            <div class="Images"></div>
-            <input type="hidden" name="serverImage" id="selectedImage">
-        </form>
-    </div>
+        </div>
+    </form>
+</div>
 {% endblock %}

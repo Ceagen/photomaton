@@ -12,6 +12,8 @@ from pathlib import Path
 
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','assets'))
+UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base', "Uploads"))
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 sys.path.append(base_path)
 
 from printer import print_image
@@ -223,6 +225,21 @@ def list_images():
 @app.route('/base/assets/<path:filename>')
 def serve_assets(filename):
     return send_from_directory(assets_path, filename)
+
+@app.route('/upload', methods=['POST'])
+def upload():
+    files = request.files.getlist('files[]')
+    filenames = []
+    for file in files:
+        if file.filename:
+            filepath = os.path.join(UPLOAD_FOLDER, file.filename)
+            file.save(filepath)
+            filenames.append(file.filename)
+    return jsonify({"files": filenames})
+
+@app.route('/uploads/<filename>')
+def uploaded_file(filename):
+    return send_from_directory(UPLOAD_FOLDER, filename)
 
 if __name__ == "__main__":
     app.run(debug=True)
