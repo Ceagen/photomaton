@@ -7,37 +7,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    /*document.getElementById('formEdit_config').addEventListener('submit', function(event) {
-        const fields = [
-            { id: "bDefault", name: "Default Option" },
-            { id: "Bkpimg", name: "Backup Image" },
-            { id: "BkpPath", name: "Backup Path" },
-            { id: "dtDebut", name: "Start Date" },
-            { id: "dtFin", name: "End Date" },
-            { id: "nbPOSES", name: "Number of Poses" },
-            { id: "IA", name: "AI Setting" },
-            { id: "bChoixDesign", name: "Design Choice" },
-            { id: "NomConfig", name: "Configuration Name" }
-        ];
-
-        for (const field of fields) {
-            const value = document.getElementById(field.id).value.trim();
-            
-            switch (true) {
-            case value === "":
-                alert(`${field.name} cannot be empty!`);
-                event.preventDefault()
-                return false;
-            // Add more cases for other validations if needed
-            // case !isValidFormat(value):
-            //   alert(`${field.name} has an invalid format!`);
-            //   return false;
-            }
-        }
-
-        console.log("All inputs are valid");
-        return true;
-     })*/
     const forms = document.querySelectorAll('.needs-validation');
 
     Array.from(forms).forEach(function (form) {
@@ -49,108 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
             form.classList.add('was-validated');
         }, false);
     });
-
-    /*const ajout = document.querySelector('#ajout')
-    const mod = document.querySelector('#mod')
-    const supp = document.querySelector('#supp')
-    const idDesign = document.querySelector('.idDesign')
-    idDesign.style.display = "none";
-
-    ajout.addEventListener("change", () =>{
-        if (ajout.checked) {
-        idDesign.style.display = "flex"
-        mod.checked = false
-        supp.checked = false
-    }else{
-        idDesign.style.display = "none"
-    }
-    })
-    mod.addEventListener("change", () =>{
-        if (mod.checked) {
-        idDesign.style.display = "flex"
-        ajout.checked = false
-        supp.checked = false
-    }else{
-        idDesign.style.display = "none"
-    }
-    })
-    supp.addEventListener("change", () =>{
-        if (supp.checked) {
-        idDesign.style.display = "none"
-        ajout.checked = false
-        mod.checked = false
-    }
-    })*/
-
-//document.querySelectorAll('.layer-table').forEach(td => {
-//    const container = document.querySelector('.container'); // selects the div
-//    const configId = container.dataset.configId;  // reads data-config-id attribute as a string
-//    td.addEventListener('click', () => {
-//        if (td.querySelector('input')) return;  // Already editing//
-//        const currentText = td.textContent.trim();//
-//        const input = document.createElement('input');
-//        input.type = 'text';
-//        input.value = currentText;
-//        input.style.width = '100%';//
-//        td.textContent = '';
-//        td.appendChild(input);
-//        input.focus();//
-//        // Save changes and remove input, replace with new text
-//        function save() {
-//          const newValue = input.value;
-//            td.textContent = newValue;//
-//            const row = td.parentElement; // Get the parent <tr> of the current <td>
-//            const rowId = row.dataset.id; // Get the row ID from the data-id attribute//
-//            // Read values from all relevant columns
-//            const imagePath = row.children[0].textContent.trim();
-//            const posX = row.children[1].textContent.trim();
-//            const posY = row.children[2].textContent.trim();
-//            const idDesign = row.children[3].textContent.trim();//
-//            // Send updated values to the server
-//            fetch(`/${configId}/edit_configuration`, {
-//                method: 'POST',
-//                headers: {
-//                'Content-Type': 'application/json'
-//                },
-//                body: JSON.stringify({
-//                id: rowId,
-//                imagePath: imagePath,
-//                posX: posX,
-//                posY: posY,
-//                idDesign: idDesign
-//                })
-//            })
-//            .then(res => res.json())
-//            .then(data => {
-//                if (data.success) {
-//                console.log("Update successful");
-//                } else {
-//                console.error("Update failed:", data.error);
-//                }
-//            });
-//        }//
-//        // Cancel editing and revert to original text
-//        /*function cancel() {
-//        td.textContent = currentText;
-//        }*///
-//        input.addEventListener('focus', () => {
-//        //save();
-//        td.textContent = input.value; 
-//        });//
-//        /*input.addEventListener('keydown', e => {
-//        if (e.key === 'Enter') {
-//            e.preventDefault();
-//            save();
-//            input.blur();  // Close keyboard on mobile after save
-//        }
-//        else if (e.key === 'Escape') {
-//            // Optional: cancel edit on desktop Escape
-//            cancel();
-//            input.blur();
-//        }
-//        });*/
-//    });
-//});
 
     const userIcon = document.getElementById('userIcon');
     const loginOverlay = document.getElementById('loginOverlay');
@@ -171,7 +38,394 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    const selectPhotoOption = document.querySelector(".selectPhotoButton")
+    const photoDisplay = document.querySelector(".selection_photo_display")
 
+    selectPhotoOption.addEventListener('click', ()=>{
+        photoDisplay.classList.remove('close');
+        photoDisplay.classList.add('open');
+    })
+
+    document.getElementById('DefautTemplate').addEventListener('click', ()=>{
+            if(document.getElementById('DefautTemplate').value == 1){
+                document.getElementById('dates').style.display == 'none'
+                document.getElementById('dates1').style.display == 'none'
+            }
+    })
+
+    document.getElementById('serverBtn').addEventListener('click', (e) => {
+    e.preventDefault(); // prevent form submit
+    fetch('/list_images')
+        .then(res => res.json())
+        .then(images => {
+            const container = document.querySelector('.Images');
+            container.innerHTML = ''; 
+            if (container.style.display !== 'block') {
+                container.style.display = 'block';
+            }
+
+            let selectedEl = null; // track the current selected element
+
+            images
+            .filter(img => img.toLowerCase().endsWith('.jpg') || img.toLowerCase().endsWith('.jpeg'))
+            .forEach(img => {
+                const el = document.createElement('img');
+                el.src = '/base/assets/' + img;
+                el.style.width = '100px';
+                el.style.margin = '5px';
+                el.style.cursor = 'pointer';
+                el.style.border = '2px solid transparent';
+
+                el.onclick = () => {
+                    // remove highlight
+                    if (selectedEl) {
+                        selectedEl.style.border = '2px solid transparent';
+                    }
+                
+                    // highlight current
+                    el.style.border = '2px solid blue';
+                    selectedEl = el;
+                
+                    // save URL
+                    selectedImageUrl = el.src;
+                    document.getElementById("selectedImage").value = img;
+                
+                    console.log("Selected:", selectedImageUrl);
+                
+                    // --- FILL ALL SLOTS ---
+                    let currentTemplate = formatSelect.value;
+                    const slots = templateSlots[currentTemplate] || templateSlots["default"];
+                    slots.forEach((slot) => {
+                        if(currentTemplate === "2xPortrait"){
+                            fabric.Image.fromURL(selectedImageUrl, function (image) {
+                                // rotate 270° around center
+                                image.set({ originX: "center", originY: "center" });
+                                image.rotate(270);
+
+                                // get rotated bounding box
+                                const bounds = image.getBoundingRect();
+
+                                // scale so it fits (contain, no crop)
+                                const scaleX = slot.width / bounds.width;
+                                const scaleY = slot.height / bounds.height;
+                                const scale = Math.max(scaleX, scaleY);
+                                                        
+                                // Apply scaling
+                                image.scale(scale);
+                                                        
+                                // Center the image inside the slot
+                                const offsetX = slot.left + slot.width / 2;
+                                const offsetY = slot.top + slot.height / 2;
+                                                        
+                                image.set({
+                                    left: offsetX,
+                                    top: offsetY,
+                                    originX: "center",
+                                    originY: "center",
+                                    selectable: false,
+                                    evented: false,
+                                });
+                            
+                                // Clip to slot
+                                image.clipPath = new fabric.Rect({
+                                    left: slot.left,
+                                    top: slot.top,
+                                    width: slot.width,
+                                    height: slot.height,
+                                    absolutePositioned: true,
+                                });
+                            
+                                canvas.add(image);
+                                canvas.renderAll();
+                            });
+                        }else{
+                            fabric.Image.fromURL(selectedImageUrl, function (image) {
+                                const scaleX = slot.width / image.width;
+                                const scaleY = slot.height / image.height;
+                                const scale = Math.max(scaleX, scaleY);
+                                                        
+                                // Apply scaling
+                                image.scale(scale);
+                                                        
+                                // Center the image inside the slot
+                                const offsetX = (slot.width - image.width * scale) / 2;
+                                const offsetY = (slot.height - image.height * scale) / 2;
+                                                        
+                                image.set({
+                                    left: slot.left + offsetX,
+                                    top: slot.top + offsetY,
+                                    selectable: false,
+                                    evented: false,
+                                });
+                            
+                                // Clip to slot
+                                image.clipPath = new fabric.Rect({
+                                    left: slot.left,
+                                    top: slot.top,
+                                    width: slot.width,
+                                    height: slot.height,
+                                    absolutePositioned: true,
+                                });
+                            
+                                canvas.add(image);
+                                canvas.renderAll();
+                            });
+                        }
+                    });
+                };
+                container.appendChild(el);
+            });
+        });
+        photoDisplay.classList.remove('open');
+        photoDisplay.classList.add('close');
+    });
+
+    // --- Fabric.js setup ---
+    const canvas = new fabric.Canvas("canvas", {
+        backgroundColor: "white",
+        selection: false,
+    });
+
+    // Keep a reference of slots
+    const slots = [
+        { left: 20, top: 20, width: 870, height: 1180 },
+        { left: 915, top: 20, width: 870, height: 1180 },
+        { left: 1810, top: 20, width: 870, height: 1180 },
+        { left: 2705, top: 20, width: 870, height: 1180 },
+        { left: 20, top: 1225, width: 870, height: 1180 },
+        { left: 915, top: 1225, width: 870, height: 1180 },
+        { left: 1810, top: 1225, width: 870, height: 1180 },
+        { left: 2705, top: 1225, width: 870, height: 1180 },
+    ];
+
+    const templateSlots = {//ajoute des colomns
+        "default": [
+            { left: 20, top: 20, width: 870, height: 1180 },
+            { left: 915, top: 20, width: 870, height: 1180 },
+            { left: 1810, top: 20, width: 870, height: 1180 },
+            { left: 2705, top: 20, width: 870, height: 1180 },
+            { left: 20, top: 1225, width: 870, height: 1180 },
+            { left: 915, top: 1225, width: 870, height: 1180 },
+            { left: 1810, top: 1225, width: 870, height: 1180 },
+            { left: 2705, top: 1225, width: 870, height: 1180 },
+        ],
+
+        // Same layout as default, just "portrait/paysage" depends on the photo
+        "2xPaysage": [
+            { left: 20, top: 20, width: 870, height: 1180 },
+            { left: 915, top: 20, width: 870, height: 1180 },
+            { left: 1810, top: 20, width: 870, height: 1180 },
+            { left: 2705, top: 20, width: 870, height: 1180 },
+            { left: 20, top: 1225, width: 870, height: 1180 },
+            { left: 915, top: 1225, width: 870, height: 1180 },
+            { left: 1810, top: 1225, width: 870, height: 1180 },
+            { left: 2705, top: 1225, width: 870, height: 1180 },
+        ],
+
+        "2xPortrait": [
+            { left: 20, top: 20, width: 870, height: 1180 },
+            { left: 915, top: 20, width: 870, height: 1180 },
+            { left: 1810, top: 20, width: 870, height: 1180 },
+            { left: 2705, top: 20, width: 870, height: 1180 },
+            { left: 20, top: 1225, width: 870, height: 1180 },
+            { left: 915, top: 1225, width: 870, height: 1180 },
+            { left: 1810, top: 1225, width: 870, height: 1180 },
+            { left: 2705, top: 1225, width: 870, height: 1180 },
+        ],
+
+        "10x15Paysage": [
+            { left: 20, top: 20, width: 1700, height: 1150 },   // Slot 1
+            { left: 1810, top: 20, width: 1700, height: 1150 }, // Slot 2
+            { left: 20, top: 1225, width: 1700, height: 1150 }, // Slot 3
+            { left: 1810, top: 1225, width: 1700, height: 1150 } // Slot 4
+        ]
+    };
+
+    // Canvas "logical" size (before CSS scaling)
+    canvas.setWidth(3700);
+    canvas.setHeight(2500);
+
+    // Add slot rectangles + labels
+    slots.forEach((slot, i) => {
+        const rect = new fabric.Rect({
+            left: slot.left,
+            top: slot.top,
+            width: slot.width,
+            height: slot.height,
+            fill: "white",
+            stroke: "gray",
+            strokeWidth: 5,
+            selectable: false,
+        });
+        canvas.add(rect);
+    });
+
+    const formatSelect = document.getElementById("format");
+
+    // Build initial format
+    buildTemplate(formatSelect.value);
+    
+    // Update when changed
+    formatSelect.addEventListener("change", (e) => {
+        buildTemplate(e.target.value);
+    });
+
+    // Optional: keep responsive scaling on window resize
+    function resizeCanvas() {
+        const wrapper = document.querySelector(".canvas-wrapper");
+        const scale = wrapper.clientWidth / 3600; // base width
+        canvas.setZoom(scale);
+        canvas.setDimensions({ width: wrapper.clientWidth, height: 2500 * scale });
+        canvas.renderAll();
+    }
+
+    function buildTemplate(formatName) {
+        currentTemplate = formatName;
+        // Clear old content
+        canvas.clear();
+
+        const slots = templateSlots[formatName] || [];
+        slots.forEach((slot, i) => {
+            const rect = new fabric.Rect({
+                left: slot.left,
+                top: slot.top,
+                width: slot.width,
+                height: slot.height,
+                fill: "white",
+                stroke: "gray",
+                strokeWidth: 5,
+                selectable: false,
+            });
+            canvas.add(rect);
+        });
+
+        canvas.renderAll();
+    }
+
+    const readerAdd = new FileReader()
+
+    const imgAdded = ()=>{
+        const file = inputFile.files[0]
+        readerAdd.readAsDataURL(file)
+    }
+
+    const inputFile = document.getElementById('add_image');
+    inputFile.addEventListener('change', imgAdded)
+    let currentFile = null
+
+    readerAdd.addEventListener('load',()=>{
+        console.log(readerAdd.result)
+        fabric.Image.fromURL(readerAdd.result, img =>{
+            currentFile = img
+            canvas.add(img)
+            canvas.renderAll()
+        })
+    })
+
+
+
+    const readerUpload = new FileReader()
+
+    const imgUploaded = ()=>{
+        const file = upload.files[0]
+        readerUpload.readAsDataURL(file)
+    }
+
+    const upload = document.getElementById('uploadBtn');
+    upload.addEventListener('click', ()=>{
+        const container = document.querySelector('.Images');
+        photoDisplay.classList.remove('open');
+        photoDisplay.classList.add('close');
+        if (container.display.style === 'block'){
+            container.display.style = 'none';
+        }
+    })
+    upload.addEventListener('change',imgUploaded)
+
+    readerUpload.addEventListener('load', () => {
+        let currentTemplate = formatSelect.value;
+        const slots = templateSlots[currentTemplate] || templateSlots["default"];
+
+        slots.forEach((slot) => {
+            if (currentTemplate === '2xPortrait') {
+                fabric.Image.fromURL(readerUpload.result, img0 => {
+                    // rotate 270° around center
+                    img0.set({ originX: "center", originY: "center" });
+                    img0.rotate(270);
+
+                    // get rotated bounding box
+                    const bounds = img0.getBoundingRect();
+
+                    // scale so it fits (contain, no crop)
+                    const scaleX = slot.width / bounds.width;
+                    const scaleY = slot.height / bounds.height;
+                    const scale = Math.max(scaleX, scaleY);
+
+                    img0.scale(scale);
+
+                    // position centered inside slot
+                    const offsetX = slot.left + slot.width / 2;
+                    const offsetY = slot.top + slot.height / 2;
+
+                    img0.set({
+                        left: offsetX,
+                        top: offsetY,
+                        selectable: false,
+                        evented: false,
+                    });
+
+                    // clip to slot
+                    img0.clipPath = new fabric.Rect({
+                        left: slot.left,
+                        top: slot.top,
+                        width: slot.width,
+                        height: slot.height,
+                        absolutePositioned: true,
+                    });
+
+                    canvas.add(img0);
+                    canvas.renderAll();
+                });
+            } else {
+                fabric.Image.fromURL(readerUpload.result, img0 => {
+                    // contain inside slot
+                    const scaleX = slot.width / img0.width;
+                    const scaleY = slot.height / img0.height;
+                    const scale = Math.max(scaleX, scaleY);
+
+                    img0.scale(scale);
+
+                    // position centered inside slot
+                    const offsetX = slot.left + (slot.width - img0.width * scale) / 2;
+                    const offsetY = slot.top + (slot.height - img0.height * scale) / 2;
+
+                    img0.set({
+                        left: offsetX,
+                        top: offsetY,
+                        selectable: false,
+                        evented: false,
+                    });
+
+                    // clip to slot
+                    img0.clipPath = new fabric.Rect({
+                        left: slot.left,
+                        top: slot.top,
+                        width: slot.width,
+                        height: slot.height,
+                        absolutePositioned: true,
+                    });
+
+                    canvas.add(img0);
+                    canvas.renderAll();
+                });
+            }
+        });
+    });
+
+
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
 });
 function printImage(photoId, filename) {
     fetch(`/print/${photoId}/${filename}`, {

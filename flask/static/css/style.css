@@ -370,3 +370,109 @@ footer{
     padding-top: 10px;
     text-align: center;
 }*/
+
+/*éditeur de templates*/
+.main_body {
+    width: 100vw;
+    min-height: 100vh; /* Use viewport height */
+    display: flex;
+    flex-direction: column; /* Stack children vertically on mobile */
+    align-items: center;
+    justify-content: flex-start; /* Align to top */
+    overflow-x: hidden; /* Prevent horizontal overflow */
+    overflow-y: auto; /* Allow vertical scrolling */
+    padding: 10px;
+    box-sizing: border-box;
+}
+.editor_container {
+    display: grid;
+    grid-template-columns: 1fr; /* Single column on mobile */
+    width: 100%;
+    max-width: 100%;
+    align-self: center;
+    justify-self: center;
+    gap: 10px;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+    .editor_container {
+        grid-template-columns: repeat(2, 1fr); /* Two columns on desktop */
+    }
+}
+.formEditeur{
+    display: block;
+    justify-content: center;
+    align-items: center;
+}
+span{
+    display: flex   ;
+    justify-content: center;
+    align-items: center;
+}
+.mb-3{
+    margin-top: 10px;
+    margin-left: 10px;
+}
+.selection_photo_display{
+    display: none;
+}
+.selection_photo_display.close{
+    display: none;
+}
+.selection_photo_display.open{
+    visibility: visible;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    position: fixed;
+    width: 70%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    
+    max-width: 90vw;  /* max width is 90% of viewport width */
+    max-height: 90vh; /* max height is 90% of viewport height */
+
+    width: auto;      /* width adjusts automatically */
+    height: auto;     /* height adjusts automatically */
+    
+    z-index: 1000;
+    cursor: zoom-out;
+    background-color: rgba(0, 0, 0, 0.63);
+    
+    transition: transform 0.3s ease, max-width 0.3s ease, max-height 0.3s ease;
+}
+input[type="file"] {
+    width: 135px; /* or whatever fits */
+    display: none;
+}
+.canvas-wrapper {
+  width: 90%;        /* shrink canvas a bit */
+  max-width: 800px;  /* limit size */
+  margin: auto;
+}
+
+#canvas {
+  width: 100%;
+  height: auto;      /* keep aspect ratio */
+  border: 1px solid #ccc;
+  display: block;
+}
+
+.add_image {
+  border: 1px solid #090909;
+  color: #333;
+  display: inline-block;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.uploadBtn{
+    border: 1px solid #000000;
+    background-color: rgb(243, 240, 240);
+    display: inline-block;
+    color: #000;
+    padding: 6px 12px;
+    cursor: pointer;
+}
