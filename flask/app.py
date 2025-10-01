@@ -241,5 +241,10 @@ def upload():
 def uploaded_file(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
 
+@app.route('/base/captures/<template>/<filename>')
+def serve_captures(template, filename):
+    folder = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','captures',template))
+    return send_from_directory(folder, filename)
+
 if __name__ == "__main__":
     app.run(debug=True)
