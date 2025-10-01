@@ -54,131 +54,163 @@ document.addEventListener('DOMContentLoaded', () => {
     })
 
     document.getElementById('serverBtn').addEventListener('click', (e) => {
-    e.preventDefault(); // prevent form submit
-    fetch('/list_images')
-        .then(res => res.json())
-        .then(images => {
-            const container = document.querySelector('.Images');
-            container.innerHTML = ''; 
-            if (container.style.display !== 'block') {
-                container.style.display = 'block';
-            }
-
-            let selectedEl = null; // track the current selected element
-
-            images
-            .filter(img => img.toLowerCase().endsWith('.jpg') || img.toLowerCase().endsWith('.jpeg'))
-            .forEach(img => {
-                const el = document.createElement('img');
-                el.src = '/base/assets/' + img;
-                el.style.width = '100px';
-                el.style.margin = '5px';
-                el.style.cursor = 'pointer';
-                el.style.border = '2px solid transparent';
-
-                el.onclick = () => {
-                    // remove highlight
-                    if (selectedEl) {
-                        selectedEl.style.border = '2px solid transparent';
-                    }
+        e.preventDefault(); // prevent form submit
+        fetch('/list_images')
+            .then(res => res.json())
+            .then(images => {
+                const container = document.querySelector('.Images');
+                container.innerHTML = ''; 
+                if (container.style.display !== 'block') {
+                    container.style.display = 'block';
+                }
+            
+                let selectedEl = null; // track the current selected element
+            
+                images
+                .filter(img => img.toLowerCase().endsWith('.jpg') || img.toLowerCase().endsWith('.jpeg'))
+                .forEach(img => {
+                    const el = document.createElement('img');
+                    el.src = '/base/assets/' + img;
+                    el.style.width = '100px';
+                    el.style.margin = '5px';
+                    el.style.cursor = 'pointer';
+                    el.style.border = '2px solid transparent';
                 
-                    // highlight current
-                    el.style.border = '2px solid blue';
-                    selectedEl = el;
-                
-                    // save URL
-                    selectedImageUrl = el.src;
-                    document.getElementById("selectedImage").value = img;
-                
-                    console.log("Selected:", selectedImageUrl);
-                
-                    // --- FILL ALL SLOTS ---
-                    let currentTemplate = formatSelect.value;
-                    const slots = templateSlots[currentTemplate] || templateSlots["default"];
-                    slots.forEach((slot) => {
-                        if(currentTemplate === "2xPortrait"){
-                            fabric.Image.fromURL(selectedImageUrl, function (image) {
-                                // rotate 270° around center
-                                image.set({ originX: "center", originY: "center" });
-                                image.rotate(270);
-
-                                // get rotated bounding box
-                                const bounds = image.getBoundingRect();
-
-                                // scale so it fits (contain, no crop)
-                                const scaleX = slot.width / bounds.width;
-                                const scaleY = slot.height / bounds.height;
-                                const scale = Math.max(scaleX, scaleY);
-                                                        
-                                // Apply scaling
-                                image.scale(scale);
-                                                        
-                                // Center the image inside the slot
-                                const offsetX = slot.left + slot.width / 2;
-                                const offsetY = slot.top + slot.height / 2;
-                                                        
-                                image.set({
-                                    left: offsetX,
-                                    top: offsetY,
-                                    originX: "center",
-                                    originY: "center",
-                                    selectable: false,
-                                    evented: false,
-                                });
-                            
-                                // Clip to slot
-                                image.clipPath = new fabric.Rect({
-                                    left: slot.left,
-                                    top: slot.top,
-                                    width: slot.width,
-                                    height: slot.height,
-                                    absolutePositioned: true,
-                                });
-                            
-                                canvas.add(image);
-                                canvas.renderAll();
-                            });
-                        }else{
-                            fabric.Image.fromURL(selectedImageUrl, function (image) {
-                                const scaleX = slot.width / image.width;
-                                const scaleY = slot.height / image.height;
-                                const scale = Math.max(scaleX, scaleY);
-                                                        
-                                // Apply scaling
-                                image.scale(scale);
-                                                        
-                                // Center the image inside the slot
-                                const offsetX = (slot.width - image.width * scale) / 2;
-                                const offsetY = (slot.height - image.height * scale) / 2;
-                                                        
-                                image.set({
-                                    left: slot.left + offsetX,
-                                    top: slot.top + offsetY,
-                                    selectable: false,
-                                    evented: false,
-                                });
-                            
-                                // Clip to slot
-                                image.clipPath = new fabric.Rect({
-                                    left: slot.left,
-                                    top: slot.top,
-                                    width: slot.width,
-                                    height: slot.height,
-                                    absolutePositioned: true,
-                                });
-                            
-                                canvas.add(image);
-                                canvas.renderAll();
-                            });
+                    el.onclick = () => {
+                        // remove highlight
+                        if (selectedEl) {
+                            selectedEl.style.border = '2px solid transparent';
                         }
-                    });
-                };
-                container.appendChild(el);
+                    
+                        // highlight current
+                        el.style.border = '2px solid blue';
+                        selectedEl = el;
+                    
+                        // save URL
+                        selectedImageUrl = el.src;
+                        document.getElementById("selectedImage").value = img;
+                    
+                        console.log("Background Selected:", selectedImageUrl);
+                    
+                        // === SET CANVAS BACKGROUND ===
+                        fabric.Image.fromURL(selectedImageUrl, function (bg) {
+                            // scale background to fit canvas
+                            const scaleX = canvas.width / bg.width;
+                            const scaleY = canvas.height / bg.height;
+                            const scale = Math.max(scaleX, scaleY); // cover
+                        
+                            bg.scale(scale);
+                            canvas.setBackgroundImage(bg, canvas.renderAll.bind(canvas), {
+                                originX: 'center',
+                                originY: 'center',
+                                left: canvas.width / 2,
+                                top: canvas.height / 2
+                            });
+                        });
+                    };
+                    container.appendChild(el);
+                });
             });
-        });
+        
         photoDisplay.classList.remove('open');
         photoDisplay.classList.add('close');
     });
+    function setPredefinedSlotBackgrounds() {
+        let currentTemplate = formatSelect.value;
+        const slots = templateSlots[currentTemplate] || templateSlots["default"];
+        
+        switch(currentTemplate){
+            case "2xPaysage":
+                slots.forEach((slot, index) => {
+                    // Auto-pick an image based on slot index
+                    const imgPath = `/base/captures/2xPayage/${index + 1}.jpg`; 
+                    // Example: slot1.jpg, slot2.jpg, slot3.jpg ...
+                        
+                    fabric.Image.fromURL(imgPath, function (image) {
+                        // rotate 270° around center 
+                        image.set({ originX: "center", originY: "center" }); 
+                        image.rotate(270); 
+                        // get rotated bounding box 
+                        const bounds = image.getBoundingRect(); 
+                        // scale so it fits (contain, no crop) 
+                        const scaleX = slot.width / bounds.width; 
+                        const scaleY = slot.height / bounds.height; 
+                        const scale = Math.max(scaleX, scaleY);
+                    
+                        image.scale(scale)
+
+                        const offsetX = slot.left + slot.width / 2; 
+                        const offsetY = slot.top + slot.height / 2;
+                        image.set({ 
+                            left: offsetX, 
+                            top: offsetY, 
+                            originX: "center", 
+                            originY: "center", 
+                            selectable: false, 
+                            evented: false, 
+                        }); 
+                        // Clip to slot 
+                        image.clipPath = new fabric.Rect({ 
+                            left: slot.left,
+                            top: slot.top, 
+                            width: slot.width, 
+                            height: slot.height, 
+                            absolutePositioned: true, 
+                        });
+                    
+                        // add to canvas
+                        canvas.add(image);
+                        canvas.sendToBack(image); // make sure it stays behind
+                        canvas.renderAll();
+                    });
+                });
+            break;
+            default:
+                slots.forEach((slot, index) => {
+                    // Auto-pick an image based on slot index
+                    const imgPath = `/base/captures/2xPayage/${index + 1}.jpg`; 
+                    // Example: slot1.jpg, slot2.jpg, slot3.jpg ...
+                        
+                    fabric.Image.fromURL(imgPath, function (image) {
+                        // rotate 270° around center 
+                        image.set({ originX: "center", originY: "center" }); 
+                        image.rotate(270); 
+                        // get rotated bounding box 
+                        const bounds = image.getBoundingRect(); 
+                        // scale so it fits (contain, no crop) 
+                        const scaleX = slot.width / bounds.width; 
+                        const scaleY = slot.height / bounds.height; 
+                        const scale = Math.max(scaleX, scaleY);
+                    
+                        image.scale(scale)
+
+                        const offsetX = slot.left + slot.width / 2; 
+                        const offsetY = slot.top + slot.height / 2;
+                        image.set({ 
+                            left: offsetX, 
+                            top: offsetY, 
+                            originX: "center", 
+                            originY: "center", 
+                            selectable: false, 
+                            evented: false, 
+                        }); 
+                        // Clip to slot 
+                        image.clipPath = new fabric.Rect({ 
+                            left: slot.left,
+                            top: slot.top, 
+                            width: slot.width, 
+                            height: slot.height, 
+                            absolutePositioned: true, 
+                        });
+                    
+                        // add to canvas
+                        canvas.add(image);
+                        canvas.sendToBack(image); // make sure it stays behind
+                        canvas.renderAll();
+                    });
+                });
+        }
+    }
 
     // --- Fabric.js setup ---
     const canvas = new fabric.Canvas("canvas", {
@@ -442,3 +474,4 @@ function printImage(photoId, filename) {
 function delete_alert(){
     alert("Vous venez de supprimer cette config")
 }
+setPredefinedSlotBackgrounds()
