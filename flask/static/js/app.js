@@ -46,10 +46,13 @@ document.addEventListener('DOMContentLoaded', () => {
         photoDisplay.classList.add('open');
     })
 
-    document.getElementById('DefautTemplate').addEventListener('switch', ()=>{
-        if(document.getElementById('DefautTemplate').value === 1){
-            document.getElementById('dates').style.display == 'none'
-            document.getElementById('dates1').style.display == 'none'
+    document.getElementById('DefautTemplate').addEventListener('click', ()=>{
+        if(document.getElementById('DefautTemplate').checked){
+            document.getElementById('dates').style.display = 'none'
+            document.getElementById('dates1').style.display = 'none'
+        }else{
+            document.getElementById('dates').style.display = 'flex'
+            document.getElementById('dates1').style.display = 'flex'
         }
     })
 
@@ -317,76 +320,193 @@ document.addEventListener('DOMContentLoaded', () => {
             }, { crossOrigin: 'anonymous' });
         });
     }
-
-    document.getElementById('delete_image').addEventListener('click', () => {
-        // Only remove images that are NOT the background
-        canvas.getObjects().forEach(obj => {
-            if (obj !== canvas.backgroundImage) {
-                canvas.remove(obj);
-            }
-        });
-
-        canvas.renderAll();
-    });
     
-    const pos_X = document.getElementById('pos_X')
-    const pos_Y = document.getElementById('pos_Y')
-    const readerAdd = new FileReader()
+    // === Common elements ===
+const pos_X = document.getElementById('pos_X');
+const pos_Y = document.getElementById('pos_Y');
+const pos_X2 = document.getElementById('pos_X2');
+const pos_Y2 = document.getElementById('pos_Y2');
 
-    const imgAdded = ()=>{
-        const file = inputFile.files[0]
-        readerAdd.readAsDataURL(file)
+// 🟩 New: size inputs
+const size_1 = document.getElementById("size_1");
+const size_2 = document.getElementById("size_2");
+
+const inputFile = document.getElementById('add_image');
+const addImage2 = document.getElementById('add_image2');
+
+let currentFile = null;   // First image object
+let currentFile2 = null;  // Second image object
+let firstImageData = null; // Base64 of first image
+
+// store original sizes
+let originalSize1 = { width: 0, height: 0 };
+let originalSize2 = { width: 0, height: 0 };
+
+// === File reader for the first image ===
+const readerAdd = new FileReader();
+
+inputFile.addEventListener('change', () => {
+  const file = inputFile.files[0];
+  if (file) readerAdd.readAsDataURL(file);
+});
+
+readerAdd.addEventListener("load", () => {
+  firstImageData = readerAdd.result;
+  
+  fabric.Image.fromURL(firstImageData, (img) => {
+    currentFile = img;
+
+    // Save original size
+    originalSize1.width = img.width;
+    originalSize1.height = img.height;
+    img.set({
+      left: 0,
+      top: 0,
+      selectable: true,
+      evented: true,
+      scaleX: 1,
+      scaleY: 1,
+    });
+
+    canvas.add(img);
+    canvas.requestRenderAll();
+    pos_X.value = img.left;
+    pos_Y.value = img.top;
+    size_1.value = 100;
+  });
+});
+
+// === Add same image again using add_image2 ===
+addImage2.addEventListener("click", (e) => {
+  e.preventDefault();
+  if (!firstImageData) {
+    alert("Please upload the first image first!");
+    return;
+  }
+  fabric.Image.fromURL(firstImageData, (img) => {
+    currentFile2 = img;
+    // Save original size
+    originalSize2.width = img.width;
+    originalSize2.height = img.height;
+    img.set({
+      left: (currentFile ? currentFile.left + 100 : 100),
+      top: (currentFile ? currentFile.top + 100 : 100),
+      selectable: true,
+      evented: true,
+      scaleX: 1,
+      scaleY: 1,
+    });
+    canvas.add(img);
+    canvas.requestRenderAll();
+    pos_X2.value = img.left;
+    pos_Y2.value = img.top;
+    size_2.value = 100;
+  });
+});
+
+// === Size control for image 1 ===
+size_1.addEventListener("input", () => {
+  if (currentFile) {
+    const scale = (parseFloat(size_1.value) || 100) / 100;
+    currentFile.scaleX = scale;
+    currentFile.scaleY = scale;
+    canvas.requestRenderAll();
+  }
+});
+// === Size control for image 2 ===
+size_2.addEventListener("input", () => {
+  if (currentFile2) {
+    const scale = (parseFloat(size_2.value) || 100) / 100;
+    currentFile2.scaleX = scale;
+    currentFile2.scaleY = scale;
+    canvas.requestRenderAll();
+  }
+});
+
+// === Position Controls for Image 1 ===
+pos_X.addEventListener('input', () => {
+  if (currentFile) {
+    currentFile.set({ left: parseInt(pos_X.value) || 0 });
+    canvas.requestRenderAll();
+  }
+});
+
+pos_Y.addEventListener('input', () => {
+  if (currentFile) {
+    currentFile.set({ top: parseInt(pos_Y.value) || 0 });
+    canvas.requestRenderAll();
+  }
+});
+
+// === Position Controls for Image 2 ===
+pos_X2.addEventListener('input', () => {
+  if (currentFile2) {
+    currentFile2.set({ left: parseInt(pos_X2.value) || 0 });
+    canvas.requestRenderAll();
+  }
+});
+
+pos_Y2.addEventListener('input', () => {
+  if (currentFile2) {
+    currentFile2.set({ top: parseInt(pos_Y2.value) || 0 });
+    canvas.requestRenderAll();
+  }
+});
+
+  // === Update X/Y and Size when moving or scaling ===
+  canvas.on("object:modified", (e) => {
+    const obj = e.target;
+
+    if (obj === currentFile) {
+      pos_X.value = Math.round(obj.left);
+      pos_Y.value = Math.round(obj.top);
+
+      const percent = Math.round(obj.scaleX * 100);
+      size_1.value = percent;
     }
-    
-    const inputFile = document.getElementById('add_image');
-    inputFile.addEventListener('change', imgAdded)
-    let currentFile = null
 
-    readerAdd.addEventListener('load', () => {
-        fabric.Image.fromURL(readerAdd.result, img => {
-            currentFile = img;
+    if (obj === currentFile2) {
+      pos_X2.value = Math.round(obj.left);
+      pos_Y2.value = Math.round(obj.top);
 
-            // Default position (put at 0,0 or center)
-            img.set({
-                left: 0,
-                top: 0,
-                selectable: true,
-                evented: true
-            });
+      const percent = Math.round(obj.scaleX * 100);
+      size_2.value = percent;
+    }
+  });
 
-            // Show the pos in inputs
-            pos_X.value = img.left;
-            pos_Y.value = img.top;
 
-            canvas.add(img);
-            canvas.renderAll();
-        });
-    });
+// === Update X/Y when an image moves ===
+canvas.on('object:moving', (e) => {
+  if (e.target === currentFile) {
+    pos_X.value = Math.round(currentFile.left);
+    pos_Y.value = Math.round(currentFile.top);
+  }
+  if (e.target === currentFile2) {
+    pos_X2.value = Math.round(currentFile2.left);
+    pos_Y2.value = Math.round(currentFile2.top);
+  }
+});
 
-    pos_X.addEventListener('input', () => {
-        if (currentFile) {
-            currentFile.set({ left: parseInt(pos_X.value) || 0 });
-            canvas.renderAll();
-        }
-    });
-    
-    pos_Y.addEventListener('input', () => {
-        if (currentFile) {
-            currentFile.set({ top: parseInt(pos_Y.value) || 0 });
-            canvas.renderAll();
-        }
-    });
-    
-    canvas.on('object:moving', e => {
-        if (e.target === currentFile) {
-            pos_X.value = Math.round(currentFile.left);
-            pos_Y.value = Math.round(currentFile.top);
-        }
-    });
+document.getElementById('delete_image').addEventListener('click', (e) => {
+    e.preventDefault();
+
+    // Get all objects except background and special slots
+    const objectsToRemove = canvas.getObjects().filter(obj => 
+        !obj.isSlot && obj !== canvas.backgroundImage
+    );
+
+    // Remove them safely
+    objectsToRemove.forEach(obj => canvas.remove(obj));
+
+    // Re-render but DO NOT reset transforms or zoom
+    canvas.requestRenderAll();
+});
+
 
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 });
+
 function printImage(photoId, filename) {
     fetch(`/print/${photoId}/${filename}`, {
         method: 'POST'
