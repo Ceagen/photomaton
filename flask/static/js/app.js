@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 originX: 'center',
                                 originY: 'center',
                                 left: canvas.width / 2,
-                                top: canvas.height / 2
+                                top: canvas.height / 2,
                             });
                         });
                     };
@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
         photoDisplay.classList.add('close');
     });
 
-        const readerUpload = new FileReader()
+    const readerUpload = new FileReader()
 
     const imgUploaded = ()=>{
         const file = upload.files[0]
@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Fabric.js setup ---
     const canvas = new fabric.Canvas("canvas", {
-        backgroundColor: "white",
+        //backgroundColor: "white",
         selection: false,
     });
 
@@ -231,6 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
             stroke: "gray",
             strokeWidth: 5,
             selectable: false,
+            isSlot: true,
         });
         canvas.add(rect);
     });
@@ -304,6 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     originY: "center",
                     selectable: false,
                     evented: false,
+                    isSlotImage: true,
                 });
             
                 img.clipPath = new fabric.Rect({
@@ -322,185 +324,198 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     // === Common elements ===
-const pos_X = document.getElementById('pos_X');
-const pos_Y = document.getElementById('pos_Y');
-const pos_X2 = document.getElementById('pos_X2');
-const pos_Y2 = document.getElementById('pos_Y2');
+    const pos_X = document.getElementById('pos_X');
+    const pos_Y = document.getElementById('pos_Y');
+    const pos_X2 = document.getElementById('pos_X2');
+    const pos_Y2 = document.getElementById('pos_Y2');
 
-// 🟩 New: size inputs
-const size_1 = document.getElementById("size_1");
-const size_2 = document.getElementById("size_2");
+    // 🟩 New: size inputs
+    const size_1 = document.getElementById("size_1");
+    const size_2 = document.getElementById("size_2");
 
-const inputFile = document.getElementById('add_image');
-const addImage2 = document.getElementById('add_image2');
+    const inputFile = document.getElementById('add_image');
+    const addImage2 = document.getElementById('add_image2');
 
-let currentFile = null;   // First image object
-let currentFile2 = null;  // Second image object
-let firstImageData = null; // Base64 of first image
+    let currentFile = null;   // First image object
+    let currentFile2 = null;  // Second image object
+    let firstImageData = null; // Base64 of first image
 
-// store original sizes
-let originalSize1 = { width: 0, height: 0 };
-let originalSize2 = { width: 0, height: 0 };
+    // store original sizes
+    let originalSize1 = { width: 0, height: 0 };
+    let originalSize2 = { width: 0, height: 0 };
 
-// === File reader for the first image ===
-const readerAdd = new FileReader();
+    // === File reader for the first image ===
+    const readerAdd = new FileReader();
 
-inputFile.addEventListener('change', () => {
-  const file = inputFile.files[0];
-  if (file) readerAdd.readAsDataURL(file);
-});
-
-readerAdd.addEventListener("load", () => {
-  firstImageData = readerAdd.result;
-  
-  fabric.Image.fromURL(firstImageData, (img) => {
-    currentFile = img;
-
-    // Save original size
-    originalSize1.width = img.width;
-    originalSize1.height = img.height;
-    img.set({
-      left: 0,
-      top: 0,
-      selectable: true,
-      evented: true,
-      scaleX: 1,
-      scaleY: 1,
+    inputFile.addEventListener('change', () => {
+      const file = inputFile.files[0];
+      if (file) readerAdd.readAsDataURL(file);
     });
 
-    canvas.add(img);
-    canvas.requestRenderAll();
-    pos_X.value = img.left;
-    pos_Y.value = img.top;
-    size_1.value = 100;
-  });
-});
+    readerAdd.addEventListener("load", () => {
+      firstImageData = readerAdd.result;
+    
+      fabric.Image.fromURL(firstImageData, (img) => {
+        currentFile = img;
 
-// === Add same image again using add_image2 ===
-addImage2.addEventListener("click", (e) => {
-  e.preventDefault();
-  if (!firstImageData) {
-    alert("Please upload the first image first!");
-    return;
-  }
-  fabric.Image.fromURL(firstImageData, (img) => {
-    currentFile2 = img;
-    // Save original size
-    originalSize2.width = img.width;
-    originalSize2.height = img.height;
-    img.set({
-      left: (currentFile ? currentFile.left + 100 : 100),
-      top: (currentFile ? currentFile.top + 100 : 100),
-      selectable: true,
-      evented: true,
-      scaleX: 1,
-      scaleY: 1,
+        // Save original size
+        originalSize1.width = img.width;
+        originalSize1.height = img.height;
+        img.set({
+          left: 0,
+          top: 0,
+          selectable: true,
+          evented: true,
+          scaleX: 1,
+          scaleY: 1,
+        });
+
+        canvas.add(img);
+        canvas.requestRenderAll();
+        pos_X.value = img.left;
+        pos_Y.value = img.top;
+        size_1.value = 100;
+      });
     });
-    canvas.add(img);
-    canvas.requestRenderAll();
-    pos_X2.value = img.left;
-    pos_Y2.value = img.top;
-    size_2.value = 100;
-  });
-});
 
-// === Size control for image 1 ===
-size_1.addEventListener("input", () => {
-  if (currentFile) {
-    const scale = (parseFloat(size_1.value) || 100) / 100;
-    currentFile.scaleX = scale;
-    currentFile.scaleY = scale;
-    canvas.requestRenderAll();
-  }
-});
-// === Size control for image 2 ===
-size_2.addEventListener("input", () => {
-  if (currentFile2) {
-    const scale = (parseFloat(size_2.value) || 100) / 100;
-    currentFile2.scaleX = scale;
-    currentFile2.scaleY = scale;
-    canvas.requestRenderAll();
-  }
-});
+    // === Add same image again using add_image2 ===
+    addImage2.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (!firstImageData) {
+        alert("Please upload the first image first!");
+        return;
+      }
+      fabric.Image.fromURL(firstImageData, (img) => {
+        currentFile2 = img;
+        // Save original size
+        originalSize2.width = img.width;
+        originalSize2.height = img.height;
+        img.set({
+          left: (currentFile ? currentFile.left + 100 : 100),
+          top: (currentFile ? currentFile.top + 100 : 100),
+          selectable: true,
+          evented: true,
+          scaleX: 1,
+          scaleY: 1,
+        });
+        canvas.add(img);
+        canvas.requestRenderAll();
+        pos_X2.value = img.left;
+        pos_Y2.value = img.top;
+        size_2.value = 100;
+      });
+    });
 
-// === Position Controls for Image 1 ===
-pos_X.addEventListener('input', () => {
-  if (currentFile) {
-    currentFile.set({ left: parseInt(pos_X.value) || 0 });
-    canvas.requestRenderAll();
-  }
-});
+    // === Size control for image 1 ===
+    size_1.addEventListener("input", () => {
+      if (currentFile) {
+        const scale = (parseFloat(size_1.value) || 100) / 100;
+        currentFile.scaleX = scale;
+        currentFile.scaleY = scale;
+        canvas.requestRenderAll();
+      }
+    });
+    // === Size control for image 2 ===
+    size_2.addEventListener("input", () => {
+      if (currentFile2) {
+        const scale = (parseFloat(size_2.value) || 100) / 100;
+        currentFile2.scaleX = scale;
+        currentFile2.scaleY = scale;
+        canvas.requestRenderAll();
+      }
+    });
 
-pos_Y.addEventListener('input', () => {
-  if (currentFile) {
-    currentFile.set({ top: parseInt(pos_Y.value) || 0 });
-    canvas.requestRenderAll();
-  }
-});
+    // === Position Controls for Image 1 ===
+    pos_X.addEventListener('input', () => {
+      if (currentFile) {
+        currentFile.set({ left: parseInt(pos_X.value) || 0 });
+        canvas.requestRenderAll();
+      }
+    });
 
-// === Position Controls for Image 2 ===
-pos_X2.addEventListener('input', () => {
-  if (currentFile2) {
-    currentFile2.set({ left: parseInt(pos_X2.value) || 0 });
-    canvas.requestRenderAll();
-  }
-});
+    pos_Y.addEventListener('input', () => {
+      if (currentFile) {
+        currentFile.set({ top: parseInt(pos_Y.value) || 0 });
+        canvas.requestRenderAll();
+      }
+    });
 
-pos_Y2.addEventListener('input', () => {
-  if (currentFile2) {
-    currentFile2.set({ top: parseInt(pos_Y2.value) || 0 });
-    canvas.requestRenderAll();
-  }
-});
+    // === Position Controls for Image 2 ===
+    pos_X2.addEventListener('input', () => {
+      if (currentFile2) {
+        currentFile2.set({ left: parseInt(pos_X2.value) || 0 });
+        canvas.requestRenderAll();
+      }
+    });
 
-  // === Update X/Y and Size when moving or scaling ===
-  canvas.on("object:modified", (e) => {
-    const obj = e.target;
+    pos_Y2.addEventListener('input', () => {
+      if (currentFile2) {
+        currentFile2.set({ top: parseInt(pos_Y2.value) || 0 });
+        canvas.requestRenderAll();
+      }
+    });
 
-    if (obj === currentFile) {
-      pos_X.value = Math.round(obj.left);
-      pos_Y.value = Math.round(obj.top);
+    // === Update X/Y and Size when moving or scaling ===
+    canvas.on("object:modified", (e) => {
+      const obj = e.target;
 
-      const percent = Math.round(obj.scaleX * 100);
-      size_1.value = percent;
-    }
+      if (obj === currentFile) {
+        pos_X.value = Math.round(obj.left);
+        pos_Y.value = Math.round(obj.top);
 
-    if (obj === currentFile2) {
-      pos_X2.value = Math.round(obj.left);
-      pos_Y2.value = Math.round(obj.top);
+        const percent = Math.round(obj.scaleX * 100);
+        size_1.value = percent;
+      }
 
-      const percent = Math.round(obj.scaleX * 100);
-      size_2.value = percent;
-    }
-  });
+      if (obj === currentFile2) {
+        pos_X2.value = Math.round(obj.left);
+        pos_Y2.value = Math.round(obj.top);
+
+        const percent = Math.round(obj.scaleX * 100);
+        size_2.value = percent;
+      }
+    });
 
 
-// === Update X/Y when an image moves ===
-canvas.on('object:moving', (e) => {
-  if (e.target === currentFile) {
-    pos_X.value = Math.round(currentFile.left);
-    pos_Y.value = Math.round(currentFile.top);
-  }
-  if (e.target === currentFile2) {
-    pos_X2.value = Math.round(currentFile2.left);
-    pos_Y2.value = Math.round(currentFile2.top);
-  }
-});
+    // === Update X/Y when an image moves ===
+    canvas.on('object:moving', (e) => {
+      if (e.target === currentFile) {
+        pos_X.value = Math.round(currentFile.left);
+        pos_Y.value = Math.round(currentFile.top);
+      }
+      if (e.target === currentFile2) {
+        pos_X2.value = Math.round(currentFile2.left);
+        pos_Y2.value = Math.round(currentFile2.top);
+      }
+    });
 
-document.getElementById('delete_image').addEventListener('click', (e) => {
-    e.preventDefault();
+    document.getElementById('delete_image').addEventListener('click', (e) => {
+        alert('Cette bouton vas supprimer tous les éléments de votre canvas')
+        e.preventDefault();
+        canvas.getObjects().forEach((o)=>{
+            if(!o.isSlot && !o.isSlotImage){
+                canvas.remove(o)
+            }
+        })
 
-    // Get all objects except background and special slots
-    const objectsToRemove = canvas.getObjects().filter(obj => 
-        !obj.isSlot && obj !== canvas.backgroundImage
-    );
+        // 🧹 Reset references and inputs
+        currentFile = null;
+        currentFile2 = null;
+        
+        pos_X.value = '';
+        pos_Y.value = '';
+        pos_X2.value = '';
+        pos_Y2.value = '';
+        size_1.value = '';
+        size_2.value = '';
 
-    // Remove them safely
-    objectsToRemove.forEach(obj => canvas.remove(obj));
+        inputFile.value = '';
 
-    // Re-render but DO NOT reset transforms or zoom
-    canvas.requestRenderAll();
-});
+        canvas.setBackgroundImage(null, canvas.renderAll.bind(canvas));
+        
+        canvas.requestRenderAll();
+    });
+
 
 
     window.addEventListener("resize", resizeCanvas);
