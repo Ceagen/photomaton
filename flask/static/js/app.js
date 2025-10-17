@@ -119,41 +119,56 @@ document.addEventListener('DOMContentLoaded', () => {
         photoDisplay.classList.add('close');
     });
 
-    const readerUpload = new FileReader()
-
-    const imgUploaded = ()=>{
-        const file = upload.files[0]
-        readerUpload.readAsDataURL(file)
-    }
-
+    const readerUpload = new FileReader();
     const upload = document.getElementById('uploadBtn');
+    let currentBackground = null; // Keep track of current background image
 
-    upload.addEventListener('click', ()=>{
-        const container = document.querySelector('.Images');
-        photoDisplay.classList.remove('open');
-        photoDisplay.classList.add('close');
-        if (container.display.style === 'block'){
-            container.display.style = 'none';
-        }
-    })
-    upload.addEventListener('change',imgUploaded)
+    // When file is selected
+    upload.addEventListener('change', () => {
+      const file = upload.files[0];
+      if (file) readerUpload.readAsDataURL(file);
+      photoDisplay.classList.remove('open');
+      photoDisplay.classList.add('close');
+    });
 
     readerUpload.addEventListener('load', () => {
-        fabric.Image.fromURL(readerUpload.result, function (bg) {
-            // scale background to fit canvas
-            const scaleX = canvas.width;
-            const scaleY = canvas.height;
-            const scale = Math.max(scaleX, scaleY); // cover
-        
-            bg.scale(scale);
-            canvas.setBackgroundImage(bg, canvas.renderAll.bind(canvas), {
-                originX: 'center',
-                originY: 'center',
-                left: canvas.width / 2,
-                top: canvas.height / 2
-            });
+      fabric.Image.fromURL(readerUpload.result, (bg) => {
+        // Remove previous background if any
+        if (currentBackground) {
+          canvas.remove(currentBackground);
+          currentBackground = null;
+        }
+
+        // Scale background to fit canvas without zoom distortion
+        const scaleX = canvas.width;
+        const scaleY = canvas.height;
+        const scale = Math.max(scaleX, scaleY); // cover whole canvas
+
+        bg.set({
+          originX: 'center',
+          originY: 'center',
+          left: canvas.width / 2,
+          top: canvas.height / 2,
+          scaleX: scale,
+          scaleY: scale,
+          selectable: false,
+          evented: false,
+          isBackgroundImage: true,
         });
+
+        canvas.setBackgroundImage(null); // clear old backgroundImage if used
+        canvas.add(bg);
+        currentBackground = bg;
+        canvas.sendToBack(bg);
+        canvas.requestRenderAll();
+      });
     });
+
+    // Reset upload input so you can re-upload the same file again
+    upload.addEventListener('click', (e) => {
+      e.target.value = ''; // allow reselecting same file
+    });
+
 
     // --- Fabric.js setup ---
     const canvas = new fabric.Canvas("canvas", {
@@ -489,8 +504,16 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    document.getElementById('delete_image').addEventListener('mouseover', ()=>{
+        document.getElementById('signalText').style.display = 'flex'
+        document.getElementById('signalParagraphe').style.color = 'red'
+    })
+
+    document.getElementById('delete_image').addEventListener('mouseout', ()=>{
+        document.getElementById('signalText').style.display = 'none'
+    })
+
     document.getElementById('delete_image').addEventListener('click', (e) => {
-        alert('Cette bouton vas supprimer tous les éléments de votre canvas')
         e.preventDefault();
         canvas.getObjects().forEach((o)=>{
             if(!o.isSlot && !o.isSlotImage){
@@ -498,7 +521,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         })
 
-        // 🧹 Reset references and inputs
+        // Reset references and inputs
         currentFile = null;
         currentFile2 = null;
         
@@ -508,6 +531,8 @@ document.addEventListener('DOMContentLoaded', () => {
         pos_Y2.value = '';
         size_1.value = '';
         size_2.value = '';
+        inputFile.value = ''; // allow reuploading same image
+        upload.value = '';    // allow reuploading same background
 
         inputFile.value = '';
 
