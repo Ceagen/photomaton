@@ -98,11 +98,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         // === SET CANVAS BACKGROUND ===
                         fabric.Image.fromURL(selectedImageUrl, function (bg) {
                             // scale background to fit canvas
-                            const scaleX = canvas.width;
-                            const scaleY = canvas.height;
+                            const scaleX = canvas.width / bg.width;
+                            const scaleY = canvas.height / bg.height;
                             const scale = Math.max(scaleX, scaleY); // cover
                         
                             bg.scale(scale);
+                            console.log('test')
                             canvas.setBackgroundImage(bg, canvas.renderAll.bind(canvas), {
                                 originX: 'center',
                                 originY: 'center',
@@ -133,34 +134,46 @@ document.addEventListener('DOMContentLoaded', () => {
 
     readerUpload.addEventListener('load', () => {
       fabric.Image.fromURL(readerUpload.result, (bg) => {
-        // Remove previous background if any
+        // Remove any previous background
         if (currentBackground) {
-          canvas.remove(currentBackground);
+          canvas.setBackgroundImage(null);
           currentBackground = null;
         }
-
-        // Scale background to fit canvas without zoom distortion
-        const scaleX = canvas.width;
-        const scaleY = canvas.height;
-        const scale = Math.max(scaleX, scaleY); // cover whole canvas
-
+      
+        //Always use the logical canvas size (not the zoomed one)
+        const cw = 3700; // base logical width
+        const ch = 2500; // base logical height
+        const iw = bg.width;
+        const ih = bg.height;
+      
+        //Scale proportionally to cover the canvas (no distortion)
+        const scale = Math.max(cw / iw, ch / ih);
+      
         bg.set({
-          originX: 'center',
-          originY: 'center',
-          left: canvas.width / 2,
-          top: canvas.height / 2,
           scaleX: scale,
           scaleY: scale,
+          originX: 'center',
+          originY: 'center',
+          left: cw / 2,
+          top: ch / 2,
           selectable: false,
           evented: false,
-          isBackgroundImage: true,
         });
-
-        canvas.setBackgroundImage(null); // clear old backgroundImage if used
-        canvas.add(bg);
+      
+        //Use Fabric's background setter properly
+        canvas.setBackgroundImage(bg, canvas.renderAll.bind(canvas), {
+          originX: 'center',
+          originY: 'center',
+          left: cw / 2,
+          top: ch / 2,
+          scaleX: bg.scaleX,
+          scaleY: bg.scaleY,
+        });
+      
         currentBackground = bg;
-        canvas.sendToBack(bg);
-        canvas.requestRenderAll();
+      
+        //Ensure it re-renders correctly after resizeCanvas runs
+        setTimeout(() => canvas.requestRenderAll(), 100);
       });
     });
 
@@ -264,7 +277,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Optional: keep responsive scaling on window resize
     function resizeCanvas() {
         const wrapper = document.querySelector(".canvas-wrapper");
-        const scale = wrapper.clientWidth / 3600; // base width
+        const scale = wrapper.clientWidth / 3700; // base width
         canvas.setZoom(scale);
         canvas.setDimensions({ width: wrapper.clientWidth, height: 2500 * scale });
         canvas.renderAll();
@@ -279,8 +292,8 @@ document.addEventListener('DOMContentLoaded', () => {
         slots.forEach((slot, index) => {
             // draw slot rectangle first
             const rect = new fabric.Rect({
-                left: slot.left,
-                top: slot.top,
+                left: slot.left + 40,
+                top: slot.top + 40,
                 width: slot.width,
                 height: slot.height,
                 fill: "white",
@@ -314,8 +327,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 img.scale(scale);
 
                 img.set({
-                    left: slot.left + slot.width / 2,
-                    top: slot.top + slot.height / 2,
+                    left: slot.left + slot.width / 2 + 40,
+                    top: slot.top + slot.height / 2 + 40,
                     originX: "center",
                     originY: "center",
                     selectable: false,
@@ -324,8 +337,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             
                 img.clipPath = new fabric.Rect({
-                    left: slot.left,
-                    top: slot.top,
+                    left: slot.left + 40,
+                    top: slot.top + 40,
                     width: slot.width,
                     height: slot.height,
                     absolutePositioned: true,
