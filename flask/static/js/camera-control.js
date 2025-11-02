@@ -59,24 +59,32 @@ class CameraControl {
             const select = document.querySelector(`[data-setting="${settingName}"]`);
             if (select) {
                 const setting = settings[settingName];
+                
+                // Vider le select
                 select.innerHTML = '';
                 
-                // Option par défaut
-                const defaultOption = document.createElement('option');
-                defaultOption.value = '';
-                defaultOption.textContent = 'Chargement...';
-                defaultOption.disabled = true;
-                select.appendChild(defaultOption);
-                
-                setting.choices.forEach(choice => {
+                // Vérifier si le paramètre est supporté
+                if (setting.choices && setting.choices.length > 0) {
+                    // Paramètre supporté - afficher les choix
+                    setting.choices.forEach(choice => {
+                        const option = document.createElement('option');
+                        option.value = choice;
+                        option.textContent = this.formatSettingDisplay(settingName, choice);
+                        if (choice === setting.current) {
+                            option.selected = true;
+                        }
+                        select.appendChild(option);
+                    });
+                } else {
+                    // Paramètre non supporté
                     const option = document.createElement('option');
-                    option.value = choice;
-                    option.textContent = this.formatSettingDisplay(settingName, choice);
-                    if (choice === setting.current) {
-                        option.selected = true;
-                    }
+                    option.value = "";
+                    option.textContent = "Non supporté";
+                    option.disabled = true;
+                    option.selected = true;
                     select.appendChild(option);
-                });
+                    select.disabled = true;
+                }
             }
         });
     }
