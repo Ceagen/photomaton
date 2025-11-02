@@ -3,6 +3,11 @@
 {% block title %} {{name}} {% endblock %}
 
 {% block body %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        cameraControl.init();
+    });
+</script>
 <div class="container-fluid mt-4">
     <!-- Photomaton Section -->
     <div class="row mb-4">
@@ -24,6 +29,104 @@
             </div>
         </div>
         {% endfor %}
+    </div>
+
+    <!-- Config APN -->
+    <style>
+    .capture-preview img {
+        transition: transform 0.3s ease;
+        border: 3px solid #f8f9fa;
+    }
+    .capture-preview img:hover {
+        transform: scale(1.05);
+        border-color: #007bff;
+    }
+    </style>
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-camera me-2"></i>Config APN
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Mode d'exposition -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Mode d'exposition</label>
+                            <select class="form-select camera-setting" data-setting="exposureprogram">
+                                <option value="">Chargement...</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Ouverture -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ouverture (f/)</label>
+                            <select class="form-select camera-setting" data-setting="aperture">
+                                <option value="">Chargement...</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Vitesse d'obturation -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Vitesse d'obturation</label>
+                            <select class="form-select camera-setting" data-setting="shutterspeed">
+                                <option value="">Chargement...</option>
+                            </select>
+                        </div>
+                        
+                        <!-- ISO -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Sensibilité ISO</label>
+                            <select class="form-select camera-setting" data-setting="iso">
+                                <option value="">Chargement...</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Balance des blancs -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Balance des blancs</label>
+                            <select class="form-select camera-setting" data-setting="whitebalance">
+                                <option value="">Chargement...</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Boutons d'action -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <button id="refreshSettings" class="btn btn-outline-secondary">
+                                <i class="fas fa-sync-alt me-1"></i>Actualiser
+                            </button>
+                            <button id="captureTest" class="btn btn-primary">
+                                <i class="fas fa-camera me-1"></i>Capture test
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Colonne pour l'image de test -->
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-image me-2"></i>Aperçu capture
+                    </h5>
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-center">
+                    <div id="captureResult" class="text-center w-100">
+                        <div class="text-muted">
+                            <i class="fas fa-camera fa-3x mb-3 opacity-25"></i>
+                            <p class="mb-0">Aucune capture test</p>
+                            <small>Cliquez sur "Capture test"</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Configuration Table -->
