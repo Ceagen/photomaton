@@ -46,15 +46,15 @@ document.addEventListener('DOMContentLoaded', () => {
         photoDisplay.classList.add('open');
     })
 
-    document.getElementById('DefautTemplate').addEventListener('click', ()=>{
-        if(document.getElementById('DefautTemplate').checked){
-            document.getElementById('dates').style.display = 'none'
-            document.getElementById('dates1').style.display = 'none'
-        }else{
-            document.getElementById('dates').style.display = 'flex'
-            document.getElementById('dates1').style.display = 'flex'
-        }
-    })
+    //document.getElementById('DefautTemplate').addEventListener('click', ()=>{
+    //    if(document.getElementById('DefautTemplate').checked){
+    //        document.getElementById('dates').style.display = 'none'
+    //        document.getElementById('dates1').style.display = 'none'
+    //    }else{
+    //        document.getElementById('dates').style.display = 'flex'
+    //        document.getElementById('dates1').style.display = 'flex'
+    //    }
+    //})
 
     document.getElementById('serverBtn').addEventListener('click', (e) => {
         e.preventDefault(); // prevent form submit
@@ -97,19 +97,40 @@ document.addEventListener('DOMContentLoaded', () => {
                     
                         // === SET CANVAS BACKGROUND ===
                         fabric.Image.fromURL(selectedImageUrl, function (bg) {
-                            // scale background to fit canvas
-                            const scaleX = canvas.width / bg.width;
-                            const scaleY = canvas.height / bg.height;
-                            const scale = Math.max(scaleX, scaleY); // cover
-                        
-                            bg.scale(scale);
-                            console.log('test')
-                            canvas.setBackgroundImage(bg, canvas.renderAll.bind(canvas), {
-                                originX: 'center',
-                                originY: 'center',
-                                left: canvas.width / 2,
-                                top: canvas.height / 2,
+                            //Always use the logical canvas size (not the zoomed one)
+                            const cw = 3700; // base logical width
+                            const ch = 2500; // base logical height
+                            const iw = bg.width;
+                            const ih = bg.height;
+                                            
+                            //Scale proportionally to cover the canvas (no distortion)
+                            const scale = Math.max(cw / iw, ch / ih);
+                                            
+                            bg.set({
+                              scaleX: scale,
+                              scaleY: scale,
+                              originX: 'center',
+                              originY: 'center',
+                              left: cw / 2,
+                              top: ch / 2,
+                              selectable: false,
+                              evented: false,
                             });
+                          
+                            //Use Fabric's background setter properly
+                            canvas.setBackgroundImage(bg, canvas.renderAll.bind(canvas), {
+                              originX: 'center',
+                              originY: 'center',
+                              left: cw / 2,
+                              top: ch / 2,
+                              scaleX: bg.scaleX,
+                              scaleY: bg.scaleY,
+                            });
+                          
+                            currentBackground = bg;
+                          
+                            //Ensure it re-renders correctly after resizeCanvas runs
+                            setTimeout(() => canvas.requestRenderAll(), 100);
                         });
                     };
                     container.appendChild(el);
@@ -354,30 +375,29 @@ document.addEventListener('DOMContentLoaded', () => {
     // === Common elements ===
     const pos_X = document.getElementById('pos_X');
     const pos_Y = document.getElementById('pos_Y');
-    const pos_X2 = document.getElementById('pos_X2');
-    const pos_Y2 = document.getElementById('pos_Y2');
 
     // 🟩 New: size inputs
     const size_1 = document.getElementById("size_1");
-    const size_2 = document.getElementById("size_2");
 
     const inputFile = document.getElementById('add_image');
-    const addImage2 = document.getElementById('add_image2');
 
     let currentFile = null;   // First image object
-    let currentFile2 = null;  // Second image object
     let firstImageData = null; // Base64 of first image
 
     // store original sizes
     let originalSize1 = { width: 0, height: 0 };
-    let originalSize2 = { width: 0, height: 0 };
 
     // === File reader for the first image ===
     const readerAdd = new FileReader();
 
     inputFile.addEventListener('change', () => {
-      const file = inputFile.files[0];
-      if (file) readerAdd.readAsDataURL(file);
+      const files = inputFile.files;
+      for (const file of files){
+        if (file) readerAdd.readAsDataURL(file);
+      }
+
+      //trigger the reselection
+      inputFile.value = "";
     });
 
     readerAdd.addEventListener("load", () => {
@@ -406,49 +426,12 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // === Add same image again using add_image2 ===
-    addImage2.addEventListener("click", (e) => {
-      e.preventDefault();
-      if (!firstImageData) {
-        alert("Please upload the first image first!");
-        return;
-      }
-      fabric.Image.fromURL(firstImageData, (img) => {
-        currentFile2 = img;
-        // Save original size
-        originalSize2.width = img.width;
-        originalSize2.height = img.height;
-        img.set({
-          left: (currentFile ? currentFile.left + 100 : 100),
-          top: (currentFile ? currentFile.top + 100 : 100),
-          selectable: true,
-          evented: true,
-          scaleX: 1,
-          scaleY: 1,
-        });
-        canvas.add(img);
-        canvas.requestRenderAll();
-        pos_X2.value = img.left;
-        pos_Y2.value = img.top;
-        size_2.value = 100;
-      });
-    });
-
     // === Size control for image 1 ===
     size_1.addEventListener("input", () => {
       if (currentFile) {
         const scale = (parseFloat(size_1.value) || 100) / 100;
         currentFile.scaleX = scale;
         currentFile.scaleY = scale;
-        canvas.requestRenderAll();
-      }
-    });
-    // === Size control for image 2 ===
-    size_2.addEventListener("input", () => {
-      if (currentFile2) {
-        const scale = (parseFloat(size_2.value) || 100) / 100;
-        currentFile2.scaleX = scale;
-        currentFile2.scaleY = scale;
         canvas.requestRenderAll();
       }
     });
@@ -468,21 +451,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // === Position Controls for Image 2 ===
-    pos_X2.addEventListener('input', () => {
-      if (currentFile2) {
-        currentFile2.set({ left: parseInt(pos_X2.value) || 0 });
-        canvas.requestRenderAll();
-      }
-    });
-
-    pos_Y2.addEventListener('input', () => {
-      if (currentFile2) {
-        currentFile2.set({ top: parseInt(pos_Y2.value) || 0 });
-        canvas.requestRenderAll();
-      }
-    });
-
     // === Update X/Y and Size when moving or scaling ===
     canvas.on("object:modified", (e) => {
       const obj = e.target;
@@ -494,14 +462,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const percent = Math.round(obj.scaleX * 100);
         size_1.value = percent;
       }
-
-      if (obj === currentFile2) {
-        pos_X2.value = Math.round(obj.left);
-        pos_Y2.value = Math.round(obj.top);
-
-        const percent = Math.round(obj.scaleX * 100);
-        size_2.value = percent;
-      }
     });
 
 
@@ -510,10 +470,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.target === currentFile) {
         pos_X.value = Math.round(currentFile.left);
         pos_Y.value = Math.round(currentFile.top);
-      }
-      if (e.target === currentFile2) {
-        pos_X2.value = Math.round(currentFile2.left);
-        pos_Y2.value = Math.round(currentFile2.top);
       }
     });
 
@@ -536,14 +492,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Reset references and inputs
         currentFile = null;
-        currentFile2 = null;
         
         pos_X.value = '';
         pos_Y.value = '';
-        pos_X2.value = '';
-        pos_Y2.value = '';
         size_1.value = '';
-        size_2.value = '';
         inputFile.value = ''; // allow reuploading same image
         upload.value = '';    // allow reuploading same background
 

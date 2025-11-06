@@ -14,12 +14,12 @@
                   <option value="10x15Paysage">10x15Paysage</option>
                 </select>
             </span>
-            <span>
+            <!--<span>
                 <h5>Défaut:</h5>
                 <div class="mb-3 form-check form-switch">
                     <input class="form-check-input" type="checkbox" role="switch" value="1" id="DefautTemplate">
                 </div>
-            </span>
+            </span>-->
             <span id="dates">
                 <div class="col-md-6">
                     <h5>Début:</h5><input type="datetime-local" id="startDate" class="form-control" placeholder="Début">
@@ -57,10 +57,10 @@
                   <input type="number" class="form-control w-auto pos_Y" id="pos_Y" size="10">
                   <label>Size:</label>
                   <input type="number" class="form-control w-auto size" id="size_1" size="10">%
-                  <input class="add_image" id="add_image" type="file" hidden>
+                  <input class="add_image" id="add_image" type="file" hidden multiple>
                   <label for="add_image" class="btn btn-success">Ajouter</label>
                 </div>
-                <div class="d-flex flex-wrap gap-2 align-items-center justify-content-center">
+                <!--<div class="d-flex flex-wrap gap-2 align-items-center justify-content-center">
                   <label>X:</label>
                   <input type="number" class="form-control w-auto pos_X2" id="pos_X2" size="10">
                   <label>Y:</label>
@@ -68,7 +68,7 @@
                   <label>Size:</label>
                   <input type="number" class="form-control w-auto size" id="size_2" size="10">%
                   <button type="button" class="btn btn-success add_image2" id="add_image2">Ajouter</button>
-                </div>
+                </div>-->
                 <div class="containDelBtn">
                     <div><button id="delete_image" type="button" class="btn btn-danger mt-2">Supprimer</button></div>
                     <div id="signalText" style="display: none;"><p id="signalParagraphe"><i class="fa-solid fa-triangle-exclamation"></i> Attention, ce bouton va supprimer tous les éléments dans le template</p></div>
