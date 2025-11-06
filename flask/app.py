@@ -6,9 +6,9 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import subprocess
 import platform
 from functools import wraps
-
 import sys
 from pathlib import Path
+from camera_controller import camera_controller
 
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','assets'))
@@ -68,7 +68,7 @@ def logout():
     return redirect(url_for('index'))
 
 @app.route('/')
-@login_required
+#@login_required
 def index():
     photomaton = all_photomaton()
     photo = all_photo()
@@ -77,7 +77,7 @@ def index():
     return render_template('index.html', photo=photo, photomaton = photomaton, config = config, name = name)
 
 @app.route('/photo/<int:photo_id>')
-@login_required
+#@login_required
 def photo(photo_id):
     folder_path = get_full_folder_from_db(photo_id)
 
@@ -120,7 +120,7 @@ def printer(photo_id):
     return "Printing started", 200
 
 @app.route('/add', methods=['GET', 'POST'])
-@login_required
+#@login_required
 def add():
     if request.method == 'POST':
         form = request.form
@@ -131,7 +131,7 @@ def add():
     return render_template('create.html', name=name)
 
 @app.route('/<int:config_id>/edit_configuration', methods=['GET', 'POST'])
-@login_required
+#@login_required
 def edit_configuration(config_id):
     if request.method == 'POST':
             
@@ -148,7 +148,7 @@ def edit_configuration(config_id):
     return render_template('edit_configuration.html', config=config, name = name, designs = design, config_id = config_id)
 
 @app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>', methods = ['GET', 'POST'])
-@login_required
+#@login_required
 def Design(config_id, designs_id):
     design = getDesignById(designs_id,config_id)
     layers = get_layers(designs_id)
@@ -171,7 +171,7 @@ def Design(config_id, designs_id):
     return render_template('edit_design.html',name = name, design = design, layers = layers, config_id = config_id, designs_id = designs_id)
 
 @app.route('/<int:config_id>/add/design', methods = ['GET', 'POST'])
-@login_required
+#@login_required
 def addDesign(config_id):
     if request.method == "POST":
         form = request.form
@@ -180,7 +180,7 @@ def addDesign(config_id):
     return render_template('createDesign.html', name = name, config_id = config_id)
 
 @app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>/addLayer', methods = ['GET', 'POST'])
-@login_required
+#@login_required
 def addLayer(designs_id, config_id):
     if request.method == 'POST':
         form = request.form
@@ -245,6 +245,30 @@ def uploaded_file(filename):
 def serve_captures(template, filename):
     folder = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','captures',template))
     return send_from_directory(folder, filename)
+
+#### <CAMERA ####
+@app.route('/get_camera_settings')
+#@login_required
+def get_camera_settings():
+    settings = camera_controller.get_camera_settings()
+    return jsonify(settings)
+
+@app.route('/set_camera_setting', methods=['POST'])
+#@login_required
+def set_camera_setting():
+    data = request.get_json()
+    result = camera_controller.set_camera_setting(data.get('name'), data.get('value'))
+    return jsonify(result)
+
+@app.route('/capture_test')
+#@login_required
+def capture_test():
+    result = camera_controller.capture_test(UPLOAD_FOLDER)
+    if result.get('success'):
+        result['url'] = url_for('uploaded_file', filename=result['filename'])
+    return jsonify(result)
+
+#### CAMERA/> ####
 
 if __name__ == "__main__":
     app.run(debug=True)
