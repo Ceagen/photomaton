@@ -8,7 +8,7 @@ import platform
 from functools import wraps
 import sys
 from pathlib import Path
-from camera_controller import camera_controller
+#from camera_controller import camera_controller
 
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','assets'))
@@ -242,12 +242,13 @@ def uploaded_file(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
 
 @app.route('/base/captures/<template>/<filename>')
+#@login_required
 def serve_captures(template, filename):
     folder = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','captures',template))
     return send_from_directory(folder, filename)
 
 #### <CAMERA ####
-@app.route('/get_camera_settings')
+"""@app.route('/get_camera_settings')
 #@login_required
 def get_camera_settings():
     settings = camera_controller.get_camera_settings()
@@ -266,7 +267,7 @@ def capture_test():
     result = camera_controller.capture_test(UPLOAD_FOLDER)
     if result.get('success'):
         result['url'] = url_for('uploaded_file', filename=result['filename'])
-    return jsonify(result)
+    return jsonify(result)"""
 
 #### CAMERA/> ####
 
