@@ -84,7 +84,10 @@
           <div class="card-header bg-light d-flex justify-content-between align-items-center">
             <h5 class="card-title mb-0">Designs Associés</h5>
             <a class="btn btn-sm btn-primary" href="{{url_for('addDesign', config_id = config_id)}}">
-                <i class="fas fa-plus-square me-1"></i> Add
+              <i class="fas fa-plus-square me-1"></i> Add
+            </a>
+            <a class="btn btn-sm btn-primary" href="{{url_for('editeurTemplate', config_id = config_id)}}">
+              <i class="fas fa-plus-square me-1"></i> créer un template
             </a>
         </div>
           <table class="table table-bordered table-hover">

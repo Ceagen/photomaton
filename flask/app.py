@@ -209,9 +209,21 @@ def deleteLayer(config_id,designs_id,layer_id):
     delLayer(layer_id)
     return redirect(url_for('Design', config_id = config_id, designs_id = designs_id, layer_id = layer_id))
 
-@app.route('/editeur_templates', methods = ['GET', 'POST'])
-def editeurTemplate():
-    return render_template('editeur_templates.html', name = name)
+@app.route('/<int:config_id>/editeur_templates', methods = ['GET', 'POST'])
+def editeurTemplate(config_id):
+    if request.method == 'POST':
+        form = request.form
+        serverbtn = form.get('serverBtn')
+        uploadbtn = form.get('uploadBtn')
+        #derniere id qui va etre créer
+        idDesign = getDesignId()
+        if serverbtn is not None:
+            insertIntoDesign(form['nom'],form['format'],form['background'],config_id)
+            insertIntoLayer(form[''],form['pos_x'],form['pos_y'],idDesign)
+        elif uploadbtn is not None:
+            insertIntoDesign(form['nom'],form['format'],form[''],config_id)
+            insertIntoLayer(form[''],form['pos_x'],form['pos_y'],idDesign)
+    return render_template('editeur_templates.html', name = name, config_id = config_id)
 
 @app.route('/list_images')
 def list_images():

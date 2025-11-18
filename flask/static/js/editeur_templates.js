@@ -279,10 +279,10 @@ document.addEventListener('DOMContentLoaded', ()=>{
             // then load background image
             let imgPath;
             if (index < 4) {
-                imgPath = `/base/captures/${formatName}/${index}.jpg`;
+                imgPath = `/base/assets/${formatName}/${index}.jpg`;
             } else {
                 const bisIndex = index - 4;
-                imgPath = `/base/captures/${formatName}/${bisIndex}_bis.jpg`;
+                imgPath = `/base/assets/${formatName}/${bisIndex}_Bis.jpg`;
             }
         
             console.log("Loading slot", index, "->", imgPath);
@@ -505,6 +505,16 @@ document.addEventListener('DOMContentLoaded', ()=>{
         canvas.setBackgroundImage(null, canvas.renderAll.bind(canvas));
         
         canvas.requestRenderAll();
+    });
+
+    canvas.on("mouse:over", function(e) {
+      if (e.target && e.target.type === "image") {
+        canvas.hoverCursor = "grab";
+      }
+    });
+    
+    canvas.on("mouse:out", function(e) {
+      canvas.hoverCursor = "default";
     });
 
     window.addEventListener("resize", resizeCanvas);

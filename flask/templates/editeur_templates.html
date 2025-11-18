@@ -4,7 +4,7 @@
 
 {% block body %}
 <div class="main_body">
-    <form method="POST" action="" class="formEditeur">
+    <form method="POST" class="formEditeur">
         <div class="editor_container">
             <span><h5>Nom:</h5><input type="text" id="nom" name="nom" class="form-control" placeholder="Nom"></span>
             <span><h5>Format:</h5>
@@ -14,28 +14,12 @@
                   <option value="10x15Paysage">10x15Paysage</option>
                 </select>
             </span>
-            <!--<span>
-                <h5>Défaut:</h5>
-                <div class="mb-3 form-check form-switch">
-                    <input class="form-check-input" type="checkbox" role="switch" value="1" id="DefautTemplate">
-                </div>
-            </span>-->
-            <span id="dates">
-                <div class="col-md-6">
-                    <h5>Début:</h5><input type="datetime-local" id="startDate" class="form-control" placeholder="Début">
-                </div>
-            </span>
-            <span id="dates1">
-                <div class="col-md-6">
-                  <h5>Fin:</h5><input type="datetime-local" id="endDate" class="form-control" placeholder="Fin">
-                </div>
-            </span>
             <span><h5>Background:</h5><button type="button" class="btn btn-outline-primary selectPhotoButton w-100">Sélectionner une photo</button></span>
         </div>
 
         <div class="selection_photo_display mt-4 text-center">
-          <button id="serverBtn" type="button" class="btn btn-secondary me-2">Server</button>
-          <input id="uploadBtn" type="file" accept=".jpg,.jpeg" hidden>
+          <button id="serverBtn" name="serverBtn" type="button" class="btn btn-secondary me-2">Server</button>
+          <input id="uploadBtn" name="uploadBtn" type="file" accept=".jpg,.jpeg" hidden>
           <label for="uploadBtn" class="btn btn-primary uploadBtn">Upload</label>
         </div>
 
@@ -60,15 +44,6 @@
                   <input class="add_image" id="add_image" type="file" hidden multiple>
                   <label for="add_image" class="btn btn-success">Ajouter</label>
                 </div>
-                <!--<div class="d-flex flex-wrap gap-2 align-items-center justify-content-center">
-                  <label>X:</label>
-                  <input type="number" class="form-control w-auto pos_X2" id="pos_X2" size="10">
-                  <label>Y:</label>
-                  <input type="number" class="form-control w-auto pos_Y2" id="pos_Y2" size="10">
-                  <label>Size:</label>
-                  <input type="number" class="form-control w-auto size" id="size_2" size="10">%
-                  <button type="button" class="btn btn-success add_image2" id="add_image2">Ajouter</button>
-                </div>-->
                 <div class="containDelBtn">
                     <div><button id="delete_image" type="button" class="btn btn-danger mt-2">Supprimer</button></div>
                     <div id="signalText" style="display: none;"><p id="signalParagraphe"><i class="fa-solid fa-triangle-exclamation"></i> Attention, ce bouton va supprimer tous les éléments dans le template</p></div>

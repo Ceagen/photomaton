@@ -784,3 +784,16 @@ def getLogin(login):
         print(f"Il y a eu une erreur: {e}")
     finally:
         conn.close()
+
+#recuperer le dernier élémenet de la table 
+def getDesignId():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT * FROM DESIGN ORDER BY ID DESC LIMIT 1")
+        id = cursor.fetchone()
+        return id['ID']
+    except Exception as e:
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
