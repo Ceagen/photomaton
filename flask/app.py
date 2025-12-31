@@ -8,11 +8,16 @@ import platform
 from functools import wraps
 import sys
 from pathlib import Path
+import base64
+from PIL import Image
+import io
 #from camera_controller import camera_controller
 
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','assets'))
-UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base', "Uploads"))
+UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base', 'Uploads'))
+ALLOWED_EXTENSIONS = {'jpg', 'jpeg'}
+
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 sys.path.append(base_path)
 
@@ -209,21 +214,31 @@ def deleteLayer(config_id,designs_id,layer_id):
     delLayer(layer_id)
     return redirect(url_for('Design', config_id = config_id, designs_id = designs_id, layer_id = layer_id))
 
-@app.route('/<int:config_id>/editeur_templates', methods = ['GET', 'POST'])
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+@app.route('/<int:config_id>/editeur_templates', methods=['GET', 'POST'])
 def editeurTemplate(config_id):
     if request.method == 'POST':
         form = request.form
-        serverbtn = form.get('serverBtn')
-        uploadbtn = form.get('uploadBtn')
-        #derniere id qui va etre créer
-        idDesign = getDesignId()
-        if serverbtn is not None:
-            insertIntoDesign(form['nom'],form['format'],form['background'],config_id)
-            insertIntoLayer(form[''],form['pos_x'],form['pos_y'],idDesign)
-        elif uploadbtn is not None:
-            insertIntoDesign(form['nom'],form['format'],form[''],config_id)
-            insertIntoLayer(form[''],form['pos_x'],form['pos_y'],idDesign)
-    return render_template('editeur_templates.html', name = name, config_id = config_id)
+
+        # ✅ CREATE DESIGN AND GET ID
+        design_id = insertIntoDesign(
+            form['nom'],
+            form['format'],
+            None,       # background saved later
+            config_id
+        )
+
+        # 🔁 Redirect to editor with design_id
+        return redirect(url_for(
+            'editeurTemplate',
+            config_id=config_id,
+            design_id=design_id
+        ))
+
+    server_images = os.listdir(UPLOAD_FOLDER) if os.path.exists(UPLOAD_FOLDER) else []
+    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,design_id=getDesignId())
 
 @app.route('/list_images')
 def list_images():
@@ -238,7 +253,9 @@ def list_images():
 def serve_assets(filename):
     return send_from_directory(assets_path, filename)
 
+#upload folder image selection handler
 @app.route('/upload', methods=['POST'])
+#@login_required
 def upload():
     files = request.files.getlist('files[]')
     filenames = []
@@ -252,6 +269,44 @@ def upload():
 @app.route('/uploads/<filename>')
 def uploaded_file(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
+
+@app.route('/create_folder', methods=['POST'])
+def create_folder():
+    data = request.get_json()
+
+    design_id = data.get('design_id')
+    layers = data.get('layers', [])
+
+    if not design_id:
+        return jsonify({'error': 'Missing design_id'}), 400
+
+    folder = os.path.join(UPLOAD_FOLDER, f"design_{design_id}")
+    os.makedirs(folder, exist_ok=True)
+
+    for layer in layers:
+        header, encoded = layer['image'].split(",", 1)
+        binary = base64.b64decode(encoded)
+
+        image = Image.open(io.BytesIO(binary)).convert("RGBA")
+
+        image = image.resize(
+            (int(layer['width']), int(layer['height'])),
+            Image.LANCZOS
+        )
+
+        filename = f"layer_{layer['index']}.png"
+        filepath = os.path.join(folder, filename)
+        image.save(filepath, format="PNG")
+
+        # DB INSERT WORKS NOW
+        insertIntoLayer(
+            imageName=filename,
+            posX=layer['x'],
+            posY=layer['y'],
+            id=design_id
+        )
+
+    return jsonify({"success": True})
 
 @app.route('/base/captures/<template>/<filename>')
 #@login_required

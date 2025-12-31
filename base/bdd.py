@@ -703,11 +703,13 @@ def insertIntoDesign(nomDesign,format,background,id):
         cursor.execute("""
             INSERT INTO DESIGN (NomDesign,Format,Background,ID_CONFIG)
             VALUES(?,?,?,?)
-        """, (nomDesign,format,background,id,))
+        """, (nomDesign,format,background,id))
         conn.commit()
+        return cursor.lastrowid
     except Exception as e:
         conn.rollback()
         print(f"Il y a eu une erreur : {e}")
+        return None
     finally:
         conn.close()
 
@@ -742,7 +744,7 @@ def delDesignAssocieAConfig(id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
-        cursor.execute(" DELETE FROM DESIGN WHERE ID_CONFIG = ?", (id,))
+        cursor.execute("DELETE FROM DESIGN WHERE ID_CONFIG = ?", (id,))
         conn.commit()
     except Exception as e:
         conn.rollback()

@@ -64,22 +64,30 @@ cursor = conn.cursor()
 #                )
 #            """)
 
-cursor.execute("""
-        CREATE TABLE IF NOT EXISTS PROMPT(
-            ID INTEGER PRIMARY KEY AUTOINCREMENT,
-            ID_PHOTOMATON INT,
-            POSITIVE TEXT,
-            NEGATIVE TEXT,
-            NOM VARCHAR(50),
-            EMPLACEMENT VARCHAR(255),
-            FOREIGN KEY (ID_PHOTOMATON) REFERENCES PHOTOMATON(ID)
-        )
-    """
-    )
+#cursor.execute("""
+#        CREATE TABLE IF NOT EXISTS PROMPT(
+#            ID INTEGER PRIMARY KEY AUTOINCREMENT,
+#            ID_PHOTOMATON INT,
+#            POSITIVE TEXT,
+#            NEGATIVE TEXT,
+#            NOM VARCHAR(50),
+#            EMPLACEMENT VARCHAR(255),
+#            FOREIGN KEY (ID_PHOTOMATON) REFERENCES PHOTOMATON(ID)
+#        )
+#    """
+#    )
 
-#login = "SONO Nana"
-#plain_pwd = "#Nana18minutepapillons"
-#hashed_pwd = generate_password_hash(plain_pwd)
+#cursor.execute("""
+#        CREATE TABLE IF NOT EXISTS USER(
+#        ID INTEGER PRIMARY KEY AUTOINCREMENT,
+#        Login varchar(50),
+#        Mdp varchar(150)
+#        )
+#    """
+#)
 
-#cursor.execute("INSERT INTO USER (Login, Mdp) VALUES (?, ?)", (login, hashed_pwd,))
+login = "SONO Nana"
+plain_pwd = "#Nana18minutepapillons"
+hashed_pwd = generate_password_hash(plain_pwd)
+cursor.execute("INSERT INTO USER (Login, Mdp) VALUES (?, ?)", (login, hashed_pwd,))
 conn.commit()
