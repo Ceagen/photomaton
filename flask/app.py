@@ -222,23 +222,36 @@ def editeurTemplate(config_id):
     if request.method == 'POST':
         form = request.form
 
-        # ✅ CREATE DESIGN AND GET ID
+        uploaded_file = request.files.get('uploadBtn')
+        selected_server_image = form.get('serverImage')
+
+        background = None
+
+        #CASE 1 — Upload button used
+        if uploaded_file and uploaded_file.filename:
+            background = uploaded_file.filename
+            uploaded_file.save(os.path.join(UPLOAD_FOLDER, background))
+
+        #CASE 2 — Server image selected
+        elif selected_server_image:
+            background = selected_server_image
+
+        else:
+            background = None  # no background selected
+
+        #CREATE DESIGN
         design_id = insertIntoDesign(
             form['nom'],
             form['format'],
-            None,       # background saved later
+            background,
             config_id
         )
 
-        # 🔁 Redirect to editor with design_id
-        return redirect(url_for(
-            'editeurTemplate',
-            config_id=config_id,
-            design_id=design_id
-        ))
+        return redirect(url_for('editeurTemplate',config_id=config_id,design_id=design_id))
 
     server_images = os.listdir(UPLOAD_FOLDER) if os.path.exists(UPLOAD_FOLDER) else []
-    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,design_id=getDesignId())
+    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,design_id=getDesignId(),name=name)
+
 
 @app.route('/list_images')
 def list_images():
@@ -253,17 +266,19 @@ def list_images():
 def serve_assets(filename):
     return send_from_directory(assets_path, filename)
 
+def get_filenames(files):
+    filenames = []
+    for file in files:
+        if file and file.filename:
+            filenames.append(file.filename)
+    return filenames
+
 #upload folder image selection handler
 @app.route('/upload', methods=['POST'])
 #@login_required
 def upload():
     files = request.files.getlist('files[]')
-    filenames = []
-    for file in files:
-        if file.filename:
-            filepath = os.path.join(UPLOAD_FOLDER, file.filename)
-            file.save(filepath)
-            filenames.append(file.filename)
+    filenames = get_filenames(files)
     return jsonify({"files": filenames})
 
 @app.route('/uploads/<filename>')
@@ -276,12 +291,35 @@ def create_folder():
 
     design_id = data.get('design_id')
     layers = data.get('layers', [])
+    background = data.get('background')
 
     if not design_id:
         return jsonify({'error': 'Missing design_id'}), 400
 
     folder = os.path.join(UPLOAD_FOLDER, f"design_{design_id}")
     os.makedirs(folder, exist_ok=True)
+
+    if background:
+        bg_source = None
+
+        # server image
+        server_path = os.path.join(assets_path, background)
+        upload_path = os.path.join(UPLOAD_FOLDER, background)
+
+        if os.path.exists(server_path):
+            bg_source = server_path
+            print(bg_source)
+        elif os.path.exists(upload_path):
+            bg_source = upload_path
+
+        if bg_source:
+            bg_dest = os.path.join(folder, "background.png")
+
+            with Image.open(bg_source) as img:
+                img = img.convert("RGBA")
+                img.save(bg_dest, "PNG")
+    
+    # SAVE LAYERS
 
     for layer in layers:
         header, encoded = layer['image'].split(",", 1)
@@ -298,9 +336,8 @@ def create_folder():
         filepath = os.path.join(folder, filename)
         image.save(filepath, format="PNG")
 
-        # DB INSERT WORKS NOW
         insertIntoLayer(
-            imageName=filename,
+            layer['image'],
             posX=layer['x'],
             posY=layer['y'],
             id=design_id

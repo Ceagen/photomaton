@@ -1,3 +1,4 @@
+let selectedBackgroundImage = null
 document.addEventListener('DOMContentLoaded', ()=>{
   const selectPhotoOption = document.querySelector(".selectPhotoButton")
   const photoDisplay = document.querySelector(".selection_photo_display")
@@ -10,6 +11,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
   //canvas
   document.getElementById('serverBtn').addEventListener('click', (e) => {
       e.preventDefault(); // prevent form submit
+      console.log("BG JUST BEFORE SAVE =", selectedBackgroundImage);
+
       fetch('/list_images')
           .then(res => res.json())
           .then(images => {
@@ -43,9 +46,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
                   
                       // save URL
                       selectedImageUrl = el.src;
+                      selectedBackgroundImage = img
                       document.getElementById("selectedImage").value = img;
-                  
-                      console.log("Background Selected:", selectedImageUrl);
                   
                       // === SET CANVAS BACKGROUND ===
                       fabric.Image.fromURL(selectedImageUrl, function (bg) {
@@ -286,8 +288,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
               imgPath = `/base/assets/${formatName}/${bisIndex}_Bis.jpg`;
           }
       
-          console.log("Loading slot", index, "->", imgPath);
-      
           fabric.Image.fromURL(imgPath, function (img) {
               if (formatName === "2xPaysage") {
                   img.set({ originX: "center", originY: "center" });
@@ -523,38 +523,34 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
   saveTemplate = document.getElementById('saveTemplate')
   saveTemplate.addEventListener('click', (e)=>{
-    e.preventDefault()
-    console.log("🔥 SAVE CLICKED");
     saveCanvasLayers()
+    //e.preventDefault()
   })
-})
 
-const fabricCanvas = new fabric.Canvas('canvas', {
-  preserveObjectStacking: true,
-  selection: false
-});
-
-function saveCanvasLayers() {
-  const layers = fabricCanvas.getObjects().map((obj, i) => {
+  function saveCanvasLayers() {
+    const layers = canvas.getObjects().map((obj, i) => {
     const width = obj.width * obj.scaleX;
     const height = obj.height * obj.scaleY;
 
-    return {
-      image: obj.toDataURL({ format: 'png' }),
-      x: Math.round(obj.left),
-      y: Math.round(obj.top),
-      width: Math.round(width),
-      height: Math.round(height),
-      index: i
-    };
-  });
+      return {
+        image: obj.toDataURL({ format: 'png' }),
+        x: Math.round(obj.left),
+        y: Math.round(obj.top),
+        width: Math.round(width),
+        height: Math.round(height),
+        index: i
+      };
+    });
 
-  fetch('/create_folder', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ design_id: DESIGN_ID, layers: layers })
-  })
-  .then(res => res.json())
-  .then(data => console.log("Saved:", data))
-  .catch(err => console.error("Save error:", err));
-}
+    console.log("Saving with background:", selectedBackgroundImage);
+
+    fetch('/create_folder', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ design_id: DESIGN_ID, layers: layers, background: selectedBackgroundImage })
+    })
+    .then(res => res.json())
+    .then(data => console.log("Saved:", data))
+    .catch(err => console.error("Save error:", err));
+  }
+})
