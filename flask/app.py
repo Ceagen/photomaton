@@ -250,8 +250,12 @@ def editeurTemplate(config_id):
         return redirect(url_for('editeurTemplate',config_id=config_id,design_id=design_id))
 
     server_images = os.listdir(UPLOAD_FOLDER) if os.path.exists(UPLOAD_FOLDER) else []
-    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,design_id=getDesignId(),name=name)
+    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,design_id=getDesignId(),name=name,mode="create")
 
+@app.route('/<int:config_id>/editeur_templates/<int:designs_id>',methods=['GET','POST'])
+def edit_Template(config_id,designs_id):
+    
+    return render_template('editeur_templates.html', config_id = config_id, designs_id = designs_id, mode = "edit")
 
 @app.route('/list_images')
 def list_images():
@@ -337,7 +341,7 @@ def create_folder():
         image.save(filepath, format="PNG")
 
         insertIntoLayer(
-            layer['image'],
+            filename,
             posX=layer['x'],
             posY=layer['y'],
             id=design_id

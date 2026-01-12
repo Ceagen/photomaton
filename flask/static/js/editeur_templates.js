@@ -67,6 +67,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
                             originY: 'center',
                             left: cw / 2,
                             top: ch / 2,
+                            isUserLayer: true,
                             selectable: false,
                             evented: false,
                           });
@@ -131,6 +132,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
         originY: 'center',
         left: cw / 2,
         top: ch / 2,
+        isUserLayer: true,
         selectable: false,
         evented: false,
       });
@@ -361,6 +363,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
             top: 0,
             selectable: true,
             evented: true,
+            isUserLayer: true,
             scaleX: 1,
             scaleY: 1,
           });
@@ -528,19 +531,21 @@ document.addEventListener('DOMContentLoaded', ()=>{
   })
 
   function saveCanvasLayers() {
-    const layers = canvas.getObjects().map((obj, i) => {
-    const width = obj.width * obj.scaleX;
-    const height = obj.height * obj.scaleY;
-
-      return {
-        image: obj.toDataURL({ format: 'png' }),
-        x: Math.round(obj.left),
-        y: Math.round(obj.top),
-        width: Math.round(width),
-        height: Math.round(height),
-        index: i
-      };
-    });
+    const layers = canvas.getObjects()
+      .filter(obj => obj.isUserLayer === true) //ONLY REAL LAYERS
+      .map((obj, i) => {
+        const width = obj.width * obj.scaleX;
+        const height = obj.height * obj.scaleY;
+      
+        return {
+          image: obj.toDataURL({ format: 'png' }),
+          x: Math.round(obj.left),
+          y: Math.round(obj.top),
+          width: Math.round(width),
+          height: Math.round(height),
+          index: i
+        };
+      });
 
     console.log("Saving with background:", selectedBackgroundImage);
 

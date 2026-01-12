@@ -49,9 +49,15 @@
                     <div id="signalText" style="display: none;"><p id="signalParagraphe"><i class="fa-solid fa-triangle-exclamation"></i> Attention, ce bouton va supprimer tous les éléments dans le template</p></div>
                 </div>
             </div>
-            <button type="submit" class="btn" id="saveTemplate">
-                <i class="fas fa-plus-circle me-1"></i> Sauver le design
-            </button>
+            {% if mode == "create" %}
+                <button type="submit" class="btn" id="saveTemplate">
+                    <i class="fas fa-plus-circle me-1"></i> Sauver le design
+                </button>
+            {% else %}
+                <button type="submit" class="btn" id="editTemplate">
+                    Editer le Template
+                </button>
+            {% endif %}
             <input type="hidden" id="designID" value="{{design_id}}">
         </div>
     </form>
