@@ -74,11 +74,10 @@ START = False
 CONFIG = bdd.Config()
 NBPIECES = 0
 CURR_LED_MATRIX = ""
-CAMERA = None
 MAX7219 = None
 MODE_PAIEMENT = "FREE"  # CB, ESPECES, FREE
 
-SERVER_ADDR = "uncanny.taile7da6.ts.net"
+SERVER_ADDR = "uncanny.taild9b38.ts.net"
 SERVER_PORT = 7860
 
 global CURRENT_PATH, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK
@@ -112,15 +111,15 @@ callback_obj1 = gp.check_result(gp.gp_log_add_func(gp.GP_LOG_ERROR, callback))
 
 # init apn
 def init_camera():
+    """Initialiser la caméra une seule fois au démarrage"""
     logging.info("Camera init - Wait loop for camera")
     
-    global CAMERA
-    error, CAMERA = gp.gp_camera_new()
-
+    camera = gp.gp_camera_new()[1]  # Récupère seulement l'instance camera
+    
     while True:
         logging.info("Camera init - connexion")
         time.sleep(2)
-        error = gp.gp_camera_init(CAMERA)
+        error = gp.gp_camera_init(camera)
 
         if error >= gp.GP_OK:
             # operation completed successfully so exit loop
@@ -131,28 +130,34 @@ def init_camera():
         # no camera, try again in 2 seconds
         time.sleep(5)
 
-    # capture pour enclencher le process sinon ÃÂÃÂÃÂÃÂ§a le fait pas
     logging.info("Camera init - first capture")
     time.sleep(5)
     init = False
     while init == False:
         try:
-            CAMERA.capture(gp.GP_CAPTURE_IMAGE)
+            camera.capture(gp.GP_CAPTURE_IMAGE)
             init = True
         except Exception as e:
             logging.info("Erreur caméra:"+ str(e))
         time.sleep(5)
 
-    # continue with rest of program
+    release_camera(camera)
     logging.info("Camera init - continue")
+    return camera
 
-    return CAMERA
+def release_camera(camera):
+    """Libérer la caméra"""
+    try:
+        if camera:
+            gp.gp_camera_exit(camera)
+            logging.info("Caméra libérée")
+    except Exception as e:
+        logging.error(f"Erreur lors de la libération de la caméra: {e}")
 
 
 def capture(camera, capture_uuid):
     global MAX7219, CURR_LED_MATRIX
     
-    #capture_uuid = uuid.uuid4()
     CAPTURE_PATH = Path(CAPTURE_FOLDER, str(capture_uuid))
 
     if not CAPTURE_PATH.exists():
@@ -161,6 +166,14 @@ def capture(camera, capture_uuid):
     logging.info("Capture - Start shooting - " + str(capture_uuid))
     nextShot = time.time()
     current = nextShot
+    
+    # Initialiser la caméra pour cette session
+    try:
+        gp.gp_camera_init(camera)
+    except Exception as e:
+        logging.error(f"Erreur initialisation caméra: {e}")
+        return
+    
     for image_index in range(CONFIG.photo_count):
         logging.info("Shot " + str(image_index))
         filename = str(image_index) + ".jpg"
@@ -191,13 +204,7 @@ def capture(camera, capture_uuid):
                 gp.gp_camera_exit(camera)
                 time.sleep(1)
                 gp.gp_camera_init(camera)
-        # capture
-        #file_path = camera.capture(gp.GP_CAPTURE_IMAGE)
-        #logging.info(
-        #    "Capture - Camera file path: {0}/{1}".format(
-        #        file_path.folder, file_path.name
-        #    )
-        #)
+        
         # download
         camera_file = camera.file_get(
             file_path.folder, file_path.name, gp.GP_FILE_TYPE_NORMAL
@@ -216,6 +223,13 @@ def capture(camera, capture_uuid):
             logging.info("process ia")
             task = threading.Thread( target = threadIA, name=str(image_index), args   = ( capture_uuid, image_index ) )
             task.start()
+
+    # Libérer la caméra après la session de capture
+    try:
+        gp.gp_camera_exit(camera)
+        logging.info("Caméra libérée après capture")
+    except Exception as e:
+        logging.error(f"Erreur libération caméra après capture: {e}")
 
     logging.info("fin capture")
 
@@ -589,28 +603,28 @@ def start_interrupt(channel):
     #logging.info("start_interrupt")
     if WAITFORSTART :
         #Calc signal duration
-        #startMillis = time.monotonic()
-        #endMillis = startMillis
-        #while GPIO.input(START_PIN):
-        #    endMillis = time.monotonic()
-        #startMillis = startMillis * 1000
-        #endMillis = endMillis * 1000
+        startMillis = time.monotonic()
+        endMillis = startMillis
+        while GPIO.input(START_PIN):
+            endMillis = time.monotonic()
+        startMillis = startMillis * 1000
+        endMillis = endMillis * 1000
         
         #logging.debug("start duration=")
         #logging.debug(endMillis - startMillis)
-        #if endMillis - startMillis > 5:
+        if endMillis - startMillis > 5:
         #logging.info("startBtn")
-        START = True
+            START = True
         
     
 def initPhotobooth():
     logging.info("initPhotobooth")
-    global CAMERA, MAX7219, TM1637, ADS1115, connNeopixel
+    global MAX7219, TM1637, ADS1115, connNeopixel
     global CONFIG
     
     logging.info("initGPIO")
     GPIO.setmode(GPIO.BCM)
-    GPIO.setup(COIN_PIN, GPIO.IN, pull_up_down=GPIO.PUD_UP)
+    GPIO.setup(COIN_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
     GPIO.setup(START_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
     GPIO.setup(SELECTOR_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
     GPIO.setup(STOP_LIGHT_PIN, GPIO.OUT)
@@ -633,7 +647,8 @@ def initPhotobooth():
     MAX7219 = max7219(serial)
     
     # init camera
-    CAMERA = init_camera()
+    camera = init_camera()
+    release_camera(camera)
 
     #init config
     initConfig()
@@ -700,6 +715,8 @@ def initConfig():
     if not PROCESS_ASSETS_FOLDER.exists():
         os.makedirs(PROCESS_ASSETS_FOLDER)
 
+    showImg("cross.png")
+
     # Root folder for `capture_uuid` captures
     CAPTURE_FOLDER = Path(CURRENT_PATH, "captures/")
     if not CAPTURE_FOLDER.exists():
@@ -757,11 +774,14 @@ def initConfig():
     
 def main():
 
-    global START, WAITFORSTART, COINS, CAMERA, TM1637, NBPIECES, FORMAT, CURR_LED_MATRIX,CONFIG, IA
+    global START, WAITFORSTART, COINS, TM1637, NBPIECES, FORMAT, CURR_LED_MATRIX,CONFIG, IA
     
+    camera = None
     try:
         lastRefresh = time.time()
         lastNbPieces = 0
+        camera = init_camera()
+
         # Boucle de la mort
         while True:
             if lastNbPieces != NBPIECES:
@@ -820,7 +840,7 @@ def main():
                 
                 currDate = datetime.datetime.now()
                 capture_uuid = currDate.strftime("%Y_%m_%d_%H_%M_%S")
-                capture(CAMERA, capture_uuid)
+                capture(camera, capture_uuid)
                 
                 startIA = time.time()
 
@@ -891,7 +911,4 @@ if __name__ == "__main__":
         GPIO.cleanup()
         if 'connNeopixel' in globals() and connNeopixel:
             connNeopixel.close()
-        if 'CAMERA' in globals():
-            logging.info("Close camera")
-            gp.gp_camera_exit(CAMERA)
         logging.info("Stop")
