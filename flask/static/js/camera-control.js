@@ -6,9 +6,12 @@ class CameraControl {
 
     init() {
         if (this.initialized) return;
+    
+        console.log('Initialisation CameraControl...');
         
-        this.loadCameraSettings();
         this.setupEventListeners();
+        this.setupStartButton();
+        this.loadCameraSettings();
         this.initialized = true;
     }
 
@@ -231,6 +234,66 @@ class CameraControl {
                 button.innerHTML = '<i class="fas fa-sync-alt me-1"></i>Actualiser';
             }
         }
+    }
+
+    setupStartButton() {
+        const startBtn = document.getElementById('startButton');
+        const statusDiv = document.getElementById('startStatus');
+        
+        if (startBtn) {
+            startBtn.addEventListener('click', () => {
+                this.startPhotomaton(startBtn, statusDiv);
+            });
+        }
+    }
+
+    startPhotomaton(button, statusDiv) {
+        const originalText = button.innerHTML;
+        
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Démarrage...';
+        
+        if (statusDiv) {
+            statusDiv.innerHTML = '<span class="text-warning">Création du fichier start.txt...</span>';
+        }
+        
+        fetch('/start_photomaton', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (statusDiv) {
+                    statusDiv.innerHTML = '<span class="text-success"><i class="fas fa-check me-1"></i>Démarré!</span>';
+                }
+                this.showAlert('Photomaton démarré avec succès', 'success');
+            } else {
+                if (statusDiv) {
+                    statusDiv.innerHTML = `<span class="text-danger"><i class="fas fa-times me-1"></i>Erreur: ${data.error}</span>`;
+                }
+                this.showAlert('Erreur: ' + data.error, 'danger');
+            }
+        })
+        .catch(error => {
+            if (statusDiv) {
+                statusDiv.innerHTML = '<span class="text-danger"><i class="fas fa-times me-1"></i>Erreur de connexion</span>';
+            }
+            this.showAlert('Erreur de connexion au serveur', 'danger');
+        })
+        .finally(() => {
+            button.disabled = false;
+            button.innerHTML = originalText;
+            
+            // Réinitialiser le statut après 5 secondes
+            setTimeout(() => {
+                if (statusDiv) {
+                    statusDiv.innerHTML = '';
+                }
+            }, 5000);
+        });
     }
 }
 

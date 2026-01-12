@@ -377,6 +377,35 @@ def capture_test():
         result['url'] = url_for('uploaded_file', filename=result['filename'])
     return jsonify(result)"""
 
+@app.route('/start_photomaton', methods=['POST'])
+#@login_required
+def start_photomaton():
+    """Créer le fichier start.txt pour démarrer le photomaton"""
+    try:
+        # Chemin vers le fichier start.txt
+        start_file_path = os.path.join(base_path, 'start.txt')
+        print(start_file_path)
+        with open(start_file_path, 'w') as f:
+            pass  # Fichier créé vide
+        print(start_file_path)
+        # Vérifier que le fichier a été créé
+        if os.path.exists(start_file_path):
+            return jsonify({
+                'success': True, 
+                'message': f'Photomaton démarré - fichier créé: {start_file_path}'
+            })
+        else:
+            return jsonify({
+                'success': True, 
+                'error': 'Go!'
+            })
+            
+    except Exception as e:
+        return jsonify({
+            'success': False, 
+            'error': f'Erreur: {str(e)}'
+        })
+
 #### CAMERA/> ####
 
 if __name__ == "__main__":
