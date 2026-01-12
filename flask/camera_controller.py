@@ -45,10 +45,11 @@ class CameraController:
                     }
                 except:
                     settings[param] = {'current': '', 'choices': []}
-            
+            self.disconnect()
             return settings
             
         except Exception as e:
+            self.disconnect()
             return {'error': str(e)}
     
     def set_camera_setting(self, setting_name, setting_value):
@@ -63,9 +64,12 @@ class CameraController:
             widget.set_value(setting_value)
             self.camera.set_config(config, self.context)
             
+            self.disconnect()
+
             return {'success': True}
             
         except Exception as e:
+            self.disconnect()
             return {'error': str(e)}
     
     def capture_test(self, upload_folder):
@@ -98,6 +102,8 @@ class CameraController:
             # Sauvegarder l'image
             camera_file.save(test_path)
             print(f"Image sauvegardée: {test_path}")
+
+            self.disconnect()
             
             return {
                 'success': True, 
@@ -105,6 +111,7 @@ class CameraController:
             }
             
         except Exception as e:
+            self.disconnect()
             print(f"Erreur lors de la capture: {str(e)}")
             return {'error': str(e)}
 
