@@ -8,11 +8,16 @@ import platform
 from functools import wraps
 import sys
 from pathlib import Path
-from camera_controller import camera_controller
+import base64
+from PIL import Image
+import io
+#from camera_controller import camera_controller
 
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','assets'))
-UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base', "Uploads"))
+UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base', 'Uploads'))
+ALLOWED_EXTENSIONS = {'jpg', 'jpeg'}
+
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 sys.path.append(base_path)
 
@@ -209,9 +214,44 @@ def deleteLayer(config_id,designs_id,layer_id):
     delLayer(layer_id)
     return redirect(url_for('Design', config_id = config_id, designs_id = designs_id, layer_id = layer_id))
 
-@app.route('/editeur_templates', methods = ['GET', 'POST'])
-def editeurTemplate():
-    return render_template('editeur_templates.html', name = name)
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+@app.route('/<int:config_id>/editeur_templates', methods=['GET', 'POST'])
+def editeurTemplate(config_id):
+    if request.method == 'POST':
+        form = request.form
+
+        uploaded_file = request.files.get('uploadBtn')
+        selected_server_image = form.get('serverImage')
+
+        background = None
+
+        #CASE 1 — Upload button used
+        if uploaded_file and uploaded_file.filename:
+            background = uploaded_file.filename
+            uploaded_file.save(os.path.join(UPLOAD_FOLDER, background))
+
+        #CASE 2 — Server image selected
+        elif selected_server_image:
+            background = selected_server_image
+
+        else:
+            background = None  # no background selected
+
+        #CREATE DESIGN
+        design_id = insertIntoDesign(
+            form['nom'],
+            form['format'],
+            background,
+            config_id
+        )
+
+        return redirect(url_for('editeurTemplate',config_id=config_id,design_id=design_id))
+
+    server_images = os.listdir(UPLOAD_FOLDER) if os.path.exists(UPLOAD_FOLDER) else []
+    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,design_id=getDesignId(),name=name)
+
 
 @app.route('/list_images')
 def list_images():
@@ -226,28 +266,93 @@ def list_images():
 def serve_assets(filename):
     return send_from_directory(assets_path, filename)
 
-@app.route('/upload', methods=['POST'])
-def upload():
-    files = request.files.getlist('files[]')
+def get_filenames(files):
     filenames = []
     for file in files:
-        if file.filename:
-            filepath = os.path.join(UPLOAD_FOLDER, file.filename)
-            file.save(filepath)
+        if file and file.filename:
             filenames.append(file.filename)
+    return filenames
+
+#upload folder image selection handler
+@app.route('/upload', methods=['POST'])
+#@login_required
+def upload():
+    files = request.files.getlist('files[]')
+    filenames = get_filenames(files)
     return jsonify({"files": filenames})
 
 @app.route('/uploads/<filename>')
 def uploaded_file(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
 
+@app.route('/create_folder', methods=['POST'])
+def create_folder():
+    data = request.get_json()
+
+    design_id = data.get('design_id')
+    layers = data.get('layers', [])
+    background = data.get('background')
+
+    if not design_id:
+        return jsonify({'error': 'Missing design_id'}), 400
+
+    folder = os.path.join(UPLOAD_FOLDER, f"design_{design_id}")
+    os.makedirs(folder, exist_ok=True)
+
+    if background:
+        bg_source = None
+
+        # server image
+        server_path = os.path.join(assets_path, background)
+        upload_path = os.path.join(UPLOAD_FOLDER, background)
+
+        if os.path.exists(server_path):
+            bg_source = server_path
+            print(bg_source)
+        elif os.path.exists(upload_path):
+            bg_source = upload_path
+
+        if bg_source:
+            bg_dest = os.path.join(folder, "background.png")
+
+            with Image.open(bg_source) as img:
+                img = img.convert("RGBA")
+                img.save(bg_dest, "PNG")
+    
+    # SAVE LAYERS
+
+    for layer in layers:
+        header, encoded = layer['image'].split(",", 1)
+        binary = base64.b64decode(encoded)
+
+        image = Image.open(io.BytesIO(binary)).convert("RGBA")
+
+        image = image.resize(
+            (int(layer['width']), int(layer['height'])),
+            Image.LANCZOS
+        )
+
+        filename = f"layer_{layer['index']}.png"
+        filepath = os.path.join(folder, filename)
+        image.save(filepath, format="PNG")
+
+        insertIntoLayer(
+            layer['image'],
+            posX=layer['x'],
+            posY=layer['y'],
+            id=design_id
+        )
+
+    return jsonify({"success": True})
+
 @app.route('/base/captures/<template>/<filename>')
+#@login_required
 def serve_captures(template, filename):
     folder = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','captures',template))
     return send_from_directory(folder, filename)
 
 #### <CAMERA ####
-@app.route('/get_camera_settings')
+"""@app.route('/get_camera_settings')
 #@login_required
 def get_camera_settings():
     settings = camera_controller.get_camera_settings()
@@ -266,7 +371,7 @@ def capture_test():
     result = camera_controller.capture_test(UPLOAD_FOLDER)
     if result.get('success'):
         result['url'] = url_for('uploaded_file', filename=result['filename'])
-    return jsonify(result)
+    return jsonify(result)"""
 
 @app.route('/start_photomaton', methods=['POST'])
 #@login_required

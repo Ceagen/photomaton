@@ -703,11 +703,13 @@ def insertIntoDesign(nomDesign,format,background,id):
         cursor.execute("""
             INSERT INTO DESIGN (NomDesign,Format,Background,ID_CONFIG)
             VALUES(?,?,?,?)
-        """, (nomDesign,format,background,id,))
+        """, (nomDesign,format,background,id))
         conn.commit()
+        return cursor.lastrowid
     except Exception as e:
         conn.rollback()
         print(f"Il y a eu une erreur : {e}")
+        return None
     finally:
         conn.close()
 
@@ -742,7 +744,7 @@ def delDesignAssocieAConfig(id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
-        cursor.execute(" DELETE FROM DESIGN WHERE ID_CONFIG = ?", (id,))
+        cursor.execute("DELETE FROM DESIGN WHERE ID_CONFIG = ?", (id,))
         conn.commit()
     except Exception as e:
         conn.rollback()
@@ -780,6 +782,19 @@ def getLogin(login):
         cursor.execute("SELECT * FROM USER WHERE Login = ?",(login,))
         user = cursor.fetchone()
         return user
+    except Exception as e:
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+
+#recuperer le dernier élémenet de la table 
+def getDesignId():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT * FROM DESIGN ORDER BY ID DESC LIMIT 1")
+        id = cursor.fetchone()
+        return id['ID']
     except Exception as e:
         print(f"Il y a eu une erreur: {e}")
     finally:
