@@ -6,8 +6,8 @@ from datetime import datetime
 import re
 
 # --- CONFIGURATION ---
-DATABASE_FILE = 'photomatons_status.db'
-CONFIG_FILE = 'monitor.json'
+DATABASE_FILE = '/home/minutepapillons/photomaiton/photomatons_status.db'
+CONFIG_FILE = '/home/minutepapillons/photomaiton/monitor.json'
 PAPER_LOW_THRESHOLD = 20 # Seuil pour l'alerte de pénurie
 SSH_PASSWORD = "nofilterbooth"  # Mot de passe SSH en dur
 
@@ -44,10 +44,11 @@ def update_status_in_db(booth_info, paper_level=None, status="OK"):
     if status == "Éteint" and paper_level is None:
         # Si la machine est éteinte, on garde le dernier niveau connu
         c = conn.cursor()
-        c.execute("SELECT niveau_papier FROM status WHERE nom = ?", (booth_info['nom'],))
+        c.execute("SELECT niveau_papier, derniere_verif FROM status WHERE nom = ?", (booth_info['nom'],))
         result = c.fetchone()
         if result:
             paper_level = result[0]
+            now = result[1]  # Garde la dernière vérification connue
 
     # Utilisation de SQLite directement pour un meilleur contrôle
     c = conn.cursor()
@@ -63,16 +64,25 @@ def extract_paper_level(output):
     """Extrait le niveau de papier de la chaîne de caractères retournée."""
     # Recherche le motif numérique dans la chaîne
     # Exemple: "marker-message: 247 native prints remaining on 6x4 (PC) media"
+
     match = re.search(r'marker-message:\s*(\d+)', output)
-    if match:
-        return int(match.group(1))
     
-    # Si le motif principal n'est pas trouvé, essaye de trouver n'importe quel nombre
-    match = re.search(r'(\d+)', output)
-    if match:
-        return int(match.group(1))
+
     
-    # Si aucun nombre n'est trouvé
+    # . Si on ne trouve pas, on cherche n'importe quel nombre 
+    if not match:
+        match = re.search(r'(\d+)', output)
+
+    # 3. Si on a trouvé un nombre
+    if match:
+        valeur = int(match.group(1))
+
+      
+        if "6*8" in output or "6x8" in output:
+            return valeur * 2
+        
+        return valeur
+
     return None
 
 def check_booth(booth_info):
