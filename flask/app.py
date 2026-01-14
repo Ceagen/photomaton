@@ -225,27 +225,34 @@ def editeurTemplate(config_id):
         uploaded_file = request.files.get('uploadBtn')
         selected_server_image = form.get('serverImage')
 
-        background = None
+        background_blob = None
 
-        #CASE 1 — Upload button used
+        # CASE 1 — Upload
         if uploaded_file and uploaded_file.filename:
-            background = uploaded_file.filename
-            uploaded_file.save(os.path.join(UPLOAD_FOLDER, background))
+            img = Image.open(uploaded_file).convert("RGBA")
+            buf = io.BytesIO()
+            img.save(buf, format="PNG")
+            background_blob = buf.getvalue()
 
-        #CASE 2 — Server image selected
+        # CASE 2 — Server image
         elif selected_server_image:
-            background = selected_server_image
+            server_path = os.path.join(assets_path, selected_server_image)
+            if os.path.exists(server_path):
+                with Image.open(server_path) as img:
+                    img = img.convert("RGBA")
+                    buf = io.BytesIO()
+                    img.save(buf, format="PNG")
+                    background_blob = buf.getvalue()
 
-        else:
-            background = None  # no background selected
-
-        #CREATE DESIGN
+        # CREATE DESIGN
         design_id = insertIntoDesign(
             form['nom'],
             form['format'],
-            background,
+            background_blob,   #BLOB
             config_id
         )
+        print(design_id)
+        print(getDesignId())
 
         return redirect(url_for('editeurTemplate',config_id=config_id,design_id=design_id))
 
@@ -254,8 +261,8 @@ def editeurTemplate(config_id):
 
 @app.route('/<int:config_id>/editeur_templates/<int:designs_id>',methods=['GET','POST'])
 def edit_Template(config_id,designs_id):
-    
-    return render_template('editeur_templates.html', config_id = config_id, designs_id = designs_id, mode = "edit")
+
+    return render_template('editeur_templates.html', config_id = config_id, designs_id = designs_id, layers = layers, background = background, folder_path = f"/uploads/design_{designs_id}")
 
 @app.route('/list_images')
 def list_images():
@@ -289,8 +296,8 @@ def upload():
 def uploaded_file(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
 
-@app.route('/create_folder', methods=['POST'])
-def create_folder():
+@app.route('/saveTemplate', methods=['POST'])
+def saveTemplate():
     data = request.get_json()
 
     design_id = data.get('design_id')
@@ -300,54 +307,41 @@ def create_folder():
     if not design_id:
         return jsonify({'error': 'Missing design_id'}), 400
 
-    folder = os.path.join(UPLOAD_FOLDER, f"design_{design_id}")
-    os.makedirs(folder, exist_ok=True)
-
+    # 1️⃣ Save background ONCE (if exists)
     if background:
         bg_source = None
-
-        # server image
         server_path = os.path.join(assets_path, background)
         upload_path = os.path.join(UPLOAD_FOLDER, background)
 
         if os.path.exists(server_path):
             bg_source = server_path
-            print(bg_source)
         elif os.path.exists(upload_path):
             bg_source = upload_path
 
         if bg_source:
-            bg_dest = os.path.join(folder, "background.png")
-
             with Image.open(bg_source) as img:
                 img = img.convert("RGBA")
-                img.save(bg_dest, "PNG")
-    
-    # SAVE LAYERS
+                buf = io.BytesIO()
+                img.save(buf, format="PNG")
+                bg_binary = buf.getvalue()
 
+            updateDesignBackground(design_id, bg_binary)
+
+    # 2️⃣ Insert user layers ONLY
     for layer in layers:
         header, encoded = layer['image'].split(",", 1)
-        binary = base64.b64decode(encoded)
-
-        image = Image.open(io.BytesIO(binary)).convert("RGBA")
-
-        image = image.resize(
-            (int(layer['width']), int(layer['height'])),
-            Image.LANCZOS
-        )
-
-        filename = f"layer_{layer['index']}.png"
-        filepath = os.path.join(folder, filename)
-        image.save(filepath, format="PNG")
+        binary_image = base64.b64decode(encoded)
 
         insertIntoLayer(
-            filename,
-            posX=layer['x'],
-            posY=layer['y'],
-            id=design_id
+            binary_image,
+            layer['x'],
+            layer['y'],
+            design_id,
+            layer['image_name']
         )
 
     return jsonify({"success": True})
+
 
 @app.route('/base/captures/<template>/<filename>')
 #@login_required

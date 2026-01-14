@@ -725,14 +725,14 @@ def getConfigId(id):
     finally:
         conn.close()
 
-def insertIntoLayer(imagePath,posX,posY,id):
+def insertIntoLayer(image,posX,posY,id,filename):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute("""
-            INSERT INTO LAYER (ImagePath, PosX, PosY,ID_DESIGN)
-            VALUES (?,?,?,?)
-        """, (imagePath,posX,posY,id,))
+            INSERT INTO LAYER (Image, PosX, PosY,ID_DESIGN,ImageNom)
+            VALUES (?,?,?,?,?)
+        """, (image,posX,posY,id,filename,))
         conn.commit()
     except Exception as e:
         conn.rollback()
@@ -796,6 +796,33 @@ def getDesignId():
         id = cursor.fetchone()
         return id['ID']
     except Exception as e:
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+
+def getBackgroundByDesignId(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        background = cursor.execute("SELECT Background FROM DESIGN WHERE ID = ?",(id,)).fetchone()
+        return background
+    except Exception as e:
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+
+def updateDesignBackground(design_id, bg_binary):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            UPDATE design
+            SET background = ?
+            WHERE id = ?
+            """,(bg_binary, design_id))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
         print(f"Il y a eu une erreur: {e}")
     finally:
         conn.close()

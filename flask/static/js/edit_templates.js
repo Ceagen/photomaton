@@ -11,7 +11,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
   //canvas
   document.getElementById('serverBtn').addEventListener('click', (e) => {
       e.preventDefault(); // prevent form submit
-      console.log("BG JUST BEFORE SAVE =", selectedBackgroundImage);
 
       fetch('/list_images')
           .then(res => res.json())
@@ -521,6 +520,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     canvas.hoverCursor = "default";
   });
 
+  //loadExistingDesign()
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
 
@@ -529,4 +529,84 @@ document.addEventListener('DOMContentLoaded', ()=>{
     saveCanvasLayers()
     //e.preventDefault()
   })
+
+  function loadExistingDesign() {
+  if (EXISTING_BACKGROUND) {
+    fabric.Image.fromURL(
+      `/base/assets/${EXISTING_BACKGROUND}`,
+      bg => {
+        const cw = 3700;
+        const ch = 2500;
+        const scale = Math.max(cw / bg.width, ch / bg.height);
+
+        bg.set({
+          scaleX: scale,
+          scaleY: scale,
+          originX: 'center',
+          originY: 'center',
+          left: cw / 2,
+          top: ch / 2,
+          selectable: false,
+          evented: false,
+        });
+
+        canvas.setBackgroundImage(bg, canvas.renderAll.bind(canvas));
+        selectedBackgroundImage = EXISTING_BACKGROUND;
+      }
+    );
+  }
+
+  loadLayers();
+}
+
+function loadLayers() {
+  EXISTING_LAYERS.forEach(layer => {
+    const imgUrl = `${DESIGN_FOLDER}/${layer.imageName}`;
+    //console.log(layer.imageName)
+
+    fabric.Image.fromURL(imgUrl, img => {
+      img.set({
+        left: layer.posX,
+        top: layer.posY,
+        selectable: true
+      });
+
+      img.scaleToWidth(layer.width);
+      img.scaleToHeight(layer.height);
+
+      img.isUserLayer = true;
+      img.layerId = layer.imageName.replace('.png', '');
+
+      canvas.add(img);
+    });
+  });
+}
+
+
+  function saveCanvasLayers() {
+      const layers = canvas.getObjects()
+        .filter(obj => obj.isUserLayer === true) //ONLY REAL LAYERS
+        .map((obj, i) => {
+          const width = obj.width * obj.scaleX;
+          const height = obj.height * obj.scaleY;
+      
+          return {
+            image: obj.toDataURL({ format: 'png' }),
+            x: Math.round(obj.left),
+            y: Math.round(obj.top),
+            width: Math.round(width),
+            height: Math.round(height),
+            index: i
+          };
+        });
+      
+      fetch('/create_folder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ design_id: DESIGN_ID, layers: layers, background: selectedBackgroundImage })
+      })
+      .then(res => res.json())
+      .then(data => console.log("Saved:", data))
+      .catch(err => console.error("Save error:", err));
+    }
 })

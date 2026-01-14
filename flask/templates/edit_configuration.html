@@ -95,7 +95,6 @@
               <tr>
                 <th>NomDesign</th>
                 <th>Format</th>
-                <th>Background</th>
               </tr>
             </thead>
             <tbody>
@@ -103,7 +102,6 @@
                 <tr>
                   <td>{{design['NomDesign']}}</td>
                   <td>{{design['Format']}}</td>
-                  <td>{{design['Background']}}</td>
                   <td>
                     <div class="btn-group btn-group-sm">
                         <a class="icons" href="{{url_for('deleteDesign', designs_id = design['ID'], config_id = config_id)}}" onclick="return delete_alert()">
