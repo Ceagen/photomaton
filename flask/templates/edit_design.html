@@ -37,7 +37,7 @@
       <table class="table table-bordered table-hover align-middle text-center">
         <thead class="table-light">
           <tr>
-            <th>ImagePath</th>
+            <th>Image Nom</th>
             <th>PosX</th>
             <th>PosY</th>
             <th>Action</th>
@@ -55,7 +55,7 @@
           <tr data-id="{{ layer['ID'] }}">
             <td>
               <input type="hidden" name="layerId" value="{{ layer['ID'] }}">
-              <input class="form-control" type="text" name="imagePath" value="{{ layer['ImagePath'] }}" required>
+              <input class="form-control" type="text" name="imagePath" value="{{ layer['ImageNom'] }}" required>
             </td>
             <td>
               <input class="form-control" type="text" name="posX" value="{{ layer['PosX'] }}" required>

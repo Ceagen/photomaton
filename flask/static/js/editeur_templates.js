@@ -353,6 +353,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
         fabric.Image.fromURL(imgData, (img) => {
           currentFile = img;
+          img.fileName = file.name;
 
           // Save original size
           originalSize1.width = img.width;
@@ -532,30 +533,29 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
   function saveCanvasLayers() {
     const layers = canvas.getObjects()
-      .filter(obj => obj.isUserLayer === true) //ONLY REAL LAYERS
-      .map((obj, i) => {
+      .filter(obj => obj.isUserLayer === true)
+      .map(obj => {
         const width = obj.width * obj.scaleX;
         const height = obj.height * obj.scaleY;
-      
+
         return {
           image: obj.toDataURL({ format: 'png' }),
+          image_name: obj.fileName,
           x: Math.round(obj.left),
-          y: Math.round(obj.top),
-          width: Math.round(width),
-          height: Math.round(height),
-          index: i
+          y: Math.round(obj.top)
+          //width: Math.round(width),
+          //height: Math.round(height)
         };
       });
 
-    console.log("Saving with background:", selectedBackgroundImage);
-
-    fetch('/create_folder', {
+    fetch('/saveTemplate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ design_id: DESIGN_ID, layers: layers, background: selectedBackgroundImage })
-    })
-    .then(res => res.json())
-    .then(data => console.log("Saved:", data))
-    .catch(err => console.error("Save error:", err));
+      body: JSON.stringify({
+        design_id: DESIGN_ID,
+        layers: layers,
+        background: selectedBackgroundImage
+      })
+    });
   }
 })
