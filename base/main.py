@@ -14,7 +14,7 @@ import uuid
 #import serial
 #from serial.tools import list_ports
 import json
-#from io import BytesIO
+from io import BytesIO
 import argparse
 import traceback
 import base64
@@ -440,7 +440,8 @@ def capture_to_montage(capture_uuid):
     images = []
     images_ia = []
 
-    PROCESS_FILE_BACKGROUND = Image.open(Path(PROCESS_ASSETS_FOLDER, "background.jpg"))
+    img_bytes_io = BytesIO(CONFIG.background)
+    PROCESS_FILE_BACKGROUND = Image.open(img_bytes_io)
     PROCESS_FILE_MASK = Image.open(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
         
     logging.info("FORMAT=" + str(FORMAT))
@@ -493,7 +494,8 @@ def capture_to_montage(capture_uuid):
     filtered_layers = [layer for layer in layers.values() if layer["format"] == FORMAT]
     print(f"Filtered layers: {filtered_layers}")
     for layer in filtered_layers:
-        img = Image.open(PROCESS_ASSETS_FOLDER, layer["img"])
+        img_bytes_io = BytesIO(layer["img"])
+        img = Image.open(img_bytes_io)
         PROCESS_FILE_BACKGROUND.paste(img, (layer["x"], layer["y"]), img)
         img.close()
 
@@ -821,7 +823,7 @@ def initPhotobooth():
     #init cashless MDB
     if CONFIG.cashless_mdb:
         logging.info("attente démarrage lecteur CB")
-        time.sleep(180) #Attente 3mn démarrage lecteur 4G du lecteur CB
+        #time.sleep(180) #Attente 3mn démarrage lecteur 4G du lecteur CB
         initCashlessMDB()
 
     if CONFIG.rotate_matrix:
@@ -909,11 +911,13 @@ def initConfig():
 
     # Create background image if it doesn't exist
     try:
-        PROCESS_FILE_BACKGROUND = Image.open(Path(PROCESS_ASSETS_FOLDER, "background.jpg"))
+        background_bytes_io = BytesIO(CONFIG.background)
+        PROCESS_FILE_BACKGROUND = Image.open(background_bytes_io)
     except FileNotFoundError:
         PROCESS_FILE_BACKGROUND = Image.new("RGB", (3700, 2500), color="white")
-        PROCESS_FILE_BACKGROUND.save(Path(PROCESS_ASSETS_FOLDER, "background.jpg"))
-    PROCESS_FILE_BACKGROUND.close()
+        CONFIG.background = BytesIO(PROCESS_FILE_BACKGROUND)
+    finally:
+        PROCESS_FILE_BACKGROUND.close()
     
     # Create mask image if it doesn't exist
     try:
@@ -949,7 +953,7 @@ def initConfig():
     
 def main():
 
-    global START, WAITFORSTART, COINS, TM1637, NBPIECES, FORMAT, CURR_LED_MATRIX,CONFIG, IA, MAX7219
+    global START, WAITFORSTART, COINS, TM1637, NBPIECES, FORMAT, CURR_LED_MATRIX,CONFIG, IA, MAX7219, MODE_PAIEMENT
     global mdb_manager, cb_transaction_active, lcd
 
     camera = None

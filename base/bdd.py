@@ -12,7 +12,7 @@ class Config:
         self.format = "2xPortrait"
         self.bkpimg = False
         self.bkp_path = ""
-        self.background = "background.jpg"
+        self.background = ""
         self.photo_count = 4
         self.photo_pause = 5
         self.print = True
@@ -118,7 +118,7 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
                 NomDesign VARCHAR(255),
                 Format VARCHAR(10),
-                Background VARCHAR(10),
+                Background BLOB,
                 ID_CONFIG INT,
                 FOREIGN KEY (ID_CONFIG) REFERENCES CONFIGURATION(ID)
             );
@@ -186,6 +186,7 @@ def loadConfig(JSON, NOM_BOOTH):
         row = cursor.fetchone()
     
     ID_BOOTH = row[0] 
+    formatDefaut = row[2] 
     bPrint = row[4] 
     tpecp = row[3] 
     bLedStrip = row[5]
@@ -200,22 +201,24 @@ def loadConfig(JSON, NOM_BOOTH):
     "FROM CONFIGURATION, DESIGN, LAYER " \
     "WHERE CONFIGURATION.ID = DESIGN.ID_CONFIG " \
     "AND DESIGN.ID = LAYER.ID_DESIGN " \
-    "AND ID_PHOTOMATON = ? AND CONFIGURATION.bDefault = 1", (ID_BOOTH,))
-    row = cursor.fetchone()
+    "AND DESIGN.format = ? " \
+    "AND ID_PHOTOMATON = ? AND CONFIGURATION.bDefault = 1", (formatDefaut, ID_BOOTH))
+    
+    activeRow = cursor.fetchone()
 
-    config.price = row[1]
-    config.format = row[2]
-    config.bkpimg = bool(row[3])
-    config.bkp_path = row[4]
-    config.background = row[5]
-    config.photo_count = row[6]
+    config.price = activeRow[1]
+    config.format = activeRow[2]
+    config.bkpimg = bool(activeRow[3])
+    config.bkp_path = activeRow[4]
+    config.background = activeRow[5]
+    config.photo_count = activeRow[6]
     config.photo_pause = tpecp
     config.print = bool(bPrint)
     config.ledstrip = bool(bLedStrip)
     config.rotate_matrix = bool(bRotateMatrix)
     config.analog_read = bool(bAnalogRead)
-    config.ia = bool(row[7])
-    config.bChoixDesign = bool(row[8])
+    config.ia = bool(activeRow[7])
+    config.bChoixDesign = bool(activeRow[8])
     config.lcd = bool(bLCD)
     config.keypad = bool(bKeypad)
     config.cashless_mdb = bool(bCashlessMDB)
@@ -227,7 +230,7 @@ def loadConfig(JSON, NOM_BOOTH):
             "img": lrow[10],
             "x": lrow[11],
             "y": lrow[12],
-            "format": row[2]
+            "format": activeRow[2]
         }
 
     #chargement des prompts
@@ -271,8 +274,8 @@ def initConfig(CONFIG, NOM_BOOTH):
         row = cursor.fetchone()
         if row is None:
             #création design
-            cursor.execute("INSERT INTO DESIGN (NomDesign, Format, Background, ID_CONFIG) VALUES (?,?, ?, ?)",
-                    (format, format, "background.jpg", IDCONFIG))
+            cursor.execute("INSERT INTO DESIGN (NomDesign, Format,  ID_CONFIG) VALUES (?,?,?)",
+                    (format, format, IDCONFIG))
             IDDESIGN = cursor.lastrowid
         else:
             IDDESIGN = row[0]
@@ -299,7 +302,6 @@ def refreshConfig(config: Config):
     ID_BOOTH = row[0] 
     bPrint = row[4] 
     tpecp = row[3] 
-    print(row[3])
     bLedStrip = row[5]
     bRotateMatrix = row[6]
     bAnalogRead = row[7]
