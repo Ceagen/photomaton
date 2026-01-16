@@ -446,6 +446,8 @@ def capture_to_montage(capture_uuid):
         
     logging.info("FORMAT=" + str(FORMAT))
 
+    #TODO : Récupération du positionnnement des images pour le format.
+
     for i in range(CONFIG.photo_count):
         # Récupère l'image normale
         img_path = Path(CAPTURE_PATH, f"{i}.jpg")

@@ -166,6 +166,26 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
                     Mdp VARCHAR(50)
                 )
             """)
+
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS FORMAT (
+                    ID	INT  PRIMARY KEY AUTOINCREMENT,
+                    NOM	VARCHAR2(50) NOT NULL,
+                    ROTATE INTEGER NOT NULL DEFAULT 0)
+            """)
+
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS SLOT (
+                ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                POSX	INTEGER NOT NULL DEFAULT 0,
+                POSY	INTEGER NOT NULL DEFAULT 0,
+                WIDTH	INTEGER NOT NULL DEFAULT 0,
+                HEIGHT	INTEGER NOT NULL DEFAULT 0,
+                IMG	BLOB NOT NULL,
+                ID_FORMAT	INTEGER NOT NULL,
+                NUM_POSE    INTEGER NOT NULL DEFAULT 0)
+            """)
+
             conn.commit()
             logging.info("Les tables ont été créées avec succès.")
     except sqlite3.Error as e:
