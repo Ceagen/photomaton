@@ -5,19 +5,6 @@
 {% block body %}
 <div class="main_body">
     <form method="POST" class="formEditeur" enctype="multipart/form-data">
-<<<<<<< HEAD
-        <div class="editor_container">
-            <span><h5>Nom:</h5><input type="text" id="nom" name="nom" class="form-control" placeholder="Nom"></span>
-            <span><h5>Format:</h5>
-                <select name="format" id="format" class="form-select">
-                  <option value="2xPaysage">2xPaysage</option>
-                  <option value="2xPortrait">2xPortrait</option>
-                  <option value="10x15Paysage">10x15Paysage</option>
-                </select>
-            </span>
-            <span><h5>Background:</h5><button type="button" class="btn btn-outline-primary selectPhotoButton w-100">Sélectionner une photo</button></span>
-        </div>
-=======
         {% if mode == "create" %}
             <div class="editor_container">
                 <span><h5>Nom:</h5><input type="text" id="nom" name="nom" class="form-control" placeholder="Nom" required></span>
@@ -43,7 +30,6 @@
                 <span><h5>Background:</h5><button type="button" class="btn btn-outline-primary selectPhotoButton w-100">Sélectionner une photo</button></span>
             </div>
         {% endif %}
->>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
         <div class="selection_photo_display mt-4 text-center">
           <button id="serverBtn" name="serverBtn" type="button" class="btn btn-secondary me-2">Server</button>
@@ -60,26 +46,6 @@
                 <canvas id="canvas"></canvas>
             </div>
 
-<<<<<<< HEAD
-            <div class="templates_edit">
-                <!-- First image -->
-                <div class="d-flex flex-wrap gap-2 align-items-center justify-content-center" id="controller">
-                  <label>X:</label>
-                  <input type="number" class="form-control w-auto pos_X" id="pos_X" size="10">
-                  <label>Y:</label>
-                  <input type="number" class="form-control w-auto pos_Y" id="pos_Y" size="10">
-                  <label>Size:</label>
-                  <input type="number" class="form-control w-auto size" id="size_1" size="10">%
-                  <input class="add_image" id="add_image" type="file" name="files[]" hidden multiple>
-                  <label for="add_image" class="btn btn-success">Ajouter</label>
-                </div>
-                <div class="containDelBtn">
-                    <div><button id="delete_image" type="button" class="btn btn-danger mt-2">Supprimer</button></div>
-                    <div id="signalText" style="display: none;"><p id="signalParagraphe"><i class="fa-solid fa-triangle-exclamation"></i> Attention, ce bouton va supprimer tous les éléments dans le template</p></div>
-                </div>
-            </div>
-            {% if mode == "create" %}
-=======
             {% if mode == "create" %}
                 <div class="templates_edit"></div>
                     <!-- First image -->
@@ -100,7 +66,6 @@
                     </div>
                 </div>
             
->>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
                 <button type="submit" class="btn" id="saveTemplate">
                     <i class="fas fa-plus-circle me-1"></i> Sauver le design
                 </button>
