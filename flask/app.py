@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 from flask import Flask,render_template,url_for,redirect,send_file,request,redirect,jsonify, session, flash,send_from_directory
+=======
+from flask import Flask,render_template,url_for,redirect,send_file,request,redirect,jsonify,session, flash,send_from_directory
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 import os
 import sqlite3
 from werkzeug.exceptions import abort
@@ -6,14 +10,18 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import subprocess
 import platform
 from functools import wraps
+<<<<<<< HEAD
 
 
 
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 import sys
 from pathlib import Path
 import base64
 from PIL import Image
 import io
+<<<<<<< HEAD
 import bdd
 from bdd import*
 
@@ -29,6 +37,11 @@ def get_safe_name():
 # Dans app.py
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 db_path = os.path.join(base_path, 'booth.db')
+=======
+#from camera_controller import camera_controller
+
+base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','assets'))
 UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base', 'Uploads'))
 ALLOWED_EXTENSIONS = {'jpg', 'jpeg'}
@@ -37,17 +50,26 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 sys.path.append(base_path)
 
 from printer import print_image
+<<<<<<< HEAD
 
 
 
 
 
 def admin_required(view_func):
+=======
+from bdd import *
+
+name = get_nom()
+
+def login_required(view_func):
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     @wraps(view_func)
     def wrapper(*args, **kwargs):
         if 'user_id' not in session:
             flash('Veuillez vous connecter.', 'warning')
             return redirect(url_for('login'))
+<<<<<<< HEAD
         # On vérifie si le rôle enregistré en session est bien 'admin'
         if session.get('role') != 'admin':
             flash('Accès refusé : réservé aux administrateurs.', 'danger')
@@ -61,12 +83,18 @@ def admin_required(view_func):
 
 
 
+=======
+        return view_func(*args, **kwargs)
+    return wrapper
+
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 app = Flask(__name__)
 app.secret_key = 'd535091fec965e3ec840d8e48e00c26bec5d446277e57d90183fcf1385b16af0'
 
 #permet a celui qui est connecter d'avoir access sur chacune des templates
 @app.context_processor
 def inject_user():
+<<<<<<< HEAD
     """Permet d'utiliser l'objet 'current_user' dans n'importe quel template HTML."""
     return {
         'current_user': {
@@ -110,10 +138,34 @@ def login():
             # 4. En cas d'erreur
             flash('Identifiant ou mot de passe invalide.', 'danger')
             # On redirige vers la même page pour vider le formulaire
+=======
+    return {
+        'user': {
+            'is_logged_in':'user_id' in session,
+            'username': session.get('username')
+        }
+    }
+
+@app.route('/Authentification', methods = ['GET','POST'])
+def login():
+    if request.method == 'POST':
+        username = request.form.get('username')
+        pwd = request.form.get('password')
+        user = getLogin(username)
+
+        if user and check_password_hash(user['Mdp'], pwd):
+            session['user_id'] = user['ID']
+            session['username'] = user['Login']
+            flash('Connecté avec succès !', 'success')
+            return redirect(url_for('index'))
+        else:
+            flash('Identifiants invalides.', 'danger')
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
             return redirect(url_for('login'))
 
     return render_template('login.html')
 
+<<<<<<< HEAD
 
 @app.route('/logout')
 def logout():
@@ -167,10 +219,39 @@ def photo(photo_id):
     # 3. Lister les images normalement
     image_filenames = [
         f for f in os.listdir(local_path)
+=======
+@app.route('/logout')
+def logout():
+    session.clear()
+    flash('Logged out.', 'info')
+    return redirect(url_for('index'))
+
+@app.route('/')
+#@login_required
+def index():
+    photomaton = all_photomaton()
+    photo = all_photo()
+    config = all_configuration()
+
+    return render_template('index.html', photo=photo, photomaton = photomaton, config = config, name = name)
+
+@app.route('/photo/<int:photo_id>')
+#@login_required
+def photo(photo_id):
+    folder_path = get_full_folder_from_db(photo_id)
+
+    if not folder_path or not os.path.exists(folder_path):
+        return "Photo folder not found", 404
+
+    # List only image files
+    image_filenames = [
+        f for f in os.listdir(folder_path)
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
         if f.lower().endswith(('.jpg', '.jpeg', '.png', '.gif'))
     ]
 
     details = detail_photo(photo_id)
+<<<<<<< HEAD
     return render_template('photo.html', photo_id=photo_id, images=image_filenames, details=details, name=name) 
 
 
@@ -207,6 +288,28 @@ def display_photo(photo_id):
 
     # Si rien n'est trouvé, on renvoie une image vide ou erreur
     return abort(404)
+=======
+
+    return render_template('photo.html', photo_id=photo_id, images=image_filenames, details = details, name = name, Return = "index")
+
+@app.route('/media/<int:photo_id>/<filename>')
+def serve_image(photo_id, filename):
+    folder_path = get_full_folder_from_db(photo_id)
+
+    if not folder_path:
+        return "Folder not found", 404
+
+    full_path = os.path.join(folder_path, filename)
+
+    # Basic security check to prevent path traversal
+    if ".." in filename or filename.startswith("/"):
+        return "Invalid filename", 400
+
+    if os.path.exists(full_path):
+        return send_file(full_path)
+    else:
+        return "Image not found", 404
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
 @app.route('/printer/<int:photo_id>', methods = ['GET','POST'])
 def printer(photo_id):
@@ -216,7 +319,10 @@ def printer(photo_id):
     return "Printing started", 200
 
 @app.route('/add', methods=['GET', 'POST'])
+<<<<<<< HEAD
 @admin_required
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 #@login_required
 def add():
     if request.method == 'POST':
@@ -225,6 +331,7 @@ def add():
         if succes:
             succes()
         return redirect(url_for('index'))
+<<<<<<< HEAD
     return render_template('create.html', name=name)
 
 @app.route('/<int:config_id>/edit_configuration', methods=['GET', 'POST'])
@@ -232,6 +339,13 @@ def add():
 #@login_required
 def edit_configuration(config_id):
     
+=======
+    return render_template('create.html', name=name, Return = "index")
+
+@app.route('/<int:config_id>/edit_configuration', methods=['GET', 'POST'])
+#@login_required
+def edit_configuration(config_id):
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     if request.method == 'POST':
             
         # It's a form submission
@@ -244,6 +358,7 @@ def edit_configuration(config_id):
         return redirect(url_for('index'))       
     config = get_all_configuration_from_id(config_id)
     design = get_design_linked_with_config(config_id)
+<<<<<<< HEAD
     return render_template('edit_configuration.html', config=config, name = name, designs = design, config_id = config_id)
 
 @app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>', methods = ['GET', 'POST'])
@@ -273,6 +388,12 @@ def Design(config_id, designs_id):
 @app.route('/<int:config_id>/add/design', methods = ['GET', 'POST'])
 @admin_required
 #@login_required
+=======
+    return render_template('edit_configuration.html', config=config, name = name, designs = design, config_id = config_id, Return = "index")
+
+@app.route('/<int:config_id>/add/design', methods = ['GET', 'POST'])
+@login_required
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 def addDesign(config_id):
     if request.method == "POST":
         form = request.form
@@ -280,18 +401,29 @@ def addDesign(config_id):
         return redirect(url_for('edit_configuration', config_id = config_id))
     return render_template('createDesign.html', name = name, config_id = config_id)
 
+<<<<<<< HEAD
 @app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>/addLayer', methods = ['GET', 'POST'])
 @admin_required
 #@login_required
+=======
+"""@app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>/addLayer', methods = ['GET', 'POST'])
+@login_required
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 def addLayer(designs_id, config_id):
     if request.method == 'POST':
         form = request.form
         insertIntoLayer(form['imagePath'],form['posX'],form['posY'],designs_id)
         return redirect(url_for('Design', config_id=config_id, designs_id=designs_id))
+<<<<<<< HEAD
     return render_template('createLayer.html', name = name, config_id = config_id)
 
 @app.route('/<int:config_id>/delete')
 @admin_required
+=======
+    return render_template('createLayer.html', name = name, config_id = config_id, Return = "design")"""
+
+@app.route('/<int:config_id>/delete')
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 def delete(config_id):
     design_id = get_design_Id_linked_with_config(config_id)
 
@@ -301,13 +433,17 @@ def delete(config_id):
     return redirect(url_for('index'))
 
 @app.route('/<int:config_id>/delete_design/<int:designs_id>')
+<<<<<<< HEAD
 @admin_required
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 def deleteDesign(designs_id,config_id):
     delete = delDesign(designs_id)
     if delete:
         delLayer(designs_id)
     return redirect(url_for('edit_configuration', config_id = config_id))
 
+<<<<<<< HEAD
 @app.route('/<int:config_id>/edit_design/<int:designs_id>/delete_layer/<int:layer_id>')
 @admin_required
 
@@ -316,6 +452,8 @@ def deleteLayer(config_id,designs_id,layer_id):
     delLayer(layer_id)
     return redirect(url_for('Design', config_id = config_id, designs_id = designs_id, layer_id = layer_id))
 
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
@@ -327,6 +465,7 @@ def editeurTemplate(config_id):
         uploaded_file = request.files.get('uploadBtn')
         selected_server_image = form.get('serverImage')
 
+<<<<<<< HEAD
         background = None
 
         #CASE 1 — Upload button used
@@ -358,6 +497,72 @@ def editeurTemplate(config_id):
 def edit_Template(config_id,designs_id):
     
     return render_template('editeur_templates.html', config_id = config_id, designs_id = designs_id, mode = "edit")
+=======
+        background_blob = None
+
+        # CASE 1 — Upload
+        if uploaded_file and uploaded_file.filename:
+            img = Image.open(uploaded_file).convert("RGBA")
+            buf = io.BytesIO()
+            img.save(buf, format="PNG")
+            background_blob = buf.getvalue()
+
+        # CASE 2 — Server image
+        elif selected_server_image:
+            server_path = os.path.join(assets_path, selected_server_image)
+            if os.path.exists(server_path):
+                with Image.open(server_path) as img:
+                    img = img.convert("RGBA")
+                    buf = io.BytesIO()
+                    img.save(buf, format="PNG")
+                    background_blob = buf.getvalue()
+
+        # CREATE DESIGN
+        design_id = insertIntoDesign(
+            form['nom'],
+            form['format'],
+            background_blob,   #BLOB
+            config_id
+        )
+        
+        #STORE IT
+        session['design_id'] = design_id
+
+        return redirect(url_for('editeurTemplate',config_id=config_id,design_id=design_id))
+
+    #READ IT (NO DB CALL)
+    design_id = session.get('design_id')
+    server_images = os.listdir(UPLOAD_FOLDER) if os.path.exists(UPLOAD_FOLDER) else []
+    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,design_id=design_id,name=name,mode="create",Return="config")
+
+
+@app.route('/<int:config_id>/editeur_templates/<int:designs_id>',methods=['GET','POST'])
+def edit_Template(config_id,designs_id):
+    layers = get_layers(designs_id)
+    design = getDesignById(designs_id, config_id)
+
+    if not design:
+        abort(404)
+
+    background_b64 = None
+    if design['Background']:
+        background_b64 = base64.b64encode(design['Background']).decode('utf-8')
+
+    layers_payload = []
+
+    print(layers)
+
+    for layer in layers:
+        layers_payload.append({
+            "id": layer['ID'],
+            "image": base64.b64encode(layer['Image']).decode('utf-8'),
+            "x": layer['PosX'],
+            "y": layer['PosY'],
+            "image_name": layer['ImageNom'],
+        })
+
+    return render_template("editeur_templates.html",config_id=config_id,design_id=designs_id,mode="edit",design_name=design['NomDesign'],design_format=design['Format'],background=background_b64,layers=layers_payload,Return="config")
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
 @app.route('/list_images')
 def list_images():
@@ -381,7 +586,10 @@ def get_filenames(files):
 
 #upload folder image selection handler
 @app.route('/upload', methods=['POST'])
+<<<<<<< HEAD
 @admin_required
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 #@login_required
 def upload():
     files = request.files.getlist('files[]')
@@ -392,6 +600,7 @@ def upload():
 def uploaded_file(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
 
+<<<<<<< HEAD
 @app.route('/create_folder', methods=['POST'])
 def create_folder():
     data = request.get_json()
@@ -410,16 +619,32 @@ def create_folder():
         bg_source = None
 
         # server image
+=======
+@app.route('/saveTemplate/<int:design_id>', methods=['POST'])
+def saveTemplate(design_id):
+    data = request.get_json()
+
+    layers = data.get('layers', [])
+    background = data.get('background')
+
+    #Save background ONCE (if exists)
+    if background:
+        bg_source = None
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
         server_path = os.path.join(assets_path, background)
         upload_path = os.path.join(UPLOAD_FOLDER, background)
 
         if os.path.exists(server_path):
             bg_source = server_path
+<<<<<<< HEAD
             print(bg_source)
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
         elif os.path.exists(upload_path):
             bg_source = upload_path
 
         if bg_source:
+<<<<<<< HEAD
             bg_dest = os.path.join(folder, "background.png")
 
             with Image.open(bg_source) as img:
@@ -448,10 +673,69 @@ def create_folder():
             posX=layer['x'],
             posY=layer['y'],
             id=design_id
+=======
+            with Image.open(bg_source) as img:
+                img = img.convert("RGBA")
+                buf = io.BytesIO()
+                img.save(buf, format="PNG")
+                bg_binary = buf.getvalue()
+
+            updateDesignBackground(design_id, bg_binary)
+
+    #Insert user layers ONLY
+    for layer in layers:
+        header, encoded = layer['image'].split(",", 1)
+        binary_image = base64.b64decode(encoded)
+
+        insertIntoLayer(
+            binary_image,
+            layer['x'],
+            layer['y'],
+            design_id,
+            layer['image_name']
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
         )
 
     return jsonify({"success": True})
 
+<<<<<<< HEAD
+=======
+@app.route('/update-template', methods=['POST'])
+def update_template():
+    data = request.json
+
+    d = data['design']
+    updateDesign(d['name'], d['format'], d['background'], d['id'])
+
+    # 1️⃣ UPDATE existing layers
+    for layer in data['layers']:
+        if not layer['isNew']:
+            update_layer(
+                None,
+                layer['posX'],
+                layer['posY'],
+                d['id'],
+                layer['id']
+            )
+
+    # 2️⃣ INSERT new layers
+    for layer in data['layers']:
+        if layer['isNew']:
+            insertIntoLayer(
+                layer['image'],   # base64 → decode before insert
+                layer['posX'],
+                layer['posY'],
+                d['id'],
+                layer['image_name']
+            )
+
+    # 3️⃣ DELETE removed layers
+    for layer_id in data.get('deletedLayers', []):
+        delete_layer(layer_id)
+
+    return jsonify(success=True)
+
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 @app.route('/base/captures/<template>/<filename>')
 #@login_required
 def serve_captures(template, filename):
@@ -481,17 +765,25 @@ def capture_test():
     return jsonify(result)"""
 
 @app.route('/start_photomaton', methods=['POST'])
+<<<<<<< HEAD
 @admin_required
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 #@login_required
 def start_photomaton():
     """Créer le fichier start.txt pour démarrer le photomaton"""
     try:
         # Chemin vers le fichier start.txt
         start_file_path = os.path.join(base_path, 'start.txt')
+<<<<<<< HEAD
         print(start_file_path)
         with open(start_file_path, 'w') as f:
             pass  # Fichier créé vide
         print(start_file_path)
+=======
+        with open(start_file_path, 'w') as f:
+            pass  # Fichier créé vide
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
         # Vérifier que le fichier a été créé
         if os.path.exists(start_file_path):
             return jsonify({
@@ -509,6 +801,7 @@ def start_photomaton():
             'success': False, 
             'error': f'Erreur: {str(e)}'
         })
+<<<<<<< HEAD
     
 
 
@@ -592,4 +885,10 @@ force_init_db()
 
 if __name__ == "__main__":
     
+=======
+
+#### CAMERA/> ####
+
+if __name__ == "__main__":
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     app.run(debug=True)

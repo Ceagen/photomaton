@@ -6,8 +6,13 @@ from datetime import datetime
 import re
 
 # --- CONFIGURATION ---
+<<<<<<< HEAD
 DATABASE_FILE = 'photomatons_status.db'
 CONFIG_FILE = 'monitor.json'
+=======
+DATABASE_FILE = '/home/minutepapillons/photomaiton/photomatons_status.db'
+CONFIG_FILE = '/home/minutepapillons/photomaiton/monitor.json'
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 PAPER_LOW_THRESHOLD = 20 # Seuil pour l'alerte de pénurie
 SSH_PASSWORD = "nofilterbooth"  # Mot de passe SSH en dur
 
@@ -44,10 +49,18 @@ def update_status_in_db(booth_info, paper_level=None, status="OK"):
     if status == "Éteint" and paper_level is None:
         # Si la machine est éteinte, on garde le dernier niveau connu
         c = conn.cursor()
+<<<<<<< HEAD
         c.execute("SELECT niveau_papier FROM status WHERE nom = ?", (booth_info['nom'],))
         result = c.fetchone()
         if result:
             paper_level = result[0]
+=======
+        c.execute("SELECT niveau_papier, derniere_verif FROM status WHERE nom = ?", (booth_info['nom'],))
+        result = c.fetchone()
+        if result:
+            paper_level = result[0]
+            now = result[1]  # Garde la dernière vérification connue
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
     # Utilisation de SQLite directement pour un meilleur contrôle
     c = conn.cursor()
@@ -63,6 +76,7 @@ def extract_paper_level(output):
     """Extrait le niveau de papier de la chaîne de caractères retournée."""
     # Recherche le motif numérique dans la chaîne
     # Exemple: "marker-message: 247 native prints remaining on 6x4 (PC) media"
+<<<<<<< HEAD
     match = re.search(r'marker-message:\s*(\d+)', output)
     if match:
         return int(match.group(1))
@@ -73,6 +87,27 @@ def extract_paper_level(output):
         return int(match.group(1))
     
     # Si aucun nombre n'est trouvé
+=======
+
+    match = re.search(r'marker-message:\s*(\d+)', output)
+    
+
+    
+    # . Si on ne trouve pas, on cherche n'importe quel nombre 
+    if not match:
+        match = re.search(r'(\d+)', output)
+
+    # 3. Si on a trouvé un nombre
+    if match:
+        valeur = int(match.group(1))
+
+      
+        if "6*8" in output or "6x8" in output:
+            return valeur * 2
+        
+        return valeur
+
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     return None
 
 def check_booth(booth_info):

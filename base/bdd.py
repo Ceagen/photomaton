@@ -9,12 +9,21 @@ IDBOOTH = 0
 class Config:
     def __init__(self):
         self.price = 0
+<<<<<<< HEAD
         self.format = "10x15"
         self.bkpimg = False
         self.bkp_path = ""
         self.background = "background.jpg"
         self.photo_count = 4
         self.photo_pause = 4
+=======
+        self.format = "2xPortrait"
+        self.bkpimg = False
+        self.bkp_path = ""
+        self.background = ""
+        self.photo_count = 4
+        self.photo_pause = 5
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
         self.print = True
         self.ledstrip = False
         self.rotate_matrix = False
@@ -23,6 +32,12 @@ class Config:
         self.layers = {}
         self.prompts = {}
         self.bChoixDesign = False
+<<<<<<< HEAD
+=======
+        self.lcd = False
+        self.keypad = False
+        self.cashless_mdb = False
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
         
 
@@ -85,6 +100,12 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
                 bLEDSTRIP BOOL DEFAULT 0,
                 bROTATE_MATRIX BOOL DEFAULT 0,
                 bANALOG_READ BOOL DEFAULT 0,
+<<<<<<< HEAD
+=======
+                bLCD BOOL DEFAULT 0,
+                bKEYPAD BOOL DEFAULT 0,
+                bCASHLESS_MDB BOOL DEFAULT 0,
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
                 nbPhotoLeft INT DEFAULT 0
             );
             """)
@@ -112,7 +133,11 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
                 NomDesign VARCHAR(255),
                 Format VARCHAR(10),
+<<<<<<< HEAD
                 Background VARCHAR(10),
+=======
+                Background BLOB,
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
                 ID_CONFIG INT,
                 FOREIGN KEY (ID_CONFIG) REFERENCES CONFIGURATION(ID)
             );
@@ -134,7 +159,11 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
             cursor.execute("""
             CREATE TABLE IF NOT EXISTS LAYER(
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
+<<<<<<< HEAD
                 ImagePath VARCHAR(50),
+=======
+                image BLOB,
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
                 PosX INT,
                 PosY INT,
                 ID_DESIGN INTEGER,
@@ -160,6 +189,29 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
                     Mdp VARCHAR(50)
                 )
             """)
+<<<<<<< HEAD
+=======
+
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS FORMAT (
+                    ID	INT  PRIMARY KEY AUTOINCREMENT,
+                    NOM	VARCHAR2(50) NOT NULL,
+                    ROTATE INTEGER NOT NULL DEFAULT 0)
+            """)
+
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS SLOT (
+                ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                POSX	INTEGER NOT NULL DEFAULT 0,
+                POSY	INTEGER NOT NULL DEFAULT 0,
+                WIDTH	INTEGER NOT NULL DEFAULT 0,
+                HEIGHT	INTEGER NOT NULL DEFAULT 0,
+                IMG	BLOB NOT NULL,
+                ID_FORMAT	INTEGER NOT NULL,
+                NUM_POSE    INTEGER NOT NULL DEFAULT 0)
+            """)
+
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
             conn.commit()
             logging.info("Les tables ont été créées avec succès.")
     except sqlite3.Error as e:
@@ -180,6 +232,7 @@ def loadConfig(JSON, NOM_BOOTH):
         row = cursor.fetchone()
     
     ID_BOOTH = row[0] 
+<<<<<<< HEAD
     bPrint = row[4] 
     tpecp = row[3] 
     print(row[3])
@@ -201,13 +254,49 @@ def loadConfig(JSON, NOM_BOOTH):
     config.bkp_path = row[4]
     config.background = row[5]
     config.photo_count = row[6]
+=======
+    formatDefaut = row[2] 
+    bPrint = row[4] 
+    tpecp = row[3] 
+    bLedStrip = row[5]
+    bRotateMatrix = row[6]
+    bAnalogRead = row[7]
+    bLCD = row[9]
+    bKeypad = row[10]
+    bCashlessMDB = row[11]
+
+    #chargement des données de config par défaut depuis la bdd
+    cursor.execute("SELECT ID_CONFIG, Prix, DESIGN.format, Bkpimg, BkpPath, DESIGN.Background, nbPOSES, IA, bChoixDesign, LAYER.ID, image, PosX, PosY " \
+    "FROM CONFIGURATION, DESIGN, LAYER " \
+    "WHERE CONFIGURATION.ID = DESIGN.ID_CONFIG " \
+    "AND DESIGN.ID = LAYER.ID_DESIGN " \
+    "AND DESIGN.format = ? " \
+    "AND ID_PHOTOMATON = ? AND CONFIGURATION.bDefault = 1", (formatDefaut, ID_BOOTH))
+    
+    activeRow = cursor.fetchone()
+
+    config.price = activeRow[1]
+    config.format = activeRow[2]
+    config.bkpimg = bool(activeRow[3])
+    config.bkp_path = activeRow[4]
+    config.background = activeRow[5]
+    config.photo_count = activeRow[6]
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     config.photo_pause = tpecp
     config.print = bool(bPrint)
     config.ledstrip = bool(bLedStrip)
     config.rotate_matrix = bool(bRotateMatrix)
     config.analog_read = bool(bAnalogRead)
+<<<<<<< HEAD
     config.ia = bool(row[7])
     config.bChoixDesign = bool(row[8])
+=======
+    config.ia = bool(activeRow[7])
+    config.bChoixDesign = bool(activeRow[8])
+    config.lcd = bool(bLCD)
+    config.keypad = bool(bKeypad)
+    config.cashless_mdb = bool(bCashlessMDB)
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
     #chargement des layers associés aux configs
     config.layers = {}
@@ -216,7 +305,11 @@ def loadConfig(JSON, NOM_BOOTH):
             "img": lrow[10],
             "x": lrow[11],
             "y": lrow[12],
+<<<<<<< HEAD
             "format": row[2]
+=======
+            "format": activeRow[2]
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
         }
 
     #chargement des prompts
@@ -236,8 +329,13 @@ def initConfig(CONFIG, NOM_BOOTH):
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
+<<<<<<< HEAD
         "INSERT INTO PHOTOMATON (Nom, FormatDefaut, TPECP, bPRINT, bLEDSTRIP, bROTATE_MATRIX, bANALOG_READ) VALUES (?, ?, ?, ?, ?, ?, ?)",
         (NOM_BOOTH, CONFIG["format"], CONFIG["photo_count"], CONFIG["print"], CONFIG["ledstrip"], CONFIG["analog_read"], CONFIG["rotate_matrix"])
+=======
+        "INSERT INTO PHOTOMATON (Nom, FormatDefaut, TPECP, bPRINT, bLEDSTRIP, bROTATE_MATRIX, bANALOG_READ, bLCD, bKEYPAD, bCASHLESS_MDB) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (NOM_BOOTH, CONFIG["format"], CONFIG["photo_count"], CONFIG["print"], CONFIG["ledstrip"], CONFIG["analog_read"], CONFIG["rotate_matrix"], CONFIG["lcd"], CONFIG["keypad"], CONFIG["cashlessMDB"])
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     )
     ID_BOOTH = cursor.lastrowid
 
@@ -260,14 +358,23 @@ def initConfig(CONFIG, NOM_BOOTH):
         row = cursor.fetchone()
         if row is None:
             #création design
+<<<<<<< HEAD
             cursor.execute("INSERT INTO DESIGN (NomDesign, Format, Background, ID_CONFIG) VALUES (?,?, ?, ?)",
                     (format, format, "background.jpg", IDCONFIG))
+=======
+            cursor.execute("INSERT INTO DESIGN (NomDesign, Format,  ID_CONFIG) VALUES (?,?,?)",
+                    (format, format, IDCONFIG))
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
             IDDESIGN = cursor.lastrowid
         else:
             IDDESIGN = row[0]
 
         #création des layers associés à ce design
+<<<<<<< HEAD
         cursor.execute("INSERT INTO LAYER (ImagePath, PosX, PosY, ID_DESIGN) VALUES (?, ?, ?, ?)",
+=======
+        cursor.execute("INSERT INTO LAYER (image, PosX, PosY, ID_DESIGN) VALUES (?, ?, ?, ?)",
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
                 (layer["img"], layer["x"], layer["y"], IDDESIGN))
 
     prompts = CONFIG["prompts"]
@@ -288,10 +395,19 @@ def refreshConfig(config: Config):
     ID_BOOTH = row[0] 
     bPrint = row[4] 
     tpecp = row[3] 
+<<<<<<< HEAD
     print(row[3])
     bLedStrip = row[5]
     bRotateMatrix = row[6]
     bAnalogRead = row[7]
+=======
+    bLedStrip = row[5]
+    bRotateMatrix = row[6]
+    bAnalogRead = row[7]
+    bLCD = row[9]
+    bKeypad = row[10]
+    bCashlessMDB = row[11]
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
     #chargement des données de config par défaut depuis la bdd
     cursor.execute("SELECT ID_CONFIG, Prix, Bkpimg, BkpPath, nbPOSES, IA, bChoixDesign, DtDebut, DtFin, bDefault " \
@@ -324,9 +440,18 @@ def refreshConfig(config: Config):
     config.analog_read = bool(bAnalogRead)
     config.ia = bool(activeRow[5])
     config.bChoixDesign = bool(activeRow[6])
+<<<<<<< HEAD
 
     #chargement des designs et layers correspondants à la config active
     cursor.execute("SELECT DESIGN.ID, DESIGN.Format, DESIGN.Background, LAYER.ID, LAYER.ImagePath, LAYER.PosX, LAYER.PosY " \
+=======
+    config.lcd = bool(bLCD)
+    config.keypad = bool(bKeypad)
+    config.cashless_mdb = bool(bCashlessMDB)
+
+    #chargement des designs et layers correspondants à la config active
+    cursor.execute("SELECT DESIGN.ID, DESIGN.Format, DESIGN.Background, LAYER.ID, LAYER.image, LAYER.PosX, LAYER.PosY " \
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
                    "FROM DESIGN, LAYER " \
                    "WHERE DESIGN.ID = LAYER.ID_DESIGN AND DESIGN.ID_CONFIG = ? ", (IDCONF,))
 
@@ -630,7 +755,11 @@ def update_layer(imgP,posX,posY,iddesign,id):
     cursor = conn.cursor()
     try:
         cursor.execute("""UPDATE LAYER
+<<<<<<< HEAD
                        SET ImagePath = ?, PosX = ?, PosY = ?, ID_DESIGN = ?
+=======
+                       SET image = ?, PosX = ?, PosY = ?, ID_DESIGN = ?
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
                        WHERE ID = ?""", (imgP,posX,posY,iddesign,id,))
         conn.commit()
     except Exception as e:
@@ -725,14 +854,24 @@ def getConfigId(id):
     finally:
         conn.close()
 
+<<<<<<< HEAD
 def insertIntoLayer(imagePath,posX,posY,id):
+=======
+def insertIntoLayer(image,posX,posY,id,filename):
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute("""
+<<<<<<< HEAD
             INSERT INTO LAYER (ImagePath, PosX, PosY,ID_DESIGN)
             VALUES (?,?,?,?)
         """, (imagePath,posX,posY,id,))
+=======
+            INSERT INTO LAYER (Image, PosX, PosY,ID_DESIGN,ImageNom)
+            VALUES (?,?,?,?,?)
+        """, (image,posX,posY,id,filename,))
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
         conn.commit()
     except Exception as e:
         conn.rollback()
@@ -799,3 +938,33 @@ def getDesignId():
         print(f"Il y a eu une erreur: {e}")
     finally:
         conn.close()
+<<<<<<< HEAD
+=======
+
+def getBackgroundByDesignId(id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        background = cursor.execute("SELECT Background FROM DESIGN WHERE ID = ?",(id,)).fetchone()
+        return background
+    except Exception as e:
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+
+def updateDesignBackground(design_id, bg_binary):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            UPDATE design
+            SET background = ?
+            WHERE id = ?
+            """,(bg_binary, design_id))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df

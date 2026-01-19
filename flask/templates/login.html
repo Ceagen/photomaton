@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<<<<<<< HEAD
     <title>MinutePapillons - Connexion</title>
     <link rel="icon" href="{{url_for('static', filename='img/Minute-Papillons-2-150x150.png')}}">
     <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
@@ -184,5 +185,32 @@
         </p>
     </div>
 
+=======
+    <title>MinutePapillons</title>
+    <link rel="stylesheet" href="{{url_for('static', filename='css/style.css')}}">
+    <link rel="icon" href="{{url_for('static', filename='img/Minute-Papillons-2-150x150.png')}}">
+    <script src="https://kit.fontawesome.com/02a74f5624.js" crossorigin="anonymous"></script>
+    <script src="{{url_for('static', filename='js/app.js')}}"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="login-overlay d-flex justify-content-center align-items-center" id="loginOverlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999;">
+    <div class="login-form bg-white p-4 rounded shadow position-relative" style="width: 100%; max-width: 400px;">
+        <div class="close-btn position-absolute top-0 end-0 m-2 fs-4" id="closeLogin" style="cursor: pointer;">&times;</div>
+        <form method="POST" action="{{ url_for('login') }}">
+            <h5 class="text-center mb-3">Connexion</h5>
+            <div class="mb-3">
+                <input type="text" class="form-control" name="username" placeholder="Nom d'utilisateur" required>
+            </div>
+            <div class="mb-3">
+                <input type="password" class="form-control" name="password" placeholder="Mot de passe" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+        </form>
+    </div>
+</div>
+</form>
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 </body>
 </html>

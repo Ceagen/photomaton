@@ -1,4 +1,9 @@
 let selectedBackgroundImage = null
+<<<<<<< HEAD
+=======
+const imageControls = [];
+let deletedLayerIds = [];
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 document.addEventListener('DOMContentLoaded', ()=>{
   const selectPhotoOption = document.querySelector(".selectPhotoButton")
   const photoDisplay = document.querySelector(".selection_photo_display")
@@ -11,7 +16,10 @@ document.addEventListener('DOMContentLoaded', ()=>{
   //canvas
   document.getElementById('serverBtn').addEventListener('click', (e) => {
       e.preventDefault(); // prevent form submit
+<<<<<<< HEAD
       console.log("BG JUST BEFORE SAVE =", selectedBackgroundImage);
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
       fetch('/list_images')
           .then(res => res.json())
@@ -70,6 +78,11 @@ document.addEventListener('DOMContentLoaded', ()=>{
                             isUserLayer: true,
                             selectable: false,
                             evented: false,
+<<<<<<< HEAD
+=======
+                            isFromDB: false,
+                            layerId: null,
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
                           });
                         
                           //Use Fabric's background setter properly
@@ -135,6 +148,11 @@ document.addEventListener('DOMContentLoaded', ()=>{
         isUserLayer: true,
         selectable: false,
         evented: false,
+<<<<<<< HEAD
+=======
+        isFromDB: false,
+        layerId: null,
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
       });
     
       //Use Fabric's background setter properly
@@ -278,6 +296,10 @@ document.addEventListener('DOMContentLoaded', ()=>{
               stroke: "gray",
               strokeWidth: 5,
               selectable: false,
+<<<<<<< HEAD
+=======
+              isSlotElement: true,
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
           });
           canvas.add(rect);
       
@@ -310,6 +332,10 @@ document.addEventListener('DOMContentLoaded', ()=>{
                   selectable: false,
                   evented: false,
                   isSlotImage: true,
+<<<<<<< HEAD
+=======
+                  isSlotElement: true,
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
               });
           
               img.clipPath = new fabric.Rect({
@@ -317,11 +343,20 @@ document.addEventListener('DOMContentLoaded', ()=>{
                   top: slot.top + 40,
                   width: slot.width,
                   height: slot.height,
+<<<<<<< HEAD
+=======
+                  selectable: false,
+                  evented: false,
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
                   absolutePositioned: true,
               });
           
               canvas.add(img);
+<<<<<<< HEAD
               //canvas.sendToBack(img);
+=======
+              setTimeout(normalizeZOrder, 100);
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
               canvas.renderAll();
           }, { crossOrigin: 'anonymous' });
       });
@@ -366,6 +401,11 @@ document.addEventListener('DOMContentLoaded', ()=>{
             isUserLayer: true,
             scaleX: 1,
             scaleY: 1,
+<<<<<<< HEAD
+=======
+            isFromDB: false,
+            layerId: null,
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
           });
 
           canvas.add(img);
@@ -383,6 +423,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     inputFile.value = "";
   });
 
+<<<<<<< HEAD
   function linkImageControls(img) {
     let controlGroup;
 
@@ -465,6 +506,98 @@ document.addEventListener('DOMContentLoaded', ()=>{
       controlGroup.y.value = Math.round(img.top);
     });
   }
+=======
+function linkImageControls(img, layerData = null) {
+  let controlGroup;
+
+  // === FIRST IMAGE ===
+  if (layerData?.isFirst) {
+    controlGroup = {
+      wrapper: controller,
+      x: document.getElementById('pos_X'),
+      y: document.getElementById('pos_Y'),
+      size: document.getElementById('size_1'),
+      removeBtn: document.getElementById('remove_first'),
+      layerId: img.layerId
+    };
+
+    controlGroup.removeBtn.classList.remove('d-none');
+
+    controlGroup.removeBtn.onclick = () => {
+      canvas.remove(img);
+      controlGroup.removeBtn.classList.add('d-none');
+      imageControls.splice(0, 1);
+      canvas.requestRenderAll();
+    };
+  } 
+  // === OTHER IMAGES ===
+  else {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'd-flex flex-wrap gap-2 align-items-center justify-content-center';
+
+    wrapper.innerHTML = `
+      <label>X:</label>
+      <input type="number" class="form-control w-auto pos_X">
+      <label>Y:</label>
+      <input type="number" class="form-control w-auto pos_Y">
+      <label>Size:</label>
+      <input type="number" class="form-control w-auto size">%
+      <button class="btn btn-danger btn-sm remove-img">✖</button>
+    `;
+
+    controller.parentNode.insertBefore(wrapper, controller.nextSibling);
+
+    controlGroup = {
+      wrapper,
+      x: wrapper.querySelector('.pos_X'),
+      y: wrapper.querySelector('.pos_Y'),
+      size: wrapper.querySelector('.size'),
+      removeBtn: wrapper.querySelector('.remove-img'),
+      layerId: img.layerId
+    };
+
+    controlGroup.removeBtn.onclick = () => {
+      canvas.remove(img);
+      wrapper.remove();
+      imageControls.splice(imageControls.indexOf(controlGroup), 1);
+      canvas.requestRenderAll();
+    };
+  }
+
+  // === INITIAL VALUES (FROM DB) ===
+  populateInputs(controlGroup, img, layerData);
+
+  // === INPUT → IMAGE ===
+  controlGroup.x.oninput = () => {
+    img.set({ left: +controlGroup.x.value || 0 });
+    canvas.requestRenderAll();
+  };
+
+  controlGroup.y.oninput = () => {
+    img.set({ top: +controlGroup.y.value || 0 });
+    canvas.requestRenderAll();
+  };
+
+  controlGroup.size.oninput = () => {
+    const scale = (+controlGroup.size.value || 100) / 100;
+    img.set({ scaleX: scale, scaleY: scale });
+    img.setCoords();
+    canvas.requestRenderAll();
+  };
+
+  // === IMAGE → INPUT (bind ONCE, immediately) ===
+  img.on('moving', () => {
+    controlGroup.x.value = Math.round(img.left);
+    controlGroup.y.value = Math.round(img.top);
+  });
+
+  img.on('scaling', () => {
+    controlGroup.size.value = Math.round(img.scaleX * 100);
+  });
+
+  imageControls.push(controlGroup);
+}
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
   document.getElementById('delete_image').addEventListener('mouseover', ()=>{
       document.getElementById('signalText').style.display = 'flex'
@@ -521,6 +654,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     canvas.hoverCursor = "default";
   });
 
+<<<<<<< HEAD
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
 
@@ -529,4 +663,152 @@ document.addEventListener('DOMContentLoaded', ()=>{
     saveCanvasLayers()
     //e.preventDefault()
   })
+=======
+  if (MODE === "edit" && BACKGROUND_BASE64) {
+
+    const cw = 3700;
+    const ch = 2500;
+
+    fabric.Image.fromURL(BACKGROUND_BASE64, img => {
+
+      const iw = img.width;
+      const ih = img.height;
+
+      // Cover canvas without distortion
+      const scale = Math.max(cw / iw, ch / ih);
+
+      canvas.setBackgroundImage(
+        img,
+        canvas.renderAll.bind(canvas),
+        {
+          originX: 'center',
+          originY: 'center',
+          left: cw / 2,
+          top: ch / 2,
+          scaleX: scale,
+          scaleY: scale,
+          isFromDB: true,
+        }
+      );
+
+    });
+  }
+
+  if (MODE === "edit") {
+    // 🔥 RESET EDITOR STATE
+    canvas.clear();
+    imageControls.length = 0;
+
+    // Remove dynamically created control groups (keep the first static one)
+    document
+      .querySelectorAll('.pos_X, .pos_Y, .size')
+      .forEach(el => {
+        const wrapper = el.closest('.d-flex');
+        if (wrapper && wrapper !== controller) {
+          wrapper.remove();
+        }
+      });
+    
+    // Reset first static inputs
+    document.getElementById('pos_X').value = '';
+    document.getElementById('pos_Y').value = '';
+    document.getElementById('size_1').value = '';
+    document.getElementById('remove_first').classList.add('d-none');
+
+    LAYERS.forEach(layer => {
+      fabric.Image.fromURL(
+        `data:image/png;base64,${layer.image}`,
+        img => {
+
+          img.set({
+          left: layer.x,
+          top: layer.y,
+          scaleX: layer.size ? layer.size / 100 : 1,
+          scaleY: layer.size ? layer.size / 100 : 1,
+          isUserLayer: true,
+          layerId: layer.id,
+          hasControls: true,
+          lockUniScaling: true,
+          isFromDB: true,
+        });
+
+          canvas.add(img);
+          canvas.bringToFront(img);
+          canvas.requestRenderAll();
+
+          //THIS IS WHAT YOU WERE MISSING
+          linkImageControls(img, {
+            posX: layer.x,
+            posY: layer.y,
+            size: layer.size ?? 100,
+            isFirst: index === 0
+          });
+
+          normalizeZOrder();
+        }
+      );
+    });
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  document.getElementById('editTemplate').addEventListener('click', e => {
+
+    const payload = {
+      design: {
+        id: design_id,
+        name: document.getElementById('nomDesign').value,
+        format: currentTemplate,
+        background: currentBackground
+      },
+    
+      layers: imageControls.map(ctrl => ({
+        id: ctrl.layerId,              // null for new
+        posX: parseInt(ctrl.x.value),
+        posY: parseInt(ctrl.y.value),
+        size: parseInt(ctrl.size.value),
+        isNew: ctrl.layerId == null
+      })),
+    
+      deletedLayers: deletedLayerIds   // array of IDs
+    };
+
+    fetch('/update-template', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  });
+
+  function normalizeZOrder() {
+    const slotElements = canvas.getObjects().filter(o => o.isSlotElement);
+    const userLayers = canvas.getObjects().filter(o => o.isUserLayer);
+
+    // slots stay above background but below user layers
+    slotElements.forEach(o => canvas.sendToBack(o));
+    slotElements.forEach(o => canvas.bringForward(o));
+
+    // user layers ALWAYS on top
+    userLayers.forEach(o => canvas.bringToFront(o));
+
+    canvas.requestRenderAll();
+  }
+
+  function deleteLayer(img) {
+    if (img.isFromDB && img.layerId) {
+      deletedLayerIds.push(img.layerId);
+    }
+
+    canvas.remove(img);
+  }
+
+  function populateInputs(controlGroup, img, layerData) {
+    console.log(layerData)
+    controlGroup.x.value = layerData?.x ?? Math.round(img.left);
+    controlGroup.y.value = layerData?.y ?? Math.round(img.top);
+    controlGroup.size.value =
+      layerData?.size ?? Math.round(img.scaleX * 100);
+  }
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 })

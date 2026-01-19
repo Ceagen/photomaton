@@ -221,6 +221,7 @@
             </div>
         </div>
     </div>
+<<<<<<< HEAD
 chaque pohoto tape sur un repetoire
 quand je  ais dans capture
 chaque fois que je vais dans capture
@@ -387,4 +388,16 @@ imagine <print class="jpg">
     }
 </style>
 
+=======
+<div class="Photos">
+    <div class="show-photos-header"><p>10 derniéres photos</p></div>
+    {% for photos in photo %}
+        <div class="show-photos">
+            <a class="show-a" href="{{url_for('photo', photo_id = photos['ID'])}}">
+                <h2>{{photos['Date']}}</h2>
+            </a>
+        </div>
+    {% endfor %}
+</div>
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 {% endblock %}
