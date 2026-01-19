@@ -11,7 +11,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
   //canvas
   document.getElementById('serverBtn').addEventListener('click', (e) => {
       e.preventDefault(); // prevent form submit
-      console.log("BG JUST BEFORE SAVE =", selectedBackgroundImage);
 
       fetch('/list_images')
           .then(res => res.json())
@@ -390,9 +389,28 @@ document.addEventListener('DOMContentLoaded', ()=>{
     //If it's the first image, use the default inputs already in the DOM
     if (imageControls.length === 0) {
       controlGroup = {
+        wrapper: controller,
         x: document.getElementById('pos_X'),
         y: document.getElementById('pos_Y'),
-        size: document.getElementById('size_1')
+        size: document.getElementById('size_1'),
+        removeBtn: document.getElementById('remove_first')
+      };
+    
+      // show delete button once an image exists
+      controlGroup.removeBtn.classList.remove('d-none');
+    
+      controlGroup.removeBtn.onclick = () => {
+        canvas.remove(img);
+      
+        // reset inputs
+        controlGroup.x.value = '';
+        controlGroup.y.value = '';
+        controlGroup.size.value = '';
+      
+        controlGroup.removeBtn.classList.add('d-none');
+      
+        imageControls = imageControls.filter(c => c !== controlGroup);
+        canvas.requestRenderAll();
       };
     } else {
       //For other images, create new inputs dynamically
@@ -525,13 +543,19 @@ document.addEventListener('DOMContentLoaded', ()=>{
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
 
-  saveTemplate = document.getElementById('saveTemplate')
-  saveTemplate.addEventListener('click', (e)=>{
-    saveCanvasLayers()
-    //e.preventDefault()
-  })
+  const saveTemplate = document.getElementById('saveTemplate');
 
-  function saveCanvasLayers() {
+  saveTemplate.addEventListener('click', async () => {
+    if (!DESIGN_ID) {
+      console.warn("Design not created yet");
+      return;
+    }
+
+    await saveCanvasLayers();
+  });
+
+  async function saveCanvasLayers() {
+    cheat_id = null
     const layers = canvas.getObjects()
       .filter(obj => obj.isUserLayer === true)
       .map(obj => {
@@ -547,8 +571,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
           //height: Math.round(height)
         };
       });
-
-    fetch('/saveTemplate', {
+      
+    cheat_id = Number(DESIGN_ID) + 1
+    return fetch(`/saveTemplate/${cheat_id}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

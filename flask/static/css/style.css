@@ -487,3 +487,13 @@ input[type="file"] {
     display: grid;
     grid-template-columns: repeat(2, 250px);
 }
+
+.returnArrow{
+    position: absolute;
+    left: 20px;
+    top: 35px;
+    width: fit-content;
+}
+.arrowContainer{
+    width: 5Opx;
+}

@@ -82,10 +82,10 @@
         <!-- Designs Table -->
         <div class="mt-4">
           <div class="card-header bg-light d-flex justify-content-between align-items-center">
-            <h5 class="card-title mb-0">Designs Associés</h5>
+            <!--h5 class="card-title mb-0">Designs Associés</h5>
             <a class="btn btn-sm btn-primary" href="{{url_for('addDesign', config_id = config_id)}}">
               <i class="fas fa-plus-square me-1"></i> Add
-            </a>
+            </a-->
             <a class="btn btn-sm btn-primary" href="{{url_for('editeurTemplate', config_id = config_id)}}">
               <i class="fas fa-plus-square me-1"></i> créer un template
             </a>
@@ -107,7 +107,7 @@
                         <a class="icons" href="{{url_for('deleteDesign', designs_id = design['ID'], config_id = config_id)}}" onclick="return delete_alert()">
                             <i class="fas fa-trash-alt"></i>
                         </a>
-                        <a class="icons" href="{{url_for('Design', designs_id = design['ID'], config_id = config_id)}}">
+                        <a class="icons" href="{{url_for('edit_Template', designs_id = design['ID'], config_id = config_id)}}">
                             <i class="fas fa-pen"></i>
                         </a>
                     </div>

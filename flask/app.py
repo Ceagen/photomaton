@@ -1,4 +1,4 @@
-from flask import Flask,render_template,url_for,redirect,send_file,request,redirect,jsonify, session, flash,send_from_directory
+from flask import Flask,render_template,url_for,redirect,send_file,request,redirect,jsonify,session, flash,send_from_directory
 import os
 import sqlite3
 from werkzeug.exceptions import abort
@@ -97,7 +97,7 @@ def photo(photo_id):
 
     details = detail_photo(photo_id)
 
-    return render_template('photo.html', photo_id=photo_id, images=image_filenames, details = details, name = name)
+    return render_template('photo.html', photo_id=photo_id, images=image_filenames, details = details, name = name, Return = "index")
 
 @app.route('/media/<int:photo_id>/<filename>')
 def serve_image(photo_id, filename):
@@ -133,7 +133,7 @@ def add():
         if succes:
             succes()
         return redirect(url_for('index'))
-    return render_template('create.html', name=name)
+    return render_template('create.html', name=name, Return = "index")
 
 @app.route('/<int:config_id>/edit_configuration', methods=['GET', 'POST'])
 #@login_required
@@ -150,33 +150,10 @@ def edit_configuration(config_id):
         return redirect(url_for('index'))       
     config = get_all_configuration_from_id(config_id)
     design = get_design_linked_with_config(config_id)
-    return render_template('edit_configuration.html', config=config, name = name, designs = design, config_id = config_id)
-
-@app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>', methods = ['GET', 'POST'])
-#@login_required
-def Design(config_id, designs_id):
-    design = getDesignById(designs_id,config_id)
-    layers = get_layers(designs_id)
-    if request.method == 'POST':
-        form = request.form
-        updateDesign(
-            form['NomDesign'],
-            form['Format'],
-            form['Background'],
-            designs_id
-        )
-        updateLayer(
-            form['imagePath'],
-            form['posX'],
-            form['posY'],
-            designs_id,
-            form['layerId']
-        )
-        return redirect(url_for('edit_configuration', config_id = config_id))
-    return render_template('edit_design.html',name = name, design = design, layers = layers, config_id = config_id, designs_id = designs_id)
+    return render_template('edit_configuration.html', config=config, name = name, designs = design, config_id = config_id, Return = "index")
 
 @app.route('/<int:config_id>/add/design', methods = ['GET', 'POST'])
-#@login_required
+@login_required
 def addDesign(config_id):
     if request.method == "POST":
         form = request.form
@@ -184,14 +161,14 @@ def addDesign(config_id):
         return redirect(url_for('edit_configuration', config_id = config_id))
     return render_template('createDesign.html', name = name, config_id = config_id)
 
-@app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>/addLayer', methods = ['GET', 'POST'])
-#@login_required
+"""@app.route('/<int:config_id>/edit_configuration/edit_design/<int:designs_id>/addLayer', methods = ['GET', 'POST'])
+@login_required
 def addLayer(designs_id, config_id):
     if request.method == 'POST':
         form = request.form
         insertIntoLayer(form['imagePath'],form['posX'],form['posY'],designs_id)
         return redirect(url_for('Design', config_id=config_id, designs_id=designs_id))
-    return render_template('createLayer.html', name = name, config_id = config_id)
+    return render_template('createLayer.html', name = name, config_id = config_id, Return = "design")"""
 
 @app.route('/<int:config_id>/delete')
 def delete(config_id):
@@ -208,11 +185,6 @@ def deleteDesign(designs_id,config_id):
     if delete:
         delLayer(designs_id)
     return redirect(url_for('edit_configuration', config_id = config_id))
-
-@app.route('/<int:config_id>/edit_design/<int:designs_id>/delete_layer/<int:layer_id>')
-def deleteLayer(config_id,designs_id,layer_id):
-    delLayer(layer_id)
-    return redirect(url_for('Design', config_id = config_id, designs_id = designs_id, layer_id = layer_id))
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
@@ -251,18 +223,44 @@ def editeurTemplate(config_id):
             background_blob,   #BLOB
             config_id
         )
-        print(design_id)
-        print(getDesignId())
+        
+        #STORE IT
+        session['design_id'] = design_id
 
         return redirect(url_for('editeurTemplate',config_id=config_id,design_id=design_id))
 
+    #READ IT (NO DB CALL)
+    design_id = session.get('design_id')
     server_images = os.listdir(UPLOAD_FOLDER) if os.path.exists(UPLOAD_FOLDER) else []
-    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,design_id=getDesignId(),name=name,mode="create")
+    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,design_id=design_id,name=name,mode="create",Return="config")
+
 
 @app.route('/<int:config_id>/editeur_templates/<int:designs_id>',methods=['GET','POST'])
 def edit_Template(config_id,designs_id):
+    layers = get_layers(designs_id)
+    design = getDesignById(designs_id, config_id)
 
-    return render_template('editeur_templates.html', config_id = config_id, designs_id = designs_id, layers = layers, background = background, folder_path = f"/uploads/design_{designs_id}")
+    if not design:
+        abort(404)
+
+    background_b64 = None
+    if design['Background']:
+        background_b64 = base64.b64encode(design['Background']).decode('utf-8')
+
+    layers_payload = []
+
+    print(layers)
+
+    for layer in layers:
+        layers_payload.append({
+            "id": layer['ID'],
+            "image": base64.b64encode(layer['Image']).decode('utf-8'),
+            "x": layer['PosX'],
+            "y": layer['PosY'],
+            "image_name": layer['ImageNom'],
+        })
+
+    return render_template("editeur_templates.html",config_id=config_id,design_id=designs_id,mode="edit",design_name=design['NomDesign'],design_format=design['Format'],background=background_b64,layers=layers_payload,Return="config")
 
 @app.route('/list_images')
 def list_images():
@@ -296,18 +294,14 @@ def upload():
 def uploaded_file(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
 
-@app.route('/saveTemplate', methods=['POST'])
-def saveTemplate():
+@app.route('/saveTemplate/<int:design_id>', methods=['POST'])
+def saveTemplate(design_id):
     data = request.get_json()
 
-    design_id = data.get('design_id')
     layers = data.get('layers', [])
     background = data.get('background')
 
-    if not design_id:
-        return jsonify({'error': 'Missing design_id'}), 400
-
-    # 1️⃣ Save background ONCE (if exists)
+    #Save background ONCE (if exists)
     if background:
         bg_source = None
         server_path = os.path.join(assets_path, background)
@@ -327,7 +321,7 @@ def saveTemplate():
 
             updateDesignBackground(design_id, bg_binary)
 
-    # 2️⃣ Insert user layers ONLY
+    #Insert user layers ONLY
     for layer in layers:
         header, encoded = layer['image'].split(",", 1)
         binary_image = base64.b64decode(encoded)
@@ -342,6 +336,40 @@ def saveTemplate():
 
     return jsonify({"success": True})
 
+@app.route('/update-template', methods=['POST'])
+def update_template():
+    data = request.json
+
+    d = data['design']
+    updateDesign(d['name'], d['format'], d['background'], d['id'])
+
+    # 1️⃣ UPDATE existing layers
+    for layer in data['layers']:
+        if not layer['isNew']:
+            update_layer(
+                None,
+                layer['posX'],
+                layer['posY'],
+                d['id'],
+                layer['id']
+            )
+
+    # 2️⃣ INSERT new layers
+    for layer in data['layers']:
+        if layer['isNew']:
+            insertIntoLayer(
+                layer['image'],   # base64 → decode before insert
+                layer['posX'],
+                layer['posY'],
+                d['id'],
+                layer['image_name']
+            )
+
+    # 3️⃣ DELETE removed layers
+    for layer_id in data.get('deletedLayers', []):
+        delete_layer(layer_id)
+
+    return jsonify(success=True)
 
 @app.route('/base/captures/<template>/<filename>')
 #@login_required
@@ -378,10 +406,8 @@ def start_photomaton():
     try:
         # Chemin vers le fichier start.txt
         start_file_path = os.path.join(base_path, 'start.txt')
-        print(start_file_path)
         with open(start_file_path, 'w') as f:
             pass  # Fichier créé vide
-        print(start_file_path)
         # Vérifier que le fichier a été créé
         if os.path.exists(start_file_path):
             return jsonify({

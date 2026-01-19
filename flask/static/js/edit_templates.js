@@ -1,4 +1,6 @@
 let selectedBackgroundImage = null
+const imageControls = [];
+let deletedLayerIds = [];
 document.addEventListener('DOMContentLoaded', ()=>{
   const selectPhotoOption = document.querySelector(".selectPhotoButton")
   const photoDisplay = document.querySelector(".selection_photo_display")
@@ -69,6 +71,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
                             isUserLayer: true,
                             selectable: false,
                             evented: false,
+                            isFromDB: false,
+                            layerId: null,
                           });
                         
                           //Use Fabric's background setter properly
@@ -134,6 +138,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
         isUserLayer: true,
         selectable: false,
         evented: false,
+        isFromDB: false,
+        layerId: null,
       });
     
       //Use Fabric's background setter properly
@@ -277,6 +283,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
               stroke: "gray",
               strokeWidth: 5,
               selectable: false,
+              isSlotElement: true,
           });
           canvas.add(rect);
       
@@ -309,6 +316,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
                   selectable: false,
                   evented: false,
                   isSlotImage: true,
+                  isSlotElement: true,
               });
           
               img.clipPath = new fabric.Rect({
@@ -316,11 +324,13 @@ document.addEventListener('DOMContentLoaded', ()=>{
                   top: slot.top + 40,
                   width: slot.width,
                   height: slot.height,
+                  selectable: false,
+                  evented: false,
                   absolutePositioned: true,
               });
           
               canvas.add(img);
-              //canvas.sendToBack(img);
+              setTimeout(normalizeZOrder, 100);
               canvas.renderAll();
           }, { crossOrigin: 'anonymous' });
       });
@@ -365,6 +375,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
             isUserLayer: true,
             scaleX: 1,
             scaleY: 1,
+            isFromDB: false,
+            layerId: null,
           });
 
           canvas.add(img);
@@ -382,88 +394,96 @@ document.addEventListener('DOMContentLoaded', ()=>{
     inputFile.value = "";
   });
 
-  function linkImageControls(img) {
-    let controlGroup;
+function linkImageControls(img, layerData = null) {
+  let controlGroup;
 
-    //If it's the first image, use the default inputs already in the DOM
-    if (imageControls.length === 0) {
-      controlGroup = {
-        x: document.getElementById('pos_X'),
-        y: document.getElementById('pos_Y'),
-        size: document.getElementById('size_1')
-      };
-    } else {
-      //For other images, create new inputs dynamically
-      const wrapper = document.createElement('div');
-      wrapper.classList.add('d-flex', 'flex-wrap', 'gap-2', 'align-items-center', 'justify-content-center');
+  // === FIRST IMAGE ===
+  if (layerData?.isFirst) {
+    controlGroup = {
+      wrapper: controller,
+      x: document.getElementById('pos_X'),
+      y: document.getElementById('pos_Y'),
+      size: document.getElementById('size_1'),
+      removeBtn: document.getElementById('remove_first'),
+      layerId: img.layerId
+    };
 
-      wrapper.innerHTML = `
-        <label>X:</label>
-        <input type="number" class="form-control w-auto pos_X" size="10">
-        <label>Y:</label>
-        <input type="number" class="form-control w-auto pos_Y" size="10">
-        <label>Size:</label>
-        <input type="number" class="form-control w-auto size" size="10">%
-        <button class="btn btn-danger btn-sm remove-img">✖</button>
-      `;
+    controlGroup.removeBtn.classList.remove('d-none');
 
-      controller.parentNode.insertBefore(wrapper, controller.nextSibling);
+    controlGroup.removeBtn.onclick = () => {
+      canvas.remove(img);
+      controlGroup.removeBtn.classList.add('d-none');
+      imageControls.splice(0, 1);
+      canvas.requestRenderAll();
+    };
+  } 
+  // === OTHER IMAGES ===
+  else {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'd-flex flex-wrap gap-2 align-items-center justify-content-center';
 
-      controlGroup = {
-        wrapper,
-        x: wrapper.querySelector('.pos_X'),
-        y: wrapper.querySelector('.pos_Y'),
-        size: wrapper.querySelector('.size'),
-        removeBtn: wrapper.querySelector('.remove-img')
-      };
+    wrapper.innerHTML = `
+      <label>X:</label>
+      <input type="number" class="form-control w-auto pos_X">
+      <label>Y:</label>
+      <input type="number" class="form-control w-auto pos_Y">
+      <label>Size:</label>
+      <input type="number" class="form-control w-auto size">%
+      <button class="btn btn-danger btn-sm remove-img">✖</button>
+    `;
 
-      //Delete this image + its controls
-      controlGroup.removeBtn.addEventListener('click', () => {
-        canvas.remove(img);
-        wrapper.remove();
-        imageControls = imageControls.filter(c => c !== controlGroup);
-        canvas.requestRenderAll();
-      });
-    }
+    controller.parentNode.insertBefore(wrapper, controller.nextSibling);
 
-    // set initial values
+    controlGroup = {
+      wrapper,
+      x: wrapper.querySelector('.pos_X'),
+      y: wrapper.querySelector('.pos_Y'),
+      size: wrapper.querySelector('.size'),
+      removeBtn: wrapper.querySelector('.remove-img'),
+      layerId: img.layerId
+    };
+
+    controlGroup.removeBtn.onclick = () => {
+      canvas.remove(img);
+      wrapper.remove();
+      imageControls.splice(imageControls.indexOf(controlGroup), 1);
+      canvas.requestRenderAll();
+    };
+  }
+
+  // === INITIAL VALUES (FROM DB) ===
+  populateInputs(controlGroup, img, layerData);
+
+  // === INPUT → IMAGE ===
+  controlGroup.x.oninput = () => {
+    img.set({ left: +controlGroup.x.value || 0 });
+    canvas.requestRenderAll();
+  };
+
+  controlGroup.y.oninput = () => {
+    img.set({ top: +controlGroup.y.value || 0 });
+    canvas.requestRenderAll();
+  };
+
+  controlGroup.size.oninput = () => {
+    const scale = (+controlGroup.size.value || 100) / 100;
+    img.set({ scaleX: scale, scaleY: scale });
+    img.setCoords();
+    canvas.requestRenderAll();
+  };
+
+  // === IMAGE → INPUT (bind ONCE, immediately) ===
+  img.on('moving', () => {
     controlGroup.x.value = Math.round(img.left);
     controlGroup.y.value = Math.round(img.top);
-    controlGroup.size.value = 100;
+  });
 
-    // store link
-    imageControls.push(controlGroup);
+  img.on('scaling', () => {
+    controlGroup.size.value = Math.round(img.scaleX * 100);
+  });
 
-    // === Input to Image ===
-    controlGroup.x.addEventListener('input', () => {
-      img.set({ left: parseInt(controlGroup.x.value) || 0 });
-      canvas.requestRenderAll();
-    });
-
-    controlGroup.y.addEventListener('input', () => {
-      img.set({ top: parseInt(controlGroup.y.value) || 0 });
-      canvas.requestRenderAll();
-    });
-
-    controlGroup.size.addEventListener('input', () => {
-      const scale = (parseFloat(controlGroup.size.value) || 100) / 100;
-      img.scaleX = scale;
-      img.scaleY = scale;
-      canvas.requestRenderAll();
-    });
-
-    // === Image to Input ===
-    img.on('modified', () => {
-      controlGroup.x.value = Math.round(img.left);
-      controlGroup.y.value = Math.round(img.top);
-      controlGroup.size.value = Math.round(img.scaleX * 100);
-    });
-
-    img.on('moving', () => {
-      controlGroup.x.value = Math.round(img.left);
-      controlGroup.y.value = Math.round(img.top);
-    });
-  }
+  imageControls.push(controlGroup);
+}
 
   document.getElementById('delete_image').addEventListener('mouseover', ()=>{
       document.getElementById('signalText').style.display = 'flex'
@@ -520,93 +540,150 @@ document.addEventListener('DOMContentLoaded', ()=>{
     canvas.hoverCursor = "default";
   });
 
-  //loadExistingDesign()
-  window.addEventListener("resize", resizeCanvas);
-  resizeCanvas();
+  if (MODE === "edit" && BACKGROUND_BASE64) {
 
-  saveTemplate = document.getElementById('saveTemplate')
-  saveTemplate.addEventListener('click', (e)=>{
-    saveCanvasLayers()
-    //e.preventDefault()
-  })
+    const cw = 3700;
+    const ch = 2500;
 
-  function loadExistingDesign() {
-  if (EXISTING_BACKGROUND) {
-    fabric.Image.fromURL(
-      `/base/assets/${EXISTING_BACKGROUND}`,
-      bg => {
-        const cw = 3700;
-        const ch = 2500;
-        const scale = Math.max(cw / bg.width, ch / bg.height);
+    fabric.Image.fromURL(BACKGROUND_BASE64, img => {
 
-        bg.set({
-          scaleX: scale,
-          scaleY: scale,
+      const iw = img.width;
+      const ih = img.height;
+
+      // Cover canvas without distortion
+      const scale = Math.max(cw / iw, ch / ih);
+
+      canvas.setBackgroundImage(
+        img,
+        canvas.renderAll.bind(canvas),
+        {
           originX: 'center',
           originY: 'center',
           left: cw / 2,
           top: ch / 2,
-          selectable: false,
-          evented: false,
-        });
+          scaleX: scale,
+          scaleY: scale,
+          isFromDB: true,
+        }
+      );
 
-        canvas.setBackgroundImage(bg, canvas.renderAll.bind(canvas));
-        selectedBackgroundImage = EXISTING_BACKGROUND;
-      }
-    );
+    });
   }
 
-  loadLayers();
-}
+  if (MODE === "edit") {
+    // 🔥 RESET EDITOR STATE
+    canvas.clear();
+    imageControls.length = 0;
 
-function loadLayers() {
-  EXISTING_LAYERS.forEach(layer => {
-    const imgUrl = `${DESIGN_FOLDER}/${layer.imageName}`;
-    //console.log(layer.imageName)
-
-    fabric.Image.fromURL(imgUrl, img => {
-      img.set({
-        left: layer.posX,
-        top: layer.posY,
-        selectable: true
+    // Remove dynamically created control groups (keep the first static one)
+    document
+      .querySelectorAll('.pos_X, .pos_Y, .size')
+      .forEach(el => {
+        const wrapper = el.closest('.d-flex');
+        if (wrapper && wrapper !== controller) {
+          wrapper.remove();
+        }
       });
+    
+    // Reset first static inputs
+    document.getElementById('pos_X').value = '';
+    document.getElementById('pos_Y').value = '';
+    document.getElementById('size_1').value = '';
+    document.getElementById('remove_first').classList.add('d-none');
 
-      img.scaleToWidth(layer.width);
-      img.scaleToHeight(layer.height);
+    LAYERS.forEach(layer => {
+      fabric.Image.fromURL(
+        `data:image/png;base64,${layer.image}`,
+        img => {
 
-      img.isUserLayer = true;
-      img.layerId = layer.imageName.replace('.png', '');
+          img.set({
+          left: layer.x,
+          top: layer.y,
+          scaleX: layer.size ? layer.size / 100 : 1,
+          scaleY: layer.size ? layer.size / 100 : 1,
+          isUserLayer: true,
+          layerId: layer.id,
+          hasControls: true,
+          lockUniScaling: true,
+          isFromDB: true,
+        });
 
-      canvas.add(img);
+          canvas.add(img);
+          canvas.bringToFront(img);
+          canvas.requestRenderAll();
+
+          //THIS IS WHAT YOU WERE MISSING
+          linkImageControls(img, {
+            posX: layer.x,
+            posY: layer.y,
+            size: layer.size ?? 100,
+            isFirst: index === 0
+          });
+
+          normalizeZOrder();
+        }
+      );
+    });
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  document.getElementById('editTemplate').addEventListener('click', e => {
+
+    const payload = {
+      design: {
+        id: design_id,
+        name: document.getElementById('nomDesign').value,
+        format: currentTemplate,
+        background: currentBackground
+      },
+    
+      layers: imageControls.map(ctrl => ({
+        id: ctrl.layerId,              // null for new
+        posX: parseInt(ctrl.x.value),
+        posY: parseInt(ctrl.y.value),
+        size: parseInt(ctrl.size.value),
+        isNew: ctrl.layerId == null
+      })),
+    
+      deletedLayers: deletedLayerIds   // array of IDs
+    };
+
+    fetch('/update-template', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
     });
   });
-}
 
+  function normalizeZOrder() {
+    const slotElements = canvas.getObjects().filter(o => o.isSlotElement);
+    const userLayers = canvas.getObjects().filter(o => o.isUserLayer);
 
-  function saveCanvasLayers() {
-      const layers = canvas.getObjects()
-        .filter(obj => obj.isUserLayer === true) //ONLY REAL LAYERS
-        .map((obj, i) => {
-          const width = obj.width * obj.scaleX;
-          const height = obj.height * obj.scaleY;
-      
-          return {
-            image: obj.toDataURL({ format: 'png' }),
-            x: Math.round(obj.left),
-            y: Math.round(obj.top),
-            width: Math.round(width),
-            height: Math.round(height),
-            index: i
-          };
-        });
-      
-      fetch('/create_folder', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ design_id: DESIGN_ID, layers: layers, background: selectedBackgroundImage })
-      })
-      .then(res => res.json())
-      .then(data => console.log("Saved:", data))
-      .catch(err => console.error("Save error:", err));
+    // slots stay above background but below user layers
+    slotElements.forEach(o => canvas.sendToBack(o));
+    slotElements.forEach(o => canvas.bringForward(o));
+
+    // user layers ALWAYS on top
+    userLayers.forEach(o => canvas.bringToFront(o));
+
+    canvas.requestRenderAll();
+  }
+
+  function deleteLayer(img) {
+    if (img.isFromDB && img.layerId) {
+      deletedLayerIds.push(img.layerId);
     }
+
+    canvas.remove(img);
+  }
+
+  function populateInputs(controlGroup, img, layerData) {
+    console.log(layerData)
+    controlGroup.x.value = layerData?.x ?? Math.round(img.left);
+    controlGroup.y.value = layerData?.y ?? Math.round(img.top);
+    controlGroup.size.value =
+      layerData?.size ?? Math.round(img.scaleX * 100);
+  }
 })
