@@ -486,6 +486,8 @@ input[type="file"] {
 .containDelBtn{
     display: grid;
     grid-template-columns: repeat(2, 250px);
+<<<<<<< HEAD
+=======
 }
 
 .returnArrow{
@@ -496,4 +498,5 @@ input[type="file"] {
 }
 .arrowContainer{
     width: 5Opx;
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 }
