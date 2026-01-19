@@ -551,6 +551,14 @@ document.addEventListener('DOMContentLoaded', ()=>{
       return;
     }
 
+    console.log("huh? : "+
+        canvas.getObjects().map(o => ({
+          type: o.type,
+          isUserLayer: o.isUserLayer,
+          isSlot: o.isSlot,
+          isSlotImage: o.isSlotImage
+        }))
+      )
     await saveCanvasLayers();
   });
 
