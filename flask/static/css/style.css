@@ -1,0 +1,489 @@
+@font-face {
+    font-family: 'DecomangHold';
+    src: url('../fonts/DecomangHold.woff2') format('woff2'),
+         url('../fonts/DecomangHold.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+@media (min-width: 768px) {
+  .btn {
+    padding: 0.25em 0.75em;
+  }
+}
+body {
+    margin: 0;
+    font-family: 'Arial', sans-serif;
+}
+input{
+    width: 100px;
+}
+.col-12{
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+.btn {
+  font-family: "Open Sans", sans-serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-decoration: none;
+  text-transform: uppercase;
+  color: #000;
+  cursor: pointer;
+  border: 3px solid;
+  padding: 0.25em 0.5em;
+  box-shadow: 1px 1px 0px 0px, 2px 2px 0px 0px, 3px 3px 0px 0px, 4px 4px 0px 0px, 5px 5px 0px 0px;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  margin-right: 10px;
+}
+.btn:active {
+  box-shadow: 0px 0px 0px 0px;
+  top: 5px;
+  left: 5px;
+}
+/*.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: white;
+    padding: 0.5em 0.5em;
+    color: black;
+    font-size: 20px;
+    box-shadow: 5px 7px 5px rgb(137, 137, 137);
+    font-family: 'Arial', Arial, sans-serif;
+}
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 1em;
+    margin: 0;
+}
+.nav-links a {
+    text-decoration: none;
+    color: black;
+    transition: color 0.3s;
+}
+.nav-links a:hover {
+    color: #00bcd4;
+}*/
+.nav-img {
+    width: 5vw;
+    min-width: 40px;
+    border-radius: 20px;
+    justify-self: center;
+    margin-top: 50%;
+    margin-bottom: 50%;
+    margin: 0;
+}
+.logo {
+    display: grid;
+    grid-template-columns: repeat(2, 0.090fr);
+    justify-self: center;
+}
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+/* User icon fixed top right */
+.userIcon {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    font-size: 1.8rem;
+    z-index: 1001;
+    cursor: pointer;
+}
+
+/* Ensure space at top for icon */
+.logo {
+    padding-top: 3rem; /* creates space below the icon */
+}
+
+/* Overlay Background */
+.login-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.6);
+    display: none; /* hidden by default */
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+/* Login Form Container */
+.login-form {
+    background-color: #fff;
+    padding: 2rem;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+/* Close Button */
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+/* Logo styling */
+.logo .photomaton {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #333;
+    margin: 0;
+}
+
+/* Responsive tweaks */
+@media (min-width: 768px) {
+    .login-form {
+        padding: 2.5rem;
+    }
+
+    .userIcon {
+        font-size: 2rem;
+    }
+}
+.photomaton {
+    font-family: sans-serif;
+    font-size: 50px;             /* Keeps your original size */
+    text-decoration: underline;
+    text-align: center;          /* Ensures text is centered */
+    display: block;              /* Ensures it takes full width */
+    margin: 0 auto;              /* Centers block element horizontally */
+    width: max-content;          /* Only as wide as the text itself */
+}
+
+.photomaton1 {
+    text-decoration: none;
+    color: black;
+    display: flex;
+    justify-content: center;     /* Center child elements horizontally */
+}
+/*Index.html*/
+.index-div-main{
+    display: grid;
+    justify-content: center;
+    place-items: center;
+    gap: 30px;
+    margin-top: 30px;
+    min-height: 100vh;
+}
+.intro-header{
+    font-family: 'DecomangHold', sans-serif;
+    font-size: 50px;
+    justify-self: center;
+    filter: drop-shadow(15px 4px 10px black);
+}
+.table{
+    border-spacing: 10px 10px;
+    border: solid 1px;
+}
+.table-head{
+    font-size: 20px;
+    font-weight: bold;
+}
+.action{
+    color: black;
+}
+/*.container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-content: center;
+    align-items: center;
+}
+
+@media (max-width: 768px) {ajuster le grid pour les mobiles
+    .container {
+        grid-template-columns: 1fr;
+    }
+}
+
+.img-container {
+    width: 100%;
+    margin-left: 100px;
+    margin-bottom: 20px;
+}
+.lvdsm-maton {
+    width: 20vw;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+.container-info{
+    margin-right: 100px;
+}
+.container-info,.lvdsm-ref{
+    text-decoration: none;
+    color: black;
+    font-size: 20px;
+}
+.lvdsm-ref{
+    text-decoration: underline;
+}*/
+.show-photos-header{
+    width: fit-content;
+    justify-self: center;
+    margin-bottom: 10px;
+    font-weight: bold;
+    font-size: 25px;
+}
+.show-photos{
+    width: fit-content;
+    justify-self: center;
+    margin-bottom: 10px;
+}
+.show-a{
+    text-decoration: none;
+}
+.show-photos:hover{
+    box-shadow: 5px 3.5px 10px black;
+    border-radius: 4px;
+}
+.table_action{
+    list-style: none;
+}
+/*photo*/
+.container-img{
+    display: grid;
+    grid-template-columns: repeat(2, 200px);
+    gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+}
+.img-photo {
+    max-width: 100%;
+    height: auto;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    display: block;
+}
+.img-photo.open {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    
+    max-width: 90vw;  /* max width is 90% of viewport width */
+    max-height: 90vh; /* max height is 90% of viewport height */
+
+    width: auto;      /* width adjusts automatically */
+    height: auto;     /* height adjusts automatically */
+    
+    z-index: 1000;
+    background-color: rgba(0, 0, 0, 0.8);
+    box-shadow: 0 0 20px black;
+    cursor: zoom-out;
+    
+    transition: transform 0.3s ease, max-width 0.3s ease, max-height 0.3s ease;
+}
+.Details{
+    justify-content: center;
+    display: flex;
+    align-self: center;
+    margin-top: 20px;
+    margin-bottom: 30px;
+}
+/*edit configuration*/
+.ul-action{
+    list-style: none;
+}
+/*Footer css
+footer{
+    background-color: rgb(194, 193, 193);
+}
+.collab-ul{
+    list-style: none;
+}
+.collab-ul:first-child{
+    font-size: 18px;
+    text-decoration: underline;
+    font-weight: bold;
+}
+.footer-div-main{
+    display: grid;
+    grid-template-columns: 50vh 50vh;
+    gap: 20vh;
+    width: 100vh;
+    color: black;
+
+    margin: 0 auto;  Centers it in the document flow 
+    margin-top: 20px;
+}
+.footer-div{
+    width: fit-content;
+}
+.footer-ul{
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+.footer-ul > li:first-child{
+    text-decoration: underline;
+    margin-bottom: 1rem;
+}
+.footer-ul-icons {
+    font-size: 25px;
+    display: flex;
+    gap: 1rem;
+    justify-content: center; 
+}
+.fa-tiktok:hover{
+    filter:
+    drop-shadow(3.5px 0.5px 1px red)
+    drop-shadow(-3.5px -0.5px 1px cyan);
+}
+.fa-instagram:hover{
+    filter:
+    drop-shadow(-4px -2px 2px #DE3163)
+    drop-shadow(4px 1px 2px #BF40BF);
+}
+.fa-envelope:hover{
+    filter: drop-shadow(5px 2px 2px rgb(32, 111, 214));
+}
+.fa-twitch:hover{
+    filter: drop-shadow(5px 2px 2px #BF40BF);
+}
+#icon{
+    color: black;
+}
+.footer-p{
+    color: black;
+    padding-top: 10px;
+    text-align: center;
+}*/
+
+/*éditeur de templates*/
+.main_body {
+    width: 100vw;
+    min-height: 100vh; /* Use viewport height */
+    display: flex;
+    flex-direction: column; /* Stack children vertically on mobile */
+    align-items: center;
+    justify-content: flex-start; /* Align to top */
+    overflow-x: hidden; /* Prevent horizontal overflow */
+    overflow-y: auto; /* Allow vertical scrolling */
+    padding: 10px;
+    box-sizing: border-box;
+}
+.editor_container {
+    display: grid;
+    grid-template-columns: 1fr; /* Single column on mobile */
+    width: 100%;
+    max-width: 100%;
+    align-self: center;
+    justify-self: center;
+    gap: 10px;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+    .editor_container {
+        grid-template-columns: repeat(2, 1fr); /* Two columns on desktop */
+    }
+}
+.formEditeur{
+    display: block;
+    justify-content: center;
+    align-items: center;
+}
+span{
+    display: flex   ;
+    justify-content: center;
+    align-items: center;
+}
+.mb-3{
+    margin-top: 10px;
+    margin-left: 10px;
+}
+.selection_photo_display{
+    display: none;
+}
+.selection_photo_display.close{
+    display: none;
+}
+.selection_photo_display.open{
+    visibility: visible;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    position: fixed;
+    width: 70%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    
+    max-width: 90vw;  /* max width is 90% of viewport width */
+    max-height: 90vh; /* max height is 90% of viewport height */
+
+    width: auto;      /* width adjusts automatically */
+    height: auto;     /* height adjusts automatically */
+    
+    z-index: 1000;
+    cursor: zoom-out;
+    background-color: rgba(0, 0, 0, 0.63);
+    
+    transition: transform 0.3s ease, max-width 0.3s ease, max-height 0.3s ease;
+}
+input[type="file"] {
+    width: 135px; /* or whatever fits */
+    display: none;
+}
+.canvas-wrapper {
+  width: 90%;        /* shrink canvas a bit */
+  max-width: 800px;  /* limit size */
+  margin: auto;
+}
+
+#canvas {
+  width: 100%;
+  height: auto;      /* keep aspect ratio */
+  border: 1px solid #ccc;
+  display: block;
+}
+
+.add_image {
+  border: 1px solid #090909;
+  color: #333;
+  display: inline-block;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.add_image2{
+    border: 1px solid #090909;
+    color: #333;
+    display: inline-block;
+    padding: 6px 12px;
+    cursor: pointer;
+}
+.uploadBtn{
+    border: 1px solid #000000;
+    background-color: rgb(243, 240, 240);
+    display: inline-block;
+    color: #000;
+    padding: 6px 12px;
+    cursor: pointer;
+}
+.containDelBtn{
+    display: grid;
+    grid-template-columns: repeat(2, 250px);
+}
