@@ -14,11 +14,7 @@ import uuid
 #import serial
 #from serial.tools import list_ports
 import json
-<<<<<<< HEAD
-#from io import BytesIO
-=======
 from io import BytesIO
->>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 import argparse
 import traceback
 import base64
@@ -63,10 +59,6 @@ START_PIN = 20
 AUX_PIN = 23
 CB_PIN = 14
 SELECTOR_PIN = 19
-<<<<<<< HEAD
-STOP_LIGHT_PIN = 26
-=======
->>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
 NOM_BOOTH = os.uname().nodename
 ID_CURR_DESIGN = None
@@ -88,17 +80,11 @@ SERVER_ADDR = "uncanny.taild9b38.ts.net"
 SERVER_PORT = 7860
 
 global CURRENT_PATH, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK
-<<<<<<< HEAD
-global LOGO1_POS, LOGO2_POS, PROCESS_FILE_MARGIN, MARGIN, IA, api, DETECT_FACES
-=======
 global LOGO1_POS, LOGO2_POS, IA, api, DETECT_FACES
->>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 global ADS1115, A0, A1, A2, A3, FORMAT
 global connNeopixel
 connNeopixel= None
 
-<<<<<<< HEAD
-=======
 #keypad phone
 import digitalio
 import adafruit_matrixkeypad
@@ -123,7 +109,6 @@ payment_events = queue.Queue()
 cb_transaction_requested = False  # Flag pour demander une transaction
 cb_transaction_active = False     # Flag pour transaction en cours
 
->>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 CURRENT_PATH = os.path.dirname(os.path.abspath(__file__))
 LOG_FILENAME = Path(CURRENT_PATH, "log.txt")
 logging.basicConfig(
@@ -180,10 +165,6 @@ def init_camera():
         time.sleep(5)
 
     release_camera(camera)
-<<<<<<< HEAD
-    logging.info("Camera init - continue")
-=======
->>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     return camera
 
 def release_camera(camera):
@@ -257,11 +238,7 @@ def capture(camera, capture_uuid):
             im1 = processImage(capture_uuid, str(image_index) + ".jpg")
         elif FORMAT == "2xPaysage":
             im1 = processImageVertical(capture_uuid, str(image_index) + ".jpg")
-<<<<<<< HEAD
-        elif FORMAT == "10x15Paysage":
-=======
         elif FORMAT == "10x15Paysage" or FORMAT == "10x15PaysageNB":
->>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
             im1 = processImage10x15(capture_uuid, str(image_index) + ".jpg")
             
         if IA:
