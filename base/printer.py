@@ -1,4 +1,8 @@
+<<<<<<< HEAD
+
+=======
 import cups
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 from pathlib import Path
 from PIL import Image
 from tempfile import mktemp
@@ -7,6 +11,19 @@ import os
 import logging
 import re
 
+<<<<<<< HEAD
+
+
+try:
+    import cups
+except ImportError:
+    cups = None
+    print("Note : CUPS non trouvé, mode Windows activé (impression réelle désactivée).")
+
+
+    
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 sys.path.append(base_path)
 

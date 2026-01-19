@@ -82,10 +82,17 @@
         <!-- Designs Table -->
         <div class="mt-4">
           <div class="card-header bg-light d-flex justify-content-between align-items-center">
+<<<<<<< HEAD
+            <h5 class="card-title mb-0">Designs Associés</h5>
+            <a class="btn btn-sm btn-primary" href="{{url_for('addDesign', config_id = config_id)}}">
+              <i class="fas fa-plus-square me-1"></i> Add
+            </a>
+=======
             <!--h5 class="card-title mb-0">Designs Associés</h5>
             <a class="btn btn-sm btn-primary" href="{{url_for('addDesign', config_id = config_id)}}">
               <i class="fas fa-plus-square me-1"></i> Add
             </a-->
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
             <a class="btn btn-sm btn-primary" href="{{url_for('editeurTemplate', config_id = config_id)}}">
               <i class="fas fa-plus-square me-1"></i> créer un template
             </a>
@@ -95,6 +102,10 @@
               <tr>
                 <th>NomDesign</th>
                 <th>Format</th>
+<<<<<<< HEAD
+                <th>Background</th>
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
               </tr>
             </thead>
             <tbody>
@@ -102,12 +113,20 @@
                 <tr>
                   <td>{{design['NomDesign']}}</td>
                   <td>{{design['Format']}}</td>
+<<<<<<< HEAD
+                  <td>{{design['Background']}}</td>
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
                   <td>
                     <div class="btn-group btn-group-sm">
                         <a class="icons" href="{{url_for('deleteDesign', designs_id = design['ID'], config_id = config_id)}}" onclick="return delete_alert()">
                             <i class="fas fa-trash-alt"></i>
                         </a>
+<<<<<<< HEAD
+                        <a class="icons" href="{{url_for('Design', designs_id = design['ID'], config_id = config_id)}}">
+=======
                         <a class="icons" href="{{url_for('edit_Template', designs_id = design['ID'], config_id = config_id)}}">
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
                             <i class="fas fa-pen"></i>
                         </a>
                     </div>

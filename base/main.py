@@ -14,7 +14,11 @@ import uuid
 #import serial
 #from serial.tools import list_ports
 import json
+<<<<<<< HEAD
+#from io import BytesIO
+=======
 from io import BytesIO
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 import argparse
 import traceback
 import base64
@@ -59,6 +63,10 @@ START_PIN = 20
 AUX_PIN = 23
 CB_PIN = 14
 SELECTOR_PIN = 19
+<<<<<<< HEAD
+STOP_LIGHT_PIN = 26
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
 NOM_BOOTH = os.uname().nodename
 ID_CURR_DESIGN = None
@@ -80,11 +88,17 @@ SERVER_ADDR = "uncanny.taild9b38.ts.net"
 SERVER_PORT = 7860
 
 global CURRENT_PATH, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK
+<<<<<<< HEAD
+global LOGO1_POS, LOGO2_POS, PROCESS_FILE_MARGIN, MARGIN, IA, api, DETECT_FACES
+=======
 global LOGO1_POS, LOGO2_POS, IA, api, DETECT_FACES
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 global ADS1115, A0, A1, A2, A3, FORMAT
 global connNeopixel
 connNeopixel= None
 
+<<<<<<< HEAD
+=======
 #keypad phone
 import digitalio
 import adafruit_matrixkeypad
@@ -109,6 +123,7 @@ payment_events = queue.Queue()
 cb_transaction_requested = False  # Flag pour demander une transaction
 cb_transaction_active = False     # Flag pour transaction en cours
 
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 CURRENT_PATH = os.path.dirname(os.path.abspath(__file__))
 LOG_FILENAME = Path(CURRENT_PATH, "log.txt")
 logging.basicConfig(
@@ -165,6 +180,10 @@ def init_camera():
         time.sleep(5)
 
     release_camera(camera)
+<<<<<<< HEAD
+    logging.info("Camera init - continue")
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     return camera
 
 def release_camera(camera):
@@ -238,7 +257,11 @@ def capture(camera, capture_uuid):
             im1 = processImage(capture_uuid, str(image_index) + ".jpg")
         elif FORMAT == "2xPaysage":
             im1 = processImageVertical(capture_uuid, str(image_index) + ".jpg")
+<<<<<<< HEAD
+        elif FORMAT == "10x15Paysage":
+=======
         elif FORMAT == "10x15Paysage" or FORMAT == "10x15PaysageNB":
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
             im1 = processImage10x15(capture_uuid, str(image_index) + ".jpg")
             
         if IA:
@@ -440,6 +463,14 @@ def capture_to_montage(capture_uuid):
     images = []
     images_ia = []
 
+<<<<<<< HEAD
+    PROCESS_FILE_BACKGROUND = Image.open(Path(PROCESS_ASSETS_FOLDER, "background.jpg"))
+    PROCESS_FILE_MASK = Image.open(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
+    PROCESS_FILE_MARGIN = Image.open(Path(PROCESS_ASSETS_FOLDER, "margin.jpg"))
+        
+    logging.info("FORMAT=" + str(FORMAT))
+
+=======
     img_bytes_io = BytesIO(CONFIG.background)
     PROCESS_FILE_BACKGROUND = Image.open(img_bytes_io)
     PROCESS_FILE_MASK = Image.open(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
@@ -448,10 +479,15 @@ def capture_to_montage(capture_uuid):
 
     #TODO : Récupération du positionnnement des images pour le format.
 
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     for i in range(CONFIG.photo_count):
         # Récupère l'image normale
         img_path = Path(CAPTURE_PATH, f"{i}.jpg")
         img = Image.open(img_path)
+<<<<<<< HEAD
+        images.append(img)
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
         # Essaie de récupérer l'image traitée par IA ou crée une version en niveau de gris
         if not FORMAT == "10x15Paysage":
@@ -461,10 +497,13 @@ def capture_to_montage(capture_uuid):
                 img_ia = img.convert("L")
             images_ia.append(img_ia)
 
+<<<<<<< HEAD
+=======
         if FORMAT == "10x15PaysageNB":
             img = img.convert("L")
         images.append(img)
 
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     mask = PROCESS_FILE_MASK.resize(images[0].size).convert("L")
     
     if CONFIG.bkpimg:
@@ -478,24 +517,59 @@ def capture_to_montage(capture_uuid):
         mask = mask.rotate(90, expand=True)
 
     # code cartoucherie, refactor et standardiser
+<<<<<<< HEAD
+    if FORMAT == "10x15Paysage":
+        x_positions = [20, 1810, 20, 1810]
+        y_positions = [20, 20, 1225, 1225]
+=======
     if FORMAT == "10x15Paysage" or FORMAT == "10x15PaysageNB":
         x_positions = [70, 1860, 70, 1860]
         y_positions = [70, 70, 1275, 1275]
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
         for img, x_pos, y_pos in zip(images, x_positions, y_positions):
             PROCESS_FILE_BACKGROUND.paste(img, (x_pos, y_pos))
     else:
         # Positionnement des images sur le fond
+<<<<<<< HEAD
+        x_positions = [20, 915, 1810, 2705]  # ajuster ou calculer cette liste en fonction de PHOTO_COUNT
+        # x_positions = [20, 840, 1660, 2480] #centrale
+        
+        for img, img_ia, x_pos in zip(images, images_ia, x_positions):
+            PROCESS_FILE_BACKGROUND.paste(img, (x_pos, 20), mask)
+            PROCESS_FILE_BACKGROUND.paste(img_ia, (x_pos, 1225), mask)
+            #centrale
+            #PROCESS_FILE_BACKGROUND.paste(img, (x_pos, 57), mask)
+            #PROCESS_FILE_BACKGROUND.paste(img_ia, (x_pos, 1262), mask)
+=======
         x_positions = [70, 965, 1860, 2755]  # ajuster ou calculer cette liste en fonction de PHOTO_COUNT
         
         for img, img_ia, x_pos in zip(images, images_ia, x_positions):
             PROCESS_FILE_BACKGROUND.paste(img, (x_pos, 70), mask)
             PROCESS_FILE_BACKGROUND.paste(img_ia, (x_pos, 1275), mask)
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
     # Gestion des layers
     layers = CONFIG.layers
     filtered_layers = [layer for layer in layers.values() if layer["format"] == FORMAT]
     print(f"Filtered layers: {filtered_layers}")
     for layer in filtered_layers:
+<<<<<<< HEAD
+        img = Image.open(Path(PROCESS_ASSETS_FOLDER, layer["img"]))
+        PROCESS_FILE_BACKGROUND.paste(img, (layer["x"], layer["y"]), img)
+        img.close()
+
+    # Ajout des marges 
+    PROCESS_FILE_MARGIN.paste(PROCESS_FILE_BACKGROUND, (MARGIN['x'], MARGIN['y']))
+    PROCESS_FILE_MARGIN.save(Path(CAPTURE_PATH, "print.jpg"), quality=95)
+    if CONFIG.bkpimg:
+        PROCESS_FILE_MARGIN.save(Path(CONFIG.bkp_path, f"{capture_uuid}_print.jpg"), quality=95)
+
+    #Fermeture ressources
+    mask.close()
+    PROCESS_FILE_MARGIN.close()
+    PROCESS_FILE_BACKGROUND.close()
+    PROCESS_FILE_MARGIN.close()
+=======
         img_bytes_io = BytesIO(layer["img"])
         img = Image.open(img_bytes_io)
         PROCESS_FILE_BACKGROUND.paste(img, (layer["x"], layer["y"]), img)
@@ -509,13 +583,17 @@ def capture_to_montage(capture_uuid):
     #Fermeture ressources
     mask.close()
     PROCESS_FILE_BACKGROUND.close()
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
      
 def showImg(img):
     #logging.info("showImg")
     global MAX7219, PROCESS_ASSETS_FOLDER, CURR_LED_MATRIX
     if CURR_LED_MATRIX != img:
+<<<<<<< HEAD
+=======
         MAX7219.clear()
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
         logging.info(f"showImg: {img}")
         pixels = Image.open(Path(PROCESS_ASSETS_FOLDER, img))
         pixels = pixels.convert('1')
@@ -605,6 +683,8 @@ def CB_interrupt(channel):
         #GPIO.add_event_detect(START_PIN, GPIO.RISING, callback=start_interrupt)
         logging.info("CB")
 
+<<<<<<< HEAD
+=======
 def mdb_callback_handler(event, data):
     """
     Callback ultra-simplifié
@@ -644,6 +724,7 @@ def process_mdb_events():
         except queue.Empty:
             break
 
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 def coin_interrupt(channel):
     global COINS, COINS_MULTI, START, WAITFORSTART, TM1637, NBPIECES, MODE_PAIEMENT
 
@@ -656,7 +737,10 @@ def coin_interrupt(channel):
         COINS = 0
         MODE_PAIEMENT = "ESPECES"
         logging.info("COINS")
+<<<<<<< HEAD
+=======
         logging.info(NBPIECES)
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
         #GPIO.add_event_detect(START_PIN, GPIO.RISING, callback=start_interrupt)
     
         
@@ -677,6 +761,9 @@ def start_interrupt(channel):
         if endMillis - startMillis > 5:
         #logging.info("startBtn")
             START = True
+<<<<<<< HEAD
+        
+=======
 
 def checkKeypad():
     global lcd
@@ -778,17 +865,27 @@ def initCashlessMDB():
     except Exception as e:
         logging.error(f"Erreur MDB: {e}")
         mdb_manager = None       
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     
 def initPhotobooth():
     logging.info("initPhotobooth")
     global MAX7219, TM1637, ADS1115, connNeopixel
+<<<<<<< HEAD
+    global CONFIG
+=======
     global CONFIG, lcd, keypad, mdb_manager
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     
     logging.info("initGPIO")
     GPIO.setmode(GPIO.BCM)
     GPIO.setup(COIN_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
     GPIO.setup(START_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
     GPIO.setup(SELECTOR_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+<<<<<<< HEAD
+    GPIO.setup(STOP_LIGHT_PIN, GPIO.OUT)
+    GPIO.output(STOP_LIGHT_PIN, False)
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     GPIO.setup(CB_PIN, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
     GPIO.setup(AUX_PIN, GPIO.OUT)
     GPIO.output(AUX_PIN, False)
@@ -806,6 +903,15 @@ def initPhotobooth():
     serial = spi(port=0, device=0, gpio=noop())
     MAX7219 = max7219(serial)
     
+<<<<<<< HEAD
+    # init camera
+    camera = init_camera()
+    release_camera(camera)
+
+    #init config
+    initConfig()
+
+=======
     #init config
     initConfig()
 
@@ -828,6 +934,7 @@ def initPhotobooth():
         #time.sleep(180) #Attente 3mn démarrage lecteur 4G du lecteur CB
         initCashlessMDB()
 
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     if CONFIG.rotate_matrix:
         MAX7219.rotate = 2
     
@@ -857,6 +964,8 @@ def initPhotobooth():
     GPIO.add_event_detect(START_PIN, GPIO.RISING, callback=start_interrupt)
     GPIO.add_event_detect(CB_PIN, GPIO.RISING, callback=CB_interrupt)
 
+<<<<<<< HEAD
+=======
     #re init led matrix
     CURR_LED_MATRIX = ""
     serial = spi(port=0, device=0, gpio=noop())
@@ -871,13 +980,18 @@ def initPhotobooth():
     if CONFIG.lcd:
         welcomeScreen()
 
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
 def initConfig():
     logging.info("initConfig")
     global CONFIG, START, WAITFORSTART, COINS
     global CURRENT_PATH, PROCESS_ASSETS_FOLDER
     global CAPTURE_FOLDER, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK
+<<<<<<< HEAD
+    global PROCESS_FILE_MARGIN, MARGIN, IA, api, FORMAT
+=======
     global IA, api, FORMAT
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
     #config json
     parser = argparse.ArgumentParser(description="Read config file path")
@@ -913,6 +1027,13 @@ def initConfig():
 
     # Create background image if it doesn't exist
     try:
+<<<<<<< HEAD
+        PROCESS_FILE_BACKGROUND = Image.open(Path(PROCESS_ASSETS_FOLDER, "background.jpg"))
+    except FileNotFoundError:
+        PROCESS_FILE_BACKGROUND = Image.new("RGB", (3600, 2400), color="white")
+        PROCESS_FILE_BACKGROUND.save(Path(PROCESS_ASSETS_FOLDER, "background.jpg"))
+    PROCESS_FILE_BACKGROUND.close()
+=======
         background_bytes_io = BytesIO(CONFIG.background)
         PROCESS_FILE_BACKGROUND = Image.open(background_bytes_io)
     except FileNotFoundError:
@@ -920,6 +1041,7 @@ def initConfig():
         CONFIG.background = BytesIO(PROCESS_FILE_BACKGROUND)
     finally:
         PROCESS_FILE_BACKGROUND.close()
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     
     # Create mask image if it doesn't exist
     try:
@@ -929,6 +1051,19 @@ def initConfig():
         PROCESS_FILE_MASK.save(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
     PROCESS_FILE_MASK.close()
 
+<<<<<<< HEAD
+    # Final image for print (dnp ds 40 eat the borders / fond perdu)
+    try:
+        PROCESS_FILE_MARGIN = Image.open(Path(PROCESS_ASSETS_FOLDER, "margin.jpg"))
+    except FileNotFoundError:
+        PROCESS_FILE_MARGIN = Image.new("RGB", (3700, 2500), color="black")
+        PROCESS_FILE_MARGIN.save(Path(PROCESS_ASSETS_FOLDER, "margin.png"))
+    PROCESS_FILE_MARGIN.close()
+    
+    MARGIN = {"x": 50, "y": 50}
+
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     #Api serveur IA
     IA = CONFIG.ia
     if IA:
@@ -955,15 +1090,23 @@ def initConfig():
     
 def main():
 
+<<<<<<< HEAD
+    global START, WAITFORSTART, COINS, TM1637, NBPIECES, FORMAT, CURR_LED_MATRIX,CONFIG, IA
+    
+=======
     global START, WAITFORSTART, COINS, TM1637, NBPIECES, FORMAT, CURR_LED_MATRIX,CONFIG, IA, MAX7219, MODE_PAIEMENT
     global mdb_manager, cb_transaction_active, lcd
 
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
     camera = None
     try:
         lastRefresh = time.time()
         lastNbPieces = 0
         camera = init_camera()
+<<<<<<< HEAD
+=======
         logging.info(f"Démarrage OK")
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
         # Boucle de la mort
         while True:
@@ -977,7 +1120,11 @@ def main():
                 TM1637.show(" " + str(COINS), colon=True)
                 lastRefresh = currTime
                 
+<<<<<<< HEAD
+            #refresgh led matrix
+=======
             #refresh led matrix
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
             if CONFIG.ia:
                 IA = not GPIO.input(SELECTOR_PIN)
                 if not WAITFORSTART and IA and CURR_LED_MATRIX != "ia.png":
@@ -986,6 +1133,10 @@ def main():
                     showImg("smiley.png")
                     
             if WAITFORSTART and CURR_LED_MATRIX != "arrow.png":
+<<<<<<< HEAD
+                showImg("arrow.png")
+                GPIO.output(STOP_LIGHT_PIN, True)
+=======
                 #affiche menu choix de design sur le lcd.
                 if CONFIG.lcd:
                     formatScreen()
@@ -995,6 +1146,7 @@ def main():
                     checkKeypad()
                 if CONFIG.ia:
                     refreshFormatScreen()
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 
             # refresh strips
             if CONFIG.ledstrip:
@@ -1003,6 +1155,9 @@ def main():
             #check fichier de démarrage.
             if os.path.exists("start.txt"):
                 os.remove("start.txt")
+<<<<<<< HEAD
+                START = True
+=======
                 if CONFIG.lcd:
                     WAITFORSTART = True
                 else:
@@ -1029,6 +1184,7 @@ def main():
                         initCashlessMDB()
                         cb_transaction_active = False
 
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
                     
             if START:
                 START = False
@@ -1036,6 +1192,10 @@ def main():
                 COINS = CONFIG.price
 
                 #Récupération du design à appliquer.
+<<<<<<< HEAD
+                FORMAT = CONFIG.format
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
                 if CONFIG.bChoixDesign:
                     if not GPIO.input(SELECTOR_PIN):
                         FORMAT = "10x15Paysage"
@@ -1054,6 +1214,57 @@ def main():
                 
                 currDate = datetime.datetime.now()
                 capture_uuid = currDate.strftime("%Y_%m_%d_%H_%M_%S")
+<<<<<<< HEAD
+                capture(camera, capture_uuid)
+                
+                startIA = time.time()
+
+                if IA:
+                    showImg("ia.png")
+                    #logging.info("Process:" + str(threading.active_count()))
+                    logging.info("wait for IA")
+                    # time.sleep(30)
+                    while threading.active_count() > 6:
+                        time.sleep(1) 
+                        #logging.info("Process:" + str(threading.active_count()))
+                
+                output = capture_to_montage(capture_uuid)
+                
+                if CONFIG.print:
+                    printer.print_image(capture_uuid, FORMAT)
+
+                #insert photo
+                bdd.insertPhoto(currDate, ID_CURR_DESIGN,printer.getPaperCounter(),(MODE_PAIEMENT, str(Path(CAPTURE_FOLDER, str(capture_uuid)))))
+
+                logging.info("Done: %s seconds ---" % (time.time() - startIA))
+
+                GPIO.output(AUX_PIN, False)
+                GPIO.output(STOP_LIGHT_PIN, False)
+
+                #Re init
+                START = False
+                WAITFORSTART = CONFIG.price == 0
+                COINS = CONFIG.price
+
+                #recreate max7219
+                CURR_LED_MATRIX=""
+
+                if WAITFORSTART:
+                    showImg("arrow.png")
+                else:
+                    if CONFIG.ia:
+                        IA = GPIO.input(SELECTOR_PIN)
+                        if IA:
+                            showImg("ia.png")
+                        else:
+                            showImg("smiley.png")
+                    else:
+                        showImg("smiley.png")
+                
+                if CONFIG.price == 0:
+                    while GPIO.input(START_PIN):
+                        START = False
+=======
 
                 try:
                     capture(camera, capture_uuid)
@@ -1114,6 +1325,7 @@ def main():
 
                     #sleep de 2 secondes le temps de valider la transaction CB.
                     time.sleep(2)
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
                 
     except KeyboardInterrupt:
         logging.info("Received keyboard interrupt, shutting down")
@@ -1136,9 +1348,12 @@ if __name__ == "__main__":
         GPIO.cleanup()
         if 'connNeopixel' in globals() and connNeopixel:
             connNeopixel.close()
+<<<<<<< HEAD
+=======
         if CONFIG.cashless_mdb and mdb_manager and cb_transaction_active:
             logging.info("Annulation transaction MDB (shutdown)")
             mdb_manager.cancel_service()
         if CONFIG.cashless_mdb and mdb_manager:
             mdb_manager.stop()
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
         logging.info("Stop")
