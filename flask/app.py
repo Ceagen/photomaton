@@ -26,12 +26,16 @@ from bdd import *
 
 name = get_nom()
 
-def login_required(view_func):
+def admin_required(view_func):
     @wraps(view_func)
     def wrapper(*args, **kwargs):
         if 'user_id' not in session:
             flash('Veuillez vous connecter.', 'warning')
             return redirect(url_for('login'))
+        # On vérifie si le rôle enregistré en session est bien 'admin'
+        if session.get('role') != 'admin':
+            flash('Accès refusé : réservé aux administrateurs.', 'danger')
+            return redirect(url_for('index'))
         return view_func(*args, **kwargs)
     return wrapper
 
@@ -41,81 +45,155 @@ app.secret_key = 'd535091fec965e3ec840d8e48e00c26bec5d446277e57d90183fcf1385b16a
 #permet a celui qui est connecter d'avoir access sur chacune des templates
 @app.context_processor
 def inject_user():
+    """Permet d'utiliser l'objet 'current_user' dans n'importe quel template HTML."""
     return {
-        'user': {
-            'is_logged_in':'user_id' in session,
-            'username': session.get('username')
+        'current_user': {
+            'is_logged_in': 'user_id' in session,
+            'username': session.get('username'),
+            'role': session.get('role')
         }
     }
 
-@app.route('/Authentification', methods = ['GET','POST'])
+@app.route('/Authentification', methods=['GET', 'POST'])
 def login():
+    # Si l'utilisateur est déjà connecté, on l'envoie direct à l'index
+    if 'user_id' in session:
+        return redirect(url_for('index'))
+
     if request.method == 'POST':
+        # 1. On récupère proprement les données du formulaire
         username = request.form.get('username')
         pwd = request.form.get('password')
+        
+        # 2. On cherche l'utilisateur via la fonction getLogin (de bdd.py)
         user = getLogin(username)
 
+        # 3. Vérification de sécurité
+        # check_password_hash compare le texte clair (pwd) avec le hash (user['Mdp'])
         if user and check_password_hash(user['Mdp'], pwd):
+            # On vide la session avant de la remplir pour éviter les vieux résidus
+            session.clear()
+            
+            # On remplit la session avec les noms exacts utilisés partout ailleurs
             session['user_id'] = user['ID']
             session['username'] = user['Login']
-            flash('Connecté avec succès !', 'success')
+            
+            # Gestion du rôle : si c'est vide en BDD, on met 'user' par défaut
+            session['role'] = user['Role'] if user['Role'] else 'user'
+
+            flash('Heureux de vous revoir, ' + user['Login'] + ' !', 'success')
             return redirect(url_for('index'))
+        
         else:
-            flash('Identifiants invalides.', 'danger')
+            # 4. En cas d'erreur
+            flash('Identifiant ou mot de passe invalide.', 'danger')
+            # On redirige vers la même page pour vider le formulaire
             return redirect(url_for('login'))
 
     return render_template('login.html')
+
+@app.route('/Inscription', methods=['GET', 'POST'])
+def register():
+    # SÉCURITÉ : On utilise session.get('username') au lieu de current_user
+    # Seul l'admin a le droit d'accéder à cette page
+    if session.get('role') != 'admin':
+        flash("Accès refusé. Seul l'administrateur peut créer des comptes.", "danger")
+        return redirect(url_for('index'))
+
+    if request.method == 'POST':
+        username = request.form.get('username')
+        pwd = request.form.get('password')
+        
+        # 1. Vérification via ta fonction existante si l'utilisateur existe déjà
+        if getLogin(username):
+            flash(f"Désolé, l'utilisateur '{username}' existe déjà.", 'danger')
+        else:
+            # 2. Appel de ta fonction register_user pour enregistrer en base
+            if register_user(username, pwd):
+                flash(f"Le compte pour '{username}' a été créé avec succès !", 'success')
+                # L'admin a fini, on le ramène à l'accueil
+                return redirect(url_for('index'))
+            else:
+                flash('Une erreur technique est survenue lors de la création.', 'danger')
+                
+    return render_template('register.html')
 
 @app.route('/logout')
 def logout():
     session.clear()
     flash('Logged out.', 'info')
-    return redirect(url_for('index'))
+    return redirect(url_for('login'))
 
 @app.route('/')
 #@login_required
 def index():
-    photomaton = all_photomaton()
+    photomatons = all_photomaton()
     photo = all_photo()
     config = all_configuration()
 
-    return render_template('index.html', photo=photo, photomaton = photomaton, config = config, name = name)
+    pm_data = photomatons[0] if photomatons else {'Nom': 'Non configuré', 'nbPhotoLeft': 0}
+
+    # Sécurité : si la BDD est vide, on crée des listes vides pour éviter le crash du HTML
+    return render_template('index.html', photo=photo, photomaton = pm_data, config = config, name = name)
 
 @app.route('/photo/<int:photo_id>')
-#@login_required
 def photo(photo_id):
-    folder_path = get_full_folder_from_db(photo_id)
+    # 1. Récupérer le nom du dossier (la date) depuis la BDD
+    folder_name = get_folder_name_from_db(photo_id)
+    
+    # 2. Reconstruire le chemin RELATIF par rapport à ton projet
+    # On part de base_path (déjà défini en haut de ton app.py)
+    local_path = os.path.normpath(os.path.join(base_path, 'Capture', 'Photos', folder_name))
 
-    if not folder_path or not os.path.exists(folder_path):
-        return "Photo folder not found", 404
+    # Debug pour vérifier dans ton terminal
+    print(f"DEBUG PHOTO: Tentative d'accès à -> {local_path}")
 
-    # List only image files
+    if not os.path.exists(local_path):
+        # Si le dossier /Photos/ n'existe pas, on tente le dossier parent
+        local_path = os.path.normpath(os.path.join(base_path, 'Capture', folder_name))
+
+    if not os.path.exists(local_path):
+        return f"Dossier introuvable localement : {local_path}", 404
+
+    # 3. Lister les images normalement
     image_filenames = [
-        f for f in os.listdir(folder_path)
+        f for f in os.listdir(local_path)
         if f.lower().endswith(('.jpg', '.jpeg', '.png', '.gif'))
     ]
 
     details = detail_photo(photo_id)
+    return render_template('photo.html', photo_id=photo_id, images=image_filenames, details=details, name=name, Return = "index")
 
-    return render_template('photo.html', photo_id=photo_id, images=image_filenames, details = details, name = name, Return = "index")
+@app.route('/thumbnail/<int:photo_id>')
+def display_photo(photo_id):
+    # 1. Récupérer le chemin brut (peut être /home/... ou C:\Users\...)
+    raw_path = get_full_folder_from_db(photo_id)
+    if not raw_path:
+        return abort(404)
 
-@app.route('/media/<int:photo_id>/<filename>')
-def serve_image(photo_id, filename):
-    folder_path = get_full_folder_from_db(photo_id)
+    # 2. Extraire uniquement le nom du dossier (ex: 2026_01_11_21_12_06)
+    folder_name = os.path.basename(raw_path.strip().rstrip('/\\'))
 
-    if not folder_path:
-        return "Folder not found", 404
+    # 3. Reconstruire le chemin local vers tes captures
+    # On cherche dans base/captures/NOM_DOSSIER
+    true_path = os.path.normpath(os.path.join(base_path, 'captures', folder_name))
 
-    full_path = os.path.join(folder_path, filename)
+    # 4. Chercher l'image à afficher (print.jpg ou la première image du dossier)
+    if os.path.exists(true_path):
+        # On essaie de trouver print.jpg qui est l'image finale
+        print_file = os.path.join(true_path, 'print.jpg')
+        if os.path.exists(print_file):
+            return send_file(print_file)
+        
+        # Si print.jpg n'existe pas, on cherche n'importe quelle image .jpg
+        for root, dirs, files in os.walk(true_path):
+            images = [f for f in files if f.lower().endswith(('.jpg', '.png'))]
+            if images:
+                images.sort()
+                return send_file(os.path.join(root, images[0]))
 
-    # Basic security check to prevent path traversal
-    if ".." in filename or filename.startswith("/"):
-        return "Invalid filename", 400
-
-    if os.path.exists(full_path):
-        return send_file(full_path)
-    else:
-        return "Image not found", 404
+    # Si rien n'est trouvé, on renvoie une image vide ou erreur
+    return abort(404)
 
 @app.route('/printer/<int:photo_id>', methods = ['GET','POST'])
 def printer(photo_id):
@@ -153,7 +231,7 @@ def edit_configuration(config_id):
     return render_template('edit_configuration.html', config=config, name = name, designs = design, config_id = config_id, Return = "index")
 
 @app.route('/<int:config_id>/add/design', methods = ['GET', 'POST'])
-@login_required
+#@login_required
 def addDesign(config_id):
     if request.method == "POST":
         form = request.form

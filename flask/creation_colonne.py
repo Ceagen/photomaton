@@ -81,7 +81,8 @@ cursor = conn.cursor()
 #        CREATE TABLE IF NOT EXISTS USER(
 #        ID INTEGER PRIMARY KEY AUTOINCREMENT,
 #        Login varchar(50),
-#        Mdp varchar(150)
+#        Mdp varchar(150),
+#        Role TEXT DEFAULT 'user'
 #        )
 #    """
 #)
@@ -89,5 +90,5 @@ cursor = conn.cursor()
 login = "SONO Nana"
 plain_pwd = "#Nana18minutepapillons"
 hashed_pwd = generate_password_hash(plain_pwd)
-cursor.execute("INSERT INTO USER (Login, Mdp) VALUES (?, ?)", (login, hashed_pwd,))
+cursor.execute("INSERT INTO USER (Login, Mdp, role) VALUES (?, ?, ?)", (login, hashed_pwd,'admin',))
 conn.commit()

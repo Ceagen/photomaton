@@ -814,15 +814,34 @@ def get_design_Id_linked_with_config(id):
     finally:
         conn.close()
 
-def getLogin(login):
+def getLogin(username):
+    """Récupère un utilisateur par son login (indispensable pour app.py)."""
     conn = get_db_connection()
-    cursor = conn.cursor()
     try:
-        cursor.execute("SELECT * FROM USER WHERE Login = ?",(login,))
-        user = cursor.fetchone()
+        # On cherche dans la table USER (vérifie bien que la table s'appelle USER)
+        user = conn.execute('SELECT * FROM USER WHERE Login = ?', (username,)).fetchone()
         return user
     except Exception as e:
-        print(f"Il y a eu une erreur: {e}")
+        print(f"Erreur getLogin: {e}")
+        return None
+    finally:
+        conn.close()
+
+def register_user(login, password):
+    """Enregistre un nouvel utilisateur avec un mot de passe haché."""
+    conn = get_db_connection()
+    try:
+        # Hachage sécurisé pour check_password_hash
+        hashed_pwd = generate_password_hash(password)
+        # Insertion dans les colonnes Login, Mdp et Role
+        conn.execute('INSERT INTO USER (Login, Mdp, Role) VALUES (?, ?, ?)', 
+                     (login, hashed_pwd, 'user'))
+        conn.commit()
+        return True
+    except Exception as e:
+        conn.rollback()
+        print(f"Erreur BDD (Register) : {e}")
+        return False
     finally:
         conn.close()
 
