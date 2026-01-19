@@ -838,8 +838,6 @@ def getDesignId():
         print(f"Il y a eu une erreur: {e}")
     finally:
         conn.close()
-<<<<<<< HEAD
-=======
 
 def getBackgroundByDesignId(id):
     conn = get_db_connection()
@@ -867,4 +865,3 @@ def updateDesignBackground(design_id, bg_binary):
         print(f"Il y a eu une erreur: {e}")
     finally:
         conn.close()
->>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
