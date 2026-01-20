@@ -314,21 +314,57 @@ def editeurTemplate(config_id):
     return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,design_id=design_id,name=name,mode="create",Return="config")
 
 
-@app.route('/<int:config_id>/editeur_templates/<int:designs_id>',methods=['GET','POST'])
-def edit_Template(config_id,designs_id):
-    layers = get_layers(designs_id)
-    design = getDesignById(designs_id, config_id)
+@app.route('/<int:config_id>/editeur_templates/<int:design_id>', methods=['GET', 'POST'])
+def edit_Template(config_id, design_id):
+    if request.method == 'POST':
+        form = request.form
 
-    if not design:
-        abort(404)
+        uploaded_file = request.files.get('uploadBtn')
+        selected_server_image = form.get('serverImage')
+
+        background_blob = None
+        background_changed = False
+
+        # UPLOAD BACKGROUND
+        if uploaded_file and uploaded_file.filename:
+            img = Image.open(uploaded_file).convert("RGBA")
+            buf = io.BytesIO()
+            img.save(buf, format="PNG")
+            background_blob = buf.getvalue()
+            background_changed = True
+
+        # SERVER BACKGROUND
+        elif selected_server_image:
+            server_path = os.path.join(assets_path, selected_server_image)
+            if os.path.exists(server_path):
+                with Image.open(server_path) as img:
+                    img = img.convert("RGBA")
+                    buf = io.BytesIO()
+                    img.save(buf, format="PNG")
+                    background_blob = buf.getvalue()
+                    background_changed = True
+
+        # UPDATE DESIGN
+        updateDesign(
+            form['nom'],
+            form['format'],
+            background_blob if background_changed else None,
+            design_id
+        )
+
+        return redirect(
+            url_for('edit_Template', config_id=config_id, design_id=design_id)
+        )
+
+    # ---------- GET ----------
+    layers = get_layers(design_id)
+    design = getDesignById(design_id, config_id)
+
+    layers_payload = []
 
     background_b64 = None
     if design['Background']:
         background_b64 = base64.b64encode(design['Background']).decode('utf-8')
-
-    layers_payload = []
-
-    print(layers)
 
     for layer in layers:
         layers_payload.append({
@@ -339,7 +375,7 @@ def edit_Template(config_id,designs_id):
             "image_name": layer['ImageNom'],
         })
 
-    return render_template("editeur_templates.html",config_id=config_id,design_id=designs_id,mode="edit",design_name=design['NomDesign'],design_format=design['Format'],background=background_b64,layers=layers_payload,Return="config")
+    return render_template("editeur_templates.html",mode="edit",design_id=design_id,design_name=design['NomDesign'],design_format=design['Format'],layers=layers_payload, name=name,background=background_b64, Return="config",config_id=config_id)
 
 @app.route('/list_images')
 def list_images():
@@ -415,36 +451,37 @@ def saveTemplate(design_id):
 
     return jsonify({"success": True})
 
-@app.route('/update-template', methods=['POST'])
+@app.route('/update_template', methods=['POST'])
 def update_template():
-    data = request.json
+    data = request.get_json()
+    design_id = data['design']['id']
 
-    d = data['design']
-    updateDesign(d['name'], d['format'], d['background'], d['id'])
-
-    # 1️⃣ UPDATE existing layers
+    print(design_id)
+    # UPDATE EXISTING
     for layer in data['layers']:
         if not layer['isNew']:
             update_layer(
-                None,
                 layer['posX'],
                 layer['posY'],
-                d['id'],
+                design_id,
                 layer['id']
             )
 
-    # 2️⃣ INSERT new layers
+    # INSERT NEW
     for layer in data['layers']:
         if layer['isNew']:
+            header, encoded = layer['image'].split(",", 1)
+            binary_image = base64.b64decode(encoded)
+
             insertIntoLayer(
-                layer['image'],   # base64 → decode before insert
+                binary_image,
                 layer['posX'],
                 layer['posY'],
-                d['id'],
-                layer['image_name']
+                design_id,
+                layer.get('image_name')
             )
 
-    # 3️⃣ DELETE removed layers
+    # DELETE
     for layer_id in data.get('deletedLayers', []):
         delete_layer(layer_id)
 

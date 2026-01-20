@@ -572,7 +572,7 @@ function linkImageControls(img, layerData = null) {
 
   if (MODE === "edit") {
     // 🔥 RESET EDITOR STATE
-    canvas.clear();
+    //canvas.clear();
     imageControls.length = 0;
 
     // Remove dynamically created control groups (keep the first static one)
@@ -626,49 +626,36 @@ function linkImageControls(img, layerData = null) {
     });
   }
 
-  window.addEventListener("resize", resizeCanvas);
-  resizeCanvas();
-
-  document.getElementById('editTemplate').addEventListener('click', e => {
-
+  document.getElementById('editTemplate').addEventListener('click', () => {
     const payload = {
       design: {
-        id: design_id,
-        name: document.getElementById('nomDesign').value,
+        id: DESIGN_ID,
+        name: document.getElementById('nom').value,
         format: currentTemplate,
         background: currentBackground
       },
-    
+
       layers: imageControls.map(ctrl => ({
-        id: ctrl.layerId,              // null for new
-        posX: parseInt(ctrl.x.value),
-        posY: parseInt(ctrl.y.value),
-        size: parseInt(ctrl.size.value),
-        isNew: ctrl.layerId == null
-      })),
-    
-      deletedLayers: deletedLayerIds   // array of IDs
+      id: ctrl.layerId,
+      posX: parseInt(ctrl.x.value),
+      posY: parseInt(ctrl.y.value),
+      isNew: ctrl.layerId == null,
+      image: ctrl.layerId == null ? ctrl.imageBase64 : null,
+      image_name: ctrl.layerId == null ? ctrl.imageName : null
+    })),
+
+      deletedLayers: deletedLayerIds
     };
 
-    if(img.isFromDB === false){
-      return fetch(`/saveTemplate/${cheat_id}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          design_id,
-          layers: layers,
-          background: selectedBackgroundImage
-        })
-      });
-    }
-
-    fetch('/update-template', {
-      design_id,
+    fetch('/update_template', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
   });
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
 
   function normalizeZOrder() {
     const slotElements = canvas.getObjects().filter(o => o.isSlotElement);
