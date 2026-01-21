@@ -5,7 +5,7 @@ from werkzeug.security import generate_password_hash
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 sys.path.append(base_path)
 
-from bdd import get_db_connection
+from flask.Nobdd import get_db_connection
 
 conn = get_db_connection()
 

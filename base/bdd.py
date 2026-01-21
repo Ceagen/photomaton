@@ -701,33 +701,43 @@ def get_layers(id):
     finally:
         conn.close()
 
-def update_layer(imgP,posX,posY,iddesign,id):
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    try:
-        cursor.execute("""UPDATE LAYER
-                       SET image = ?, PosX = ?, PosY = ?, ID_DESIGN = ?
-                       WHERE ID = ?""", (imgP,posX,posY,iddesign,id,))
-        conn.commit()
-    except Exception as e:
-        conn.rollback()
-        print(f"Il y a eu une erreur: {e}")
-    finally:
-        conn.close()
-
-def updateDesign(nomDesign,format,background,id):
+def update_layer(posX, posY, iddesign, layer_id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute("""
-            UPDATE DESIGN
-            SET NomDesign = ?, Format = ?, Background = ?
-            WHERE ID = ?
-        """, (nomDesign,format,background,id))
+            UPDATE LAYER
+            SET PosX = ?, PosY = ?
+            WHERE ID = ? AND ID_DESIGN = ?
+        """, (posX, posY, layer_id, iddesign))
         conn.commit()
     except Exception as e:
         conn.rollback()
-        print(f"Il y a eu une erreur: {e}")
+        print("UPDATE LAYER ERROR:", e)
+    finally:
+        conn.close()
+
+def updateDesign(nomDesign, format, background, id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        if background is not None:
+            cursor.execute("""
+                UPDATE DESIGN
+                SET NomDesign = ?, Format = ?, Background = ?
+                WHERE ID = ?
+            """, (nomDesign, format, background, id))
+        else:
+            cursor.execute("""
+                UPDATE DESIGN
+                SET NomDesign = ?, Format = ?
+                WHERE ID = ?
+            """, (nomDesign, format, id))
+
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Erreur updateDesign: {e}")
     finally:
         conn.close()
 
