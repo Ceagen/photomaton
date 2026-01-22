@@ -446,8 +446,6 @@ def capture_to_montage(capture_uuid):
         
     logging.info("FORMAT=" + str(FORMAT))
 
-    #TODO : Récupération du positionnnement des images pour le format.
-
     for i in range(CONFIG.photo_count):
         # Récupère l'image normale
         img_path = Path(CAPTURE_PATH, f"{i}.jpg")
@@ -472,24 +470,29 @@ def capture_to_montage(capture_uuid):
             img.save(Path(CONFIG.bkp_path, f"{capture_uuid}_{idx+1}.jpg"), quality=95)
             img_ia.save(Path(CONFIG.bkp_path, f"{capture_uuid}_{idx+1}NB.jpg"), quality=95)
 
-    if FORMAT == "2xPaysage":
-        images = [img.rotate(90, expand=True) for img in images]
-        images_ia = [img.rotate(90, expand=True) for img in images_ia]
-        mask = mask.rotate(90, expand=True)
+    # check si rotation nécessaire
+    if CONFIG.format_rotate != 0:
+        images = [img.rotate(CONFIG.format_rotate, expand=True) for img in images]
+        images_ia = [img.rotate(CONFIG.format_rotate, expand=True) for img in images_ia]
+        mask = mask.rotate(CONFIG.format_rotate, expand=True)
 
-    # code cartoucherie, refactor et standardiser
-    if FORMAT == "10x15Paysage" or FORMAT == "10x15PaysageNB":
-        x_positions = [70, 1860, 70, 1860]
-        y_positions = [70, 70, 1275, 1275]
-        for img, x_pos, y_pos in zip(images, x_positions, y_positions):
-            PROCESS_FILE_BACKGROUND.paste(img, (x_pos, y_pos))
-    else:
-        # Positionnement des images sur le fond
-        x_positions = [70, 965, 1860, 2755]  # ajuster ou calculer cette liste en fonction de PHOTO_COUNT
-        
-        for img, img_ia, x_pos in zip(images, images_ia, x_positions):
-            PROCESS_FILE_BACKGROUND.paste(img, (x_pos, 70), mask)
-            PROCESS_FILE_BACKGROUND.paste(img_ia, (x_pos, 1275), mask)
+    # positionnement des images suivant leur positionnement (slot) correspondant au format
+    i = 0
+    for img, img_ia in zip(images, images_ia):
+        # Récup des slots correspondants au numéro de pose
+        tmpSlot = []
+        for key, slot in CONFIG.slot_photos.items():
+            print(slot)
+            if int(slot['num_pose']) == i:
+                tmpSlot.append(slot)
+
+        PROCESS_FILE_BACKGROUND.paste(img, (tmpSlot[0]['posX'], tmpSlot[0]['posY']), mask)
+        # si pose noir et blanc ou IA pour le format en cours.
+        if len(tmpSlot) > 1:
+            PROCESS_FILE_BACKGROUND.paste(img_ia, (tmpSlot[1]['posX'], tmpSlot[1]['posY']), mask)
+
+        i = i+1
+
 
     # Gestion des layers
     layers = CONFIG.layers

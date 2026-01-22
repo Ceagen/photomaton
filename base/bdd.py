@@ -26,6 +26,10 @@ class Config:
         self.lcd = False
         self.keypad = False
         self.cashless_mdb = False
+        self.format_rotate = False
+        self.format_cut = True
+        self.slot_photos = {}
+
 
         
 
@@ -88,10 +92,11 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
                 bLEDSTRIP BOOL DEFAULT 0,
                 bROTATE_MATRIX BOOL DEFAULT 0,
                 bANALOG_READ BOOL DEFAULT 0,
+                nbPhotoLeft INT DEFAULT 0,
                 bLCD BOOL DEFAULT 0,
                 bKEYPAD BOOL DEFAULT 0,
-                bCASHLESS_MDB BOOL DEFAULT 0,
-                nbPhotoLeft INT DEFAULT 0
+                bCASHLESS_MDB BOOL DEFAULT 0
+                
             );
             """)
 
@@ -161,7 +166,7 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
             """)
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS USER(
-                    ID INT PRIMARY KEY AUTOINCREMENT,
+                    ID INTEGER PRIMARY KEY AUTOINCREMENT,
                     Login VARCHAR(25),
                     Mdp VARCHAR(50)
                 )
@@ -169,9 +174,10 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
 
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS FORMAT (
-                    ID	INT  PRIMARY KEY AUTOINCREMENT,
+                    ID	INTEGER  PRIMARY KEY AUTOINCREMENT,
                     NOM	VARCHAR2(50) NOT NULL,
-                    ROTATE INTEGER NOT NULL DEFAULT 0)
+                    ROTATE INTEGER NOT NULL DEFAULT 0,
+                    CUT BOOL NOT NULL DEFAULT 1)
             """)
 
             cursor.execute("""
@@ -252,6 +258,22 @@ def loadConfig(JSON, NOM_BOOTH):
             "y": lrow[12],
             "format": activeRow[2]
         }
+
+    # Chargement du infos format et du positionnement des photos.
+    cursor.execute("SELECT FORMAT.ROTATE, SLOT.ID, SLOT.POSX, SLOT.POSY, SLOT.WIDTH, SLOT.HEIGHT, SLOT.NUM_POSE "\
+                "FROM FORMAT, SLOT " \
+                "WHERE FORMAT.ID = SLOT.ID_FORMAT AND FORMAT.NOM = ? "
+                "ORDER BY SLOT.NUM_POSE ", (formatDefaut,))
+    for row in cursor:
+        config.format_rotate = bool(row[0])
+        config.slot_photos[row[1]] = {
+            "posX": row[2],
+            "posY": row[3],
+            "width": row[4],
+            "height": row[5],
+            "num_pose": row[6]
+        }
+    print(config.slot_photos)
 
     #chargement des prompts
     config.prompts = {}
@@ -383,6 +405,21 @@ def refreshConfig(config: Config):
             "format": row[1]
         }
 
+    # Chargement du infos format et du positionnement des photos.
+    cursor.execute("SELECT FORMAT.ROTATE, SLOT.ID, SLOT.POSX, SLOT.POSY, SLOT.WIDTH, SLOT.HEIGHT, SLOT.NUM_POSE "\
+                "FROM FORMAT, SLOT " \
+                "WHERE FORMAT.ID = SLOT.ID_FORMAT AND FORMAT.NOM = ? "
+                "ORDER BY SLOT.NUM_POSE ", (config.format,))
+    for row in cursor:
+        config.format_rotate = bool(row[0])
+        config.slot_photos[row[1]] = {
+            "posX": row[2],
+            "posY": row[3],
+            "width": row[4],
+            "height": row[5],
+            "num_pose": row[6]
+        }
+    print(config.slot_photos)
     #chargement des prompts
     cursor.execute("SELECT ID_PHOTOMATON, positive, negative, name, emplacement FROM PROMPT WHERE ID_PHOTOMATON = ?", (ID_BOOTH,))
     for lrow in cursor:
