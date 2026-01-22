@@ -22,11 +22,13 @@
             <div class="editor_container">
                 <span><h5>Nom:</h5><input type="text" id="nom" name="nom" class="form-control" placeholder="Nom" value="{{design_name}}" required></span>
                 <span><h5>Format:</h5>
-                    <select name="format" id="format" class="form-select">
+                    <select id="format" class="form-select" disabled>
                       <option value="2xPaysage" {% if design_format == "2xPaysage" %}selected{% endif %}>2xPaysage</option>
                       <option value="2xPortrait" {% if design_format == "2xPortrait" %}selected{% endif %}>2xPortrait</option>
                       <option value="10x15Paysage" {% if design_format == "10x15Paysage" %}selected{% endif %}>10x15Paysage</option>
                     </select>
+                    
+                    <input type="hidden" name="format" value="{{ design_format }}">
                 </span>
                 <span><h5>Background:</h5><button type="button" class="btn btn-outline-primary selectPhotoButton w-100">Sélectionner une photo</button></span>
             </div>

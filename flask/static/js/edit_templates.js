@@ -1,6 +1,6 @@
 let selectedBackgroundImage = null
-const imageControls = [];
 let deletedLayerIds = [];
+let controlsInitialized = false;
 document.addEventListener('DOMContentLoaded', ()=>{
   const selectPhotoOption = document.querySelector(".selectPhotoButton")
   const photoDisplay = document.querySelector(".selection_photo_display")
@@ -253,8 +253,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
   buildTemplate(formatSelect.value);
   
   // Update when changed
-  formatSelect.addEventListener("change", (e) => {
-      buildTemplate(e.target.value);
+  formatSelect.addEventListener("change", () => {
+      buildTemplate(e.target.value)
   });
 
   // Optional: keep responsive scaling on window resize
@@ -413,9 +413,19 @@ function linkImageControls(img, layerData = null) {
     controlGroup.removeBtn.onclick = () => {
       canvas.remove(img);
       controlGroup.removeBtn.classList.add('d-none');
+
+      if (img.layerId != null) {
+        deletedLayerIds.push(img.layerId);
+      }
+
+      controlGroup.x.value = ""
+      controlGroup.y.value = ""
+      controlGroup.size.value = ""
+    
       imageControls.splice(0, 1);
       canvas.requestRenderAll();
     };
+
   } 
   // === OTHER IMAGES ===
   else {
@@ -446,9 +456,15 @@ function linkImageControls(img, layerData = null) {
     controlGroup.removeBtn.onclick = () => {
       canvas.remove(img);
       wrapper.remove();
+        
+      if (img.layerId != null) {
+        deletedLayerIds.push(img.layerId);
+      }
+    
       imageControls.splice(imageControls.indexOf(controlGroup), 1);
       canvas.requestRenderAll();
     };
+
   }
 
   // === INITIAL VALUES (FROM DB) ===
@@ -484,6 +500,10 @@ function linkImageControls(img, layerData = null) {
 
   imageControls.push(controlGroup);
 }
+
+  document.getElementById('remove_first').addEventListener('click', (e)=>{
+    e.preventDefault()
+  })
 
   document.getElementById('delete_image').addEventListener('mouseover', ()=>{
       document.getElementById('signalText').style.display = 'flex'
@@ -595,7 +615,6 @@ function linkImageControls(img, layerData = null) {
       fabric.Image.fromURL(
         `data:image/png;base64,${layer.image}`,
         img => {
-
           img.set({
           left: layer.x,
           top: layer.y,
@@ -619,7 +638,7 @@ function linkImageControls(img, layerData = null) {
             size: layer.size ?? 100,
             isFirst: index === 0
           });
-
+          
           normalizeZOrder();
         }
       );
@@ -627,30 +646,68 @@ function linkImageControls(img, layerData = null) {
   }
 
   document.getElementById('editTemplate').addEventListener('click', () => {
+    console.log("Deleted layers:", deletedLayerIds);
     const payload = {
       design: {
-        id: DESIGN_ID,
         name: document.getElementById('nom').value,
         format: currentTemplate,
         background: currentBackground
       },
 
       layers: imageControls.map(ctrl => ({
-      id: ctrl.layerId,
-      posX: parseInt(ctrl.x.value),
-      posY: parseInt(ctrl.y.value),
-      isNew: ctrl.layerId == null,
-      image: ctrl.layerId == null ? ctrl.imageBase64 : null,
-      image_name: ctrl.layerId == null ? ctrl.imageName : null
-    })),
+        id: ctrl.layerId,
+        posX: parseInt(ctrl.x.value),
+        posY: parseInt(ctrl.y.value),
+        isNew: ctrl.layerId == null,
+        image: ctrl.layerId == null ? ctrl.imageBase64 : null,
+        image_name: ctrl.layerId == null ? ctrl.imageName : null
+      })),
 
       deletedLayers: deletedLayerIds
     };
 
+    const Layers = canvas.getObjects()
+      .filter(obj => obj.isNew === true)
+      .map(obj => {
+
+        return {
+          image: obj.toDataURL({ format: 'png' }),
+          image_name: obj.fileName,
+          x: Math.round(obj.left),
+          y: Math.round(obj.top)
+        };
+      });
+
     fetch('/update_template', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({
+        design: {
+          id: DESIGN_ID,
+          name: document.getElementById('nom').value,
+          format: currentTemplate,
+          background: currentBackground
+        },
+      
+        existingLayers: imageControls
+          .filter(ctrl => ctrl.layerId != null)
+          .map(ctrl => ({
+            id: ctrl.layerId,
+            posX: Number(ctrl.x.value) || 0,
+            posY: Number(ctrl.y.value) || 0
+          })),
+        
+        newLayers: canvas.getObjects()
+          .filter(obj => obj.layerId == null && !obj.isSlotElement && !obj.isSlotImage)
+          .map(obj => ({
+            image: obj.toDataURL({ format: 'png' }),
+            image_name: obj.fileName,
+            posX: Math.round(obj.left),
+            posY: Math.round(obj.top)
+          })),
+        
+        deletedLayers: deletedLayerIds
+      })
     });
   });
 
@@ -677,5 +734,117 @@ function linkImageControls(img, layerData = null) {
     controlGroup.y.value = layerData?.y ?? Math.round(img.top);
     controlGroup.size.value =
       layerData?.size ?? Math.round(img.scaleX * 100);
+  }
+
+  function rebuildCanvas() {
+    canvas.clear();
+
+    // 1️⃣ slots / format
+    currentTemplate = formatSelect.value
+    buildTemplate(currentTemplate);
+
+    // 2️⃣ background
+    if (currentBackground || BACKGROUND_BASE64) {
+      loadBackgroundFromState();
+    }
+
+    imageControls = imageControls.map(ctrl => ({
+      layerId: ctrl.layerId,
+      imageBase64: ctrl.imageBase64,
+      x: Number(ctrl.x ?? ctrl.posX?.value),
+      y: Number(ctrl.y ?? ctrl.posY?.value),
+      scale: Number(ctrl.scale ?? (ctrl.size?.value ? ctrl.size.value / 100 : 1))
+    }))
+
+    // 3️⃣ user layers
+    restoreUserLayers();
+
+    canvas.requestRenderAll();
+  }
+
+  function loadBackgroundFromState() {
+    const bg = currentBackground || BACKGROUND_BASE64;
+    if (!bg) return;
+
+    const cw = 3700
+    const ch = 2500
+    fabric.Image.fromURL(bg, img => {
+      const iw = img.width;
+      const ih = img.height;
+      
+      const scale = Math.max(cw / iw, ch / ih);
+
+      canvas.setBackgroundImage(
+        img,
+        canvas.renderAll.bind(canvas),
+        {
+          originX: 'center',
+          originY: 'center',
+          left: cw / 2,
+          top: ch / 2,
+          scaleX: scale,
+          scaleY: scale,
+          selectable: false,
+          evented: false
+        }
+      );
+    });
+  }
+
+  function restoreUserLayers() {
+
+    // clear old canvas layers only
+    canvas.getObjects().forEach(obj => {
+      if (obj.isUserLayer) canvas.remove(obj);
+    });
+
+    LAYERS.forEach((rawCtrl, index) => {
+
+      const ctrl = normalizeLayer(rawCtrl);
+
+      if (!ctrl.imageBase64 || isNaN(ctrl.x) || isNaN(ctrl.y)) return;
+
+      fabric.Image.fromURL(
+        `data:image/png;base64,${ctrl.imageBase64}`,
+        img => {
+
+          img.set({
+            left: ctrl.x,
+            top: ctrl.y,
+            scaleX: ctrl.scale,
+            scaleY: ctrl.scale,
+            isUserLayer: true,
+            layerId: ctrl.layerId,
+            selectable: true
+          });
+
+          canvas.add(img);
+          canvas.bringToFront(img);
+
+          // 🔥 CREATE INPUTS ONLY ON FIRST LOAD
+          if (!controlsInitialized) {
+            linkImageControls(img, {
+              posX: ctrl.x,
+              posY: ctrl.y,
+              size: ctrl.scale * 100,
+              isFirst: index === 0
+            });
+          }
+        }
+      );
+    });
+
+    controlsInitialized = true;
+    canvas.requestRenderAll();
+  }
+
+  function normalizeLayer(ctrl) {
+    return {
+      layerId: ctrl.id,
+      imageBase64: ctrl.image,
+      x: Number(ctrl.x),
+      y: Number(ctrl.y),
+      scale: ctrl.scale ?? 1 // default scale
+    };
   }
 })

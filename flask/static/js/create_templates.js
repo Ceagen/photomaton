@@ -246,9 +246,48 @@ document.addEventListener('DOMContentLoaded', ()=>{
   // Build initial format
   buildTemplate(formatSelect.value);
   
-  // Update when changed
+  // store previous value
+  formatSelect.dataset.previousValue = formatSelect.value;
+
+  formatSelect.addEventListener("focus", (e) => {
+    formatSelect.dataset.previousValue = e.target.value;
+  });
+
   formatSelect.addEventListener("change", (e) => {
-      buildTemplate(e.target.value);
+
+    const hasContent = canvas.getObjects().some(
+      o => !o.isSlot && !o.isSlotImage
+    );
+
+    // Ask FIRST
+    if (hasContent) {
+      const confirmChange = confirm(
+        'En changeant le format, si vous aviez déjà un background ou un layer, cette action va tout supprimer. Souhaitez-vous continuer ?'
+      );
+
+      if (!confirmChange) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.target.value = formatSelect.dataset.previousValue;
+        return;
+      }
+    }
+
+    // ✅ User confirmed → NOW destroy stuff
+    buildTemplate(e.target.value);
+
+    canvas.getObjects().forEach(o => {
+      if (!o.isSlot && !o.isSlotImage) {
+        canvas.remove(o);
+      }
+    });
+
+    // reset inputs safely
+    document.getElementById("pos_X").value = '';
+    document.getElementById("pos_Y").value = '';
+    document.getElementById("size-1").value = '';
+
+    canvas.requestRenderAll();
   });
 
   // Optional: keep responsive scaling on window resize

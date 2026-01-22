@@ -453,37 +453,40 @@ def saveTemplate(design_id):
 
 @app.route('/update_template', methods=['POST'])
 def update_template():
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not data:
+        return jsonify(error="Invalid JSON"), 400
+
     design_id = data['design']['id']
 
-    print(design_id)
     # UPDATE EXISTING
-    for layer in data['layers']:
-        if not layer['isNew']:
-            update_layer(
-                layer['posX'],
-                layer['posY'],
-                design_id,
-                layer['id']
-            )
+    for layer in data.get('existingLayers', []):
+        update_layer(
+            layer['posX'],
+            layer['posY'],
+            design_id,
+            layer['id']
+        )
 
     # INSERT NEW
-    for layer in data['layers']:
-        if layer['isNew']:
-            header, encoded = layer['image'].split(",", 1)
-            binary_image = base64.b64decode(encoded)
+    for layer in data.get('newLayers', []):
+        image_data = layer['image']
+        if ',' in image_data:
+            _, image_data = image_data.split(',', 1)
 
-            insertIntoLayer(
-                binary_image,
-                layer['posX'],
-                layer['posY'],
-                design_id,
-                layer.get('image_name')
-            )
+        binary_image = base64.b64decode(image_data)
+
+        insertIntoLayer(
+            binary_image,
+            layer['posX'],
+            layer['posY'],
+            design_id,
+            layer.get('image_name')
+        )
 
     # DELETE
     for layer_id in data.get('deletedLayers', []):
-        delete_layer(layer_id)
+        delLayer(layer_id)
 
     return jsonify(success=True)
 
