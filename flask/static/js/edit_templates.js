@@ -377,6 +377,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
             scaleY: 1,
             isFromDB: false,
             layerId: null,
+            lockRotation: true,
           });
 
           canvas.add(img);
@@ -405,14 +406,18 @@ function linkImageControls(img, layerData = null) {
       y: document.getElementById('pos_Y'),
       size: document.getElementById('size_1'),
       removeBtn: document.getElementById('remove_first'),
-      layerId: img.layerId
+      rotateBtn: document.getElementById('remove_rotate_first'),
+      layerId: img.layerId,
+      img
     };
 
     controlGroup.removeBtn.classList.remove('d-none');
+    controlGroup.rotateBtn.classList.remove('d-none');
 
     controlGroup.removeBtn.onclick = () => {
       canvas.remove(img);
       controlGroup.removeBtn.classList.add('d-none');
+      controlGroup.rotateBtn.classList.add('d-none')
 
       if (img.layerId != null) {
         deletedLayerIds.push(img.layerId);
@@ -426,6 +431,12 @@ function linkImageControls(img, layerData = null) {
       canvas.requestRenderAll();
     };
 
+    controlGroup.rotateBtn?.addEventListener('click', () => {
+      canvas.setActiveObject(img);
+      img.rotate((img.angle || 0) + 90);
+      img.setCoords();
+      canvas.requestRenderAll();
+    });
   } 
   // === OTHER IMAGES ===
   else {
@@ -440,6 +451,7 @@ function linkImageControls(img, layerData = null) {
       <label>Size:</label>
       <input type="number" class="form-control w-auto size">%
       <button class="btn btn-danger btn-sm remove-img">✖</button>
+      <button type="button" class="btn btn-secondary rotate-img"><i class="fa-solid fa-rotate-right"></i></button>
     `;
 
     controller.parentNode.insertBefore(wrapper, controller.nextSibling);
@@ -450,6 +462,7 @@ function linkImageControls(img, layerData = null) {
       y: wrapper.querySelector('.pos_Y'),
       size: wrapper.querySelector('.size'),
       removeBtn: wrapper.querySelector('.remove-img'),
+      rotateBtn: wrapper.querySelector('.rotate-img'),
       layerId: img.layerId
     };
 
@@ -462,6 +475,14 @@ function linkImageControls(img, layerData = null) {
       }
     
       imageControls.splice(imageControls.indexOf(controlGroup), 1);
+      canvas.requestRenderAll();
+    };
+
+    controlGroup.rotateBtn.onclick = (e) => {
+      e.preventDefault()
+      canvas.setActiveObject(img);
+      img.rotate((img.angle || 0) + 90);
+      img.setCoords();
       canvas.requestRenderAll();
     };
 
@@ -502,6 +523,10 @@ function linkImageControls(img, layerData = null) {
 }
 
   document.getElementById('remove_first').addEventListener('click', (e)=>{
+    e.preventDefault()
+  })
+
+  document.getElementById('remove_rotate_first').addEventListener('click', (e)=>{
     e.preventDefault()
   })
 
@@ -624,6 +649,7 @@ function linkImageControls(img, layerData = null) {
           layerId: layer.id,
           hasControls: true,
           lockUniScaling: true,
+          lockRotation: true,
           isFromDB: true,
         });
 
@@ -646,22 +672,22 @@ function linkImageControls(img, layerData = null) {
   }
 
   document.getElementById('editTemplate').addEventListener('click', () => {
-    console.log("Deleted layers:", deletedLayerIds);
     const payload = {
       design: {
+        id: DESIGN_ID,
         name: document.getElementById('nom').value,
         format: currentTemplate,
         background: currentBackground
       },
 
       layers: imageControls.map(ctrl => ({
-        id: ctrl.layerId,
-        posX: parseInt(ctrl.x.value),
-        posY: parseInt(ctrl.y.value),
-        isNew: ctrl.layerId == null,
-        image: ctrl.layerId == null ? ctrl.imageBase64 : null,
-        image_name: ctrl.layerId == null ? ctrl.imageName : null
-      })),
+      id: ctrl.layerId,
+      posX: parseInt(ctrl.x.value),
+      posY: parseInt(ctrl.y.value),
+      isNew: ctrl.layerId == null,
+      image: ctrl.layerId == null ? ctrl.imageBase64 : null,
+      image_name: ctrl.layerId == null ? ctrl.imageName : null
+    })),
 
       deletedLayers: deletedLayerIds
     };
@@ -693,6 +719,7 @@ function linkImageControls(img, layerData = null) {
           .filter(ctrl => ctrl.layerId != null)
           .map(ctrl => ({
             id: ctrl.layerId,
+            image: ctrl.img.toDataURL({format: 'png'}),
             posX: Number(ctrl.x.value) || 0,
             posY: Number(ctrl.y.value) || 0
           })),

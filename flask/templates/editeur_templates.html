@@ -60,6 +60,7 @@
                       <label>Size:</label>
                       <input type="number" class="form-control w-auto size" id="size_1" size="10">%
                       <button class="btn btn-danger btn-sm remove-img d-none" id="remove_first" type="button">✖</button>
+                      <button class="btn btn-secondary rotate-img d-none" id="remove_rotate_first"><i class="fa-solid fa-rotate-right"></i></button>
                       <input class="add_image" id="add_image" type="file" name="files[]" hidden multiple>
                       <label for="add_image" class="btn btn-success">Ajouter</label>
                     </div>
@@ -83,6 +84,7 @@
                       <label>Size:</label>
                       <input type="number" class="form-control w-auto size" id="size_1" size="10">%
                       <button class="btn btn-danger btn-sm remove-img d-none" id="remove_first">✖</button>
+                      <button class="btn btn-secondary rotate-img d-none" id="remove_rotate_first"><i class="fa-solid fa-rotate-right"></i></button>
                       <input class="add_image" id="add_image" type="file" name="files[]" hidden multiple>
                       <label for="add_image" class="btn btn-success">Ajouter</label>
                     </div>
@@ -103,7 +105,7 @@
 
 {% if mode  == "create" %}
     <script>
-        const DESIGN_ID = document.getElementById('designID').value
+        const DESIGN_ID = {{design_id}}
     </script>
 {% else %}
     <script>

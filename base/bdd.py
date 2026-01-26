@@ -701,15 +701,15 @@ def get_layers(id):
     finally:
         conn.close()
 
-def update_layer(posX, posY, iddesign, layer_id):
+def update_layer(image, posX, posY, iddesign, layer_id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute("""
             UPDATE LAYER
-            SET PosX = ?, PosY = ?
+            SET Image = ?, PosX = ?, PosY = ?
             WHERE ID = ? AND ID_DESIGN = ?
-        """, (posX, posY, layer_id, iddesign))
+        """, (image, posX, posY, layer_id, iddesign))
         conn.commit()
     except Exception as e:
         conn.rollback()

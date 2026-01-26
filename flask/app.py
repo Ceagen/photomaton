@@ -302,14 +302,10 @@ def editeurTemplate(config_id):
             background_blob,   #BLOB
             config_id
         )
-        
-        #STORE IT
-        session['design_id'] = design_id
 
-        return redirect(url_for('editeurTemplate',config_id=config_id,design_id=design_id))
-
-    #READ IT (NO DB CALL)
-    design_id = session.get('design_id')
+        return redirect(url_for('edit_Template',config_id=config_id,design_id=design_id))
+    
+    design_id = int(getDesignId()) +1
     server_images = os.listdir(UPLOAD_FOLDER) if os.path.exists(UPLOAD_FOLDER) else []
     return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,design_id=design_id,name=name,mode="create",Return="config")
 
@@ -454,23 +450,34 @@ def saveTemplate(design_id):
 @app.route('/update_template', methods=['POST'])
 def update_template():
     data = request.get_json(silent=True)
+    print("RAW DATA:", data)
     if not data:
         return jsonify(error="Invalid JSON"), 400
 
     design_id = data['design']['id']
 
-    # UPDATE EXISTING
     for layer in data.get('existingLayers', []):
+        image_data_url = layer.get('image')
+
+        if image_data_url:
+            header, encoded = image_data_url.split(',', 1)
+            binary_image = base64.b64decode(encoded)
+        else:
+            binary_image = None  # optional, see note below
+
         update_layer(
+            binary_image,
             layer['posX'],
             layer['posY'],
             design_id,
             layer['id']
         )
 
+
     # INSERT NEW
     for layer in data.get('newLayers', []):
         image_data = layer['image']
+        print(f"image data : {image_data}")
         if ',' in image_data:
             _, image_data = image_data.split(',', 1)
 

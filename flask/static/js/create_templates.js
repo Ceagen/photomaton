@@ -400,6 +400,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
           img.set({
             left: 0,
             top: 0,
+            originX: 'left',
+            originY: 'top',
             selectable: true,
             evented: true,
             isUserLayer: true,
@@ -432,11 +434,13 @@ document.addEventListener('DOMContentLoaded', ()=>{
         x: document.getElementById('pos_X'),
         y: document.getElementById('pos_Y'),
         size: document.getElementById('size_1'),
-        removeBtn: document.getElementById('remove_first')
+        removeBtn: document.getElementById('remove_first'),
+        rotateBtn: document.getElementById('remove_rotate_first')
       };
     
       // show delete button once an image exists
       controlGroup.removeBtn.classList.remove('d-none');
+      controlGroup.rotateBtn.classList.remove('d-none');
     
       controlGroup.removeBtn.onclick = () => {
         canvas.remove(img);
@@ -447,10 +451,18 @@ document.addEventListener('DOMContentLoaded', ()=>{
         controlGroup.size.value = '';
       
         controlGroup.removeBtn.classList.add('d-none');
+        controlGroup.rotateBtn.classList.add('d-none')
       
         imageControls = imageControls.filter(c => c !== controlGroup);
         canvas.requestRenderAll();
       };
+
+      controlGroup.rotateBtn?.addEventListener('click', () => {
+        canvas.setActiveObject(img);
+        img.rotate((img.angle || 0) + 90);
+        img.setCoords();
+        canvas.requestRenderAll();
+      });
     } else {
       //For other images, create new inputs dynamically
       const wrapper = document.createElement('div');
@@ -464,6 +476,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
         <label>Size:</label>
         <input type="number" class="form-control w-auto size" size="10">%
         <button class="btn btn-danger btn-sm remove-img">✖</button>
+        <button type="button" class="btn btn-secondary rotate-img"><i class="fa-solid fa-rotate-right"></i></button>
       `;
 
       controller.parentNode.insertBefore(wrapper, controller.nextSibling);
@@ -473,7 +486,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
         x: wrapper.querySelector('.pos_X'),
         y: wrapper.querySelector('.pos_Y'),
         size: wrapper.querySelector('.size'),
-        removeBtn: wrapper.querySelector('.remove-img')
+        removeBtn: wrapper.querySelector('.remove-img'),
+        rotateBtn: wrapper.querySelector('.rotate-img')
       };
 
       //Delete this image + its controls
@@ -483,6 +497,14 @@ document.addEventListener('DOMContentLoaded', ()=>{
         imageControls = imageControls.filter(c => c !== controlGroup);
         canvas.requestRenderAll();
       });
+
+      controlGroup.rotateBtn.onclick = (e) => {
+        e.preventDefault()
+        canvas.setActiveObject(img);
+        img.rotate((img.angle || 0) + 90);
+        img.setCoords();
+        canvas.requestRenderAll();
+      };
     }
 
     // set initial values
@@ -523,6 +545,10 @@ document.addEventListener('DOMContentLoaded', ()=>{
       controlGroup.y.value = Math.round(img.top);
     });
   }
+
+  document.getElementById('remove_rotate_first').addEventListener('click', (e)=>{
+    e.preventDefault()
+  })
 
   document.getElementById('delete_image').addEventListener('mouseover', ()=>{
       document.getElementById('signalText').style.display = 'flex'
@@ -584,16 +610,11 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
   const saveTemplate = document.getElementById('saveTemplate');
 
-  saveTemplate.addEventListener('click', async () => {
-    if (!DESIGN_ID) {
-      console.warn("Design not created yet");
-      return;
-    }
-
-    await saveCanvasLayers();
+  saveTemplate.addEventListener('click', () => {
+    saveCanvasLayers();
   });
 
-  async function saveCanvasLayers() {
+  function saveCanvasLayers() {
     cheat_id = null
     const layers = canvas.getObjects()
       .filter(obj => obj.isUserLayer === true)
@@ -611,8 +632,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
         };
       });
       
-    cheat_id = Number(DESIGN_ID) + 1
-    return fetch(`/saveTemplate/${cheat_id}`, {
+    return fetch(`/saveTemplate/${DESIGN_ID}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
