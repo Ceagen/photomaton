@@ -51,6 +51,20 @@ function printImage(photoId, filename) {
         console.error('Error:', error);
     });
 }
-function delete_alert(){
-    alert("Vous venez de supprimer cette config")
+function delete_alert(designs_id) {
+
+  alert("Vous venez de supprimer cette config");
+
+  fetch(`/delete_design/${designs_id}`, {
+    method: 'POST'
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      location.reload(); // or redirect
+    }
+  })
+  .catch(error => {
+    console.error('Error:', error);
+  });
 }

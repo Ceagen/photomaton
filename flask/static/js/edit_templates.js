@@ -370,6 +370,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
           img.set({
             left: 0,
             top: 0,
+            originX: 'center',
+            originY: 'center',
             selectable: true,
             evented: true,
             isUserLayer: true,
@@ -479,13 +481,24 @@ function linkImageControls(img, layerData = null) {
     };
 
     controlGroup.rotateBtn.onclick = (e) => {
-      e.preventDefault()
-      canvas.setActiveObject(img);
+      e.preventDefault();
+
+      // store visual center BEFORE rotation
+      const center = img.getCenterPoint();
+
+      // rotate
       img.rotate((img.angle || 0) + 90);
+
+      // restore visual center
+      img.setPositionByOrigin(center, 'center', 'center');
+
       img.setCoords();
       canvas.requestRenderAll();
-    };
 
+      // update inputs (logical position)
+      controlGroup.x.value = Math.round(img.left);
+      controlGroup.y.value = Math.round(img.top);
+    };
   }
 
   // === INITIAL VALUES (FROM DB) ===
@@ -643,6 +656,8 @@ function linkImageControls(img, layerData = null) {
           img.set({
           left: layer.x,
           top: layer.y,
+          originX: 'center',
+          originY: 'center',
           scaleX: layer.size ? layer.size / 100 : 1,
           scaleY: layer.size ? layer.size / 100 : 1,
           isUserLayer: true,
@@ -672,38 +687,6 @@ function linkImageControls(img, layerData = null) {
   }
 
   document.getElementById('editTemplate').addEventListener('click', () => {
-    const payload = {
-      design: {
-        id: DESIGN_ID,
-        name: document.getElementById('nom').value,
-        format: currentTemplate,
-        background: currentBackground
-      },
-
-      layers: imageControls.map(ctrl => ({
-      id: ctrl.layerId,
-      posX: parseInt(ctrl.x.value),
-      posY: parseInt(ctrl.y.value),
-      isNew: ctrl.layerId == null,
-      image: ctrl.layerId == null ? ctrl.imageBase64 : null,
-      image_name: ctrl.layerId == null ? ctrl.imageName : null
-    })),
-
-      deletedLayers: deletedLayerIds
-    };
-
-    const Layers = canvas.getObjects()
-      .filter(obj => obj.isNew === true)
-      .map(obj => {
-
-        return {
-          image: obj.toDataURL({ format: 'png' }),
-          image_name: obj.fileName,
-          x: Math.round(obj.left),
-          y: Math.round(obj.top)
-        };
-      });
-
     fetch('/update_template', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -873,5 +856,41 @@ function linkImageControls(img, layerData = null) {
       y: Number(ctrl.y),
       scale: ctrl.scale ?? 1 // default scale
     };
+  }
+
+  function exportBakedImage(obj) {
+    // clone object so we don't mess with canvas state
+    return new Promise(resolve => {
+      obj.clone(clone => {
+
+        // Apply scale to width/height
+        clone.scaleX = 1;
+        clone.scaleY = 1;
+
+        clone.set({
+          width: obj.width * obj.scaleX,
+          height: obj.height * obj.scaleY,
+        });
+
+        const tempCanvas = new fabric.StaticCanvas(null, {
+          width: clone.width,
+          height: clone.height
+        });
+
+        clone.set({
+          left: clone.width / 2,
+          top: clone.height / 2,
+          originX: 'center',
+          originY: 'center'
+        });
+
+        tempCanvas.add(clone);
+        tempCanvas.renderAll();
+
+        resolve(
+          tempCanvas.toDataURL({ format: 'png' })
+        );
+      });
+    });
   }
 })

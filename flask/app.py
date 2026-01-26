@@ -252,12 +252,13 @@ def delete(config_id):
     delLayerAssocieADesign(design_id)
     return redirect(url_for('index'))
 
-@app.route('/<int:config_id>/delete_design/<int:designs_id>')
-def deleteDesign(designs_id,config_id):
-    delete = delDesign(designs_id)
-    if delete:
-        delLayer(designs_id)
-    return redirect(url_for('edit_configuration', config_id = config_id))
+@app.route('/delete_design/<int:designs_id>', methods=['POST'])
+def deleteDesign(designs_id):
+    delDesign(designs_id)
+    delLayerAssocieADesign(designs_id)
+    return jsonify({
+        "success": True,
+    })
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS

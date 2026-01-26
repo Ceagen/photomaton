@@ -398,17 +398,19 @@ document.addEventListener('DOMContentLoaded', ()=>{
           originalSize1.height = img.height;
 
           img.set({
-            left: 0,
-            top: 0,
-            originX: 'left',
-            originY: 'top',
+            originX: 'center',
+            originY: 'center',
+            left: canvas.getWidth() / 2,
+            top: canvas.getHeight() / 2,
             selectable: true,
             evented: true,
             isUserLayer: true,
             scaleX: 1,
             scaleY: 1,
+            angle: 0
           });
-
+          
+          img.setCoords();
           canvas.add(img);
           canvas.requestRenderAll();
 
@@ -499,11 +501,23 @@ document.addEventListener('DOMContentLoaded', ()=>{
       });
 
       controlGroup.rotateBtn.onclick = (e) => {
-        e.preventDefault()
-        canvas.setActiveObject(img);
+        e.preventDefault();
+        
+        // store visual center BEFORE rotation
+        const center = img.getCenterPoint();
+        
+        // rotate
         img.rotate((img.angle || 0) + 90);
+        
+        // restore visual center
+        img.setPositionByOrigin(center, 'center', 'center');
+        
         img.setCoords();
         canvas.requestRenderAll();
+        
+        // update inputs (logical position)
+        controlGroup.x.value = Math.round(img.left);
+        controlGroup.y.value = Math.round(img.top);
       };
     }
 
