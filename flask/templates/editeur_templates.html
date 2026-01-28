@@ -113,7 +113,6 @@
         {% endif %}
 
         const LAYERS = {{ layers | tojson | safe }};
-        console.log(LAYERS)
         const EXISTING_LAYERS = {{ layers|tojson }};
     </script>
 {% endif %}

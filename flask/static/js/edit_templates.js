@@ -465,7 +465,8 @@ function linkImageControls(img, layerData = null) {
       size: wrapper.querySelector('.size'),
       removeBtn: wrapper.querySelector('.remove-img'),
       rotateBtn: wrapper.querySelector('.rotate-img'),
-      layerId: img.layerId
+      layerId: img.layerId,
+      img
     };
 
     controlGroup.removeBtn.onclick = () => {
@@ -674,8 +675,10 @@ function linkImageControls(img, layerData = null) {
 
           //THIS IS WHAT YOU WERE MISSING
           linkImageControls(img, {
+            layerId: layer.id,
             x: layer.x,
             y: layer.y,
+            img: img,
             size: layer.size ?? 100,
             isFirst: index === 0
           });
@@ -686,8 +689,8 @@ function linkImageControls(img, layerData = null) {
     });
   }
 
-   const editTemplate = document.getElementById('editTemplate')
-   editTemplate.addEventListener('click', () => {
+    const editTemplate = document.getElementById('editTemplate')
+    editTemplate.addEventListener('click', () => {
     let backgroundData = null;
 
     if (currentBackground && typeof currentBackground.toDataURL === 'function') {
@@ -698,12 +701,9 @@ function linkImageControls(img, layerData = null) {
       }
     }
 
-    console.log(
-  imageControls.map(c => ({
-    layerId: c.layerId,
-    hasImg: !!c.img
-  }))
-)
+    imageControls.forEach((c, i) => {
+  console.log(i, c.layerId, c.img)
+})
 
     fetch('/update_template', {
       method: 'POST',

@@ -52,7 +52,7 @@
 <div class="container-img">
     {% for image in images %}
         <div class="Photos">
-            <img class="img-photo" src="{{ url_for('serve_image', photo_id=photo_id, filename=image) }}" 
+            <img class="img-photo" src="{{ url_for('serve_image', photo_id=photo_id, folder_name=folder_name, filename=image) }}" 
                  alt="Image">
         </div>
     {% endfor %}

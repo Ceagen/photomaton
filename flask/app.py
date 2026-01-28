@@ -11,7 +11,7 @@ from pathlib import Path
 import base64
 from PIL import Image
 import io
-#from camera_controller import camera_controller
+from camera_controller import camera_controller
 from template import templates_bp
 
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
@@ -127,76 +127,105 @@ def logout():
     flash('Logged out.', 'info')
     return redirect(url_for('login'))
 
-@app.route('/')
-#@login_required
+@app.route('/', methods=['GET'])
 def index():
     photomatons = all_photomaton()
-    photo = all_photo()
+    # On récupère toutes les photos (ID, Date, Repertoire/Chemin)
+    raw_photos = all_photo() 
     config = all_configuration()
+
+    processed_photos = []
+    for p in raw_photos:
+        # On transforme l'objet SQL en dictionnaire pour pouvoir ajouter des clés
+        photo_dict = dict(p)
+        
+        # On extrait le nom du dossier à partir du chemin enregistré en BDD
+        # (Si ta colonne s'appelle 'Repertoire', on utilise p['Repertoire'])
+        raw_path = p['Repertoire'] or p['folder_name'] or ""
+        
+        if raw_path:
+            # On ne garde que le nom final du dossier (ex: 2025_09_19_00_32_02)
+            photo_dict['folder_name'] = os.path.basename(raw_path.strip().rstrip('/\\'))
+        else:
+            photo_dict['folder_name'] = "unknown"
+            
+        processed_photos.append(photo_dict)
 
     pm_data = photomatons[0] if photomatons else {'Nom': 'Non configuré', 'nbPhotoLeft': 0}
 
-    # Sécurité : si la BDD est vide, on crée des listes vides pour éviter le crash du HTML
-    return render_template('index.html', photo=photo, photomaton = pm_data, config = config, name = name)
+    return render_template('index.html', 
+                           photo=processed_photos, 
+                           photomaton=pm_data, 
+                           config=config, 
+                           name=name)
 
 @app.route('/photo/<int:photo_id>')
 def photo(photo_id):
-    # 1. Récupérer le nom du dossier (la date) depuis la BDD
-    folder_name = get_folder_name_from_db(photo_id)
-    
-    # 2. Reconstruire le chemin RELATIF par rapport à ton projet
-    # On part de base_path (déjà défini en haut de ton app.py)
-    local_path = os.path.normpath(os.path.join(base_path, 'Capture', 'Photos', folder_name))
-
-    # Debug pour vérifier dans ton terminal
-    print(f"DEBUG PHOTO: Tentative d'accès à -> {local_path}")
-
-    if not os.path.exists(local_path):
-        # Si le dossier /Photos/ n'existe pas, on tente le dossier parent
-        local_path = os.path.normpath(os.path.join(base_path, 'Capture', folder_name))
-
-    if not os.path.exists(local_path):
-        return f"Dossier introuvable localement : {local_path}", 404
-
-    # 3. Lister les images normalement
-    image_filenames = [
-        f for f in os.listdir(local_path)
-        if f.lower().endswith(('.jpg', '.jpeg', '.png', '.gif'))
-    ]
-
-    details = detail_photo(photo_id)
-    return render_template('photo.html', photo_id=photo_id, images=image_filenames, details=details, name=name, Return = "index")
-
-@app.route('/thumbnail/<int:photo_id>')
-def display_photo(photo_id):
-    # 1. Récupérer le chemin brut (peut être /home/... ou C:\Users\...)
-    raw_path = get_full_folder_from_db(photo_id)
-    if not raw_path:
-        return abort(404)
-
-    # 2. Extraire uniquement le nom du dossier (ex: 2026_01_11_21_12_06)
-    folder_name = os.path.basename(raw_path.strip().rstrip('/\\'))
-
-    # 3. Reconstruire le chemin local vers tes captures
-    # On cherche dans base/captures/NOM_DOSSIER
-    true_path = os.path.normpath(os.path.join(base_path, 'captures', folder_name))
-
-    # 4. Chercher l'image à afficher (print.jpg ou la première image du dossier)
-    if os.path.exists(true_path):
-        # On essaie de trouver print.jpg qui est l'image finale
-        print_file = os.path.join(true_path, 'print.jpg')
-        if os.path.exists(print_file):
-            return send_file(print_file)
+    try:
+        # 1. Récupérer le nom brut depuis 
+        raw_folder_path = get_folder_name_from_db(photo_id)
         
-        # Si print.jpg n'existe pas, on cherche n'importe quelle image .jpg
-        for root, dirs, files in os.walk(true_path):
-            images = [f for f in files if f.lower().endswith(('.jpg', '.png'))]
-            if images:
-                images.sort()
-                return send_file(os.path.join(root, images[0]))
+        if not raw_folder_path:
+            return "Aucun répertoire enregistré pour cette photo.", 404
 
-    # Si rien n'est trouvé, on renvoie une image vide ou erreur
-    return abort(404)
+        # 2. Nettoyage : On ne garde que le nom du dossier final (ex: 2025_09_19_00_32_02)
+        # Cela évite d'envoyer un chemin Linux complet dans l'URL
+        folder_name = os.path.basename(raw_folder_path.strip('/'))
+
+        # 3. Tentative de localisation du dossier sur le serveur
+        # On teste les deux chemins possibles que tu as mentionnés
+        path_options = [
+            os.path.join(base_path, 'captures', folder_name),
+            os.path.join(base_path, 'captures', 'Photos', folder_name)
+        ]
+
+        local_path = None
+        for path in path_options:
+            if os.path.exists(path):
+                local_path = path
+                break
+
+        if not local_path:
+            print(f"ERREUR : Dossier introuvable. Tenté : {path_options}")
+            return f"Dossier introuvable sur le serveur ({folder_name})", 404
+
+        # 4. Liste des images valides
+        image_filenames = [
+            f for f in os.listdir(local_path)
+            if f.lower().endswith(('.jpg', '.jpeg', '.png', '.gif'))
+        ]
+        image_filenames.sort() # Optionnel : pour les avoir dans l'ordre (0.jpg, 1.jpg...)
+
+        # 5. Récupération des détails pour le tableau
+        details = detail_photo(photo_id)
+
+        print(details)
+
+        # 6. Envoi au template
+        return render_template(
+            'photo.html', 
+            photo_id=photo_id, 
+            images=image_filenames, 
+            details=details, 
+            name=name,
+            folder_name=folder_name, # CRUCIAL pour url_for('serve_image')
+            Return="index"
+        )
+
+    except Exception as e:
+        print(f"ERREUR CRITIQUE ROUTE PHOTO : {e}")
+        return f"Erreur interne : {str(e)}", 500
+
+@app.route('/serve_image/<int:photo_id>/<folder_name>/<filename>')
+def serve_image(photo_id, folder_name, filename):
+    # On reconstruit le chemin en partant de la base du projet
+    # base_path doit pointer vers le dossier qui contient 'captures'
+    directory = os.path.join(base_path, 'captures', folder_name)
+    
+    # DEBUG pour vérifier dans la console si le chemin est bon :
+    print(f"SERVE_IMAGE cherche ici : {directory}/{filename}")
+    
+    return send_from_directory(directory, filename)
 
 @app.route('/printer/<int:photo_id>', methods = ['GET','POST'])
 def printer(photo_id):
@@ -302,7 +331,7 @@ def serve_captures(template, filename):
     return send_from_directory(folder, filename)
 
 #### <CAMERA ####
-"""@app.route('/get_camera_settings')
+@app.route('/get_camera_settings')
 #@login_required
 def get_camera_settings():
     settings = camera_controller.get_camera_settings()
@@ -321,12 +350,12 @@ def capture_test():
     result = camera_controller.capture_test(UPLOAD_FOLDER)
     if result.get('success'):
         result['url'] = url_for('uploaded_file', filename=result['filename'])
-    return jsonify(result)"""
+    return jsonify(result)
 
 @app.route('/start_photomaton', methods=['POST'])
 #@login_required
 def start_photomaton():
-    """Créer le fichier start.txt pour démarrer le photomaton"""
+    #Créer le fichier start.txt pour démarrer le photomaton
     try:
         # Chemin vers le fichier start.txt
         start_file_path = os.path.join(base_path, 'start.txt')
