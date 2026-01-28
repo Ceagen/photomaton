@@ -5,7 +5,6 @@
 {% block body %}
 <div class="main_body">
         {% if mode == "create" %}
-    <form method="POST" class="formEditeur" enctype="multipart/form-data">
             <div class="editor_container">
                 <span><h5>Nom:</h5><input type="text" id="nom" name="nom" class="form-control" placeholder="Nom" required></span>
                 <span><h5>Format:</h5>
@@ -27,28 +26,24 @@
                       <option value="2xPortrait" {% if design_format == "2xPortrait" %}selected{% endif %}>2xPortrait</option>
                       <option value="10x15Paysage" {% if design_format == "10x15Paysage" %}selected{% endif %}>10x15Paysage</option>
                     </select>
-                    
+
                     <input type="hidden" name="format" value="{{ design_format }}">
                 </span>
                 <span><h5>Background:</h5><button type="button" class="btn btn-outline-primary selectPhotoButton w-100">Sélectionner une photo</button></span>
             </div>
-        {% endif %}
-
+        {% endif %} 
         <div class="selection_photo_display mt-4 text-center">
           <button id="serverBtn" name="serverBtn" type="button" class="btn btn-secondary me-2">Server</button>
           <input id="uploadBtn" name="uploadBtn" type="file" accept=".jpg,.jpeg" hidden>
           <label for="uploadBtn" class="btn btn-primary uploadBtn">Upload</label>
-        </div>
-
+        </div>  
         <div class="Images"></div>
-        <input type="hidden" name="serverImage" id="selectedImage">
-
+        <input type="hidden" name="serverImage" id="selectedImage"> 
         <div class="templates_container">
             <!-- 🎯 Canvas with controlled aspect ratio -->
             <div class="canvas-wrapper">
                 <canvas id="canvas"></canvas>
-            </div>
-
+            </div>  
             {% if mode == "create" %}
                 <div class="templates_edit"></div>
                     <!-- First image -->
@@ -70,7 +65,7 @@
                     </div>
                 </div>
             
-                <button type="submit" class="btn" id="saveTemplate">
+                <button type="button" class="btn" id="saveTemplate">
                     <i class="fas fa-plus-circle me-1"></i> Sauver le design
                 </button>
             {% else %}
@@ -93,19 +88,19 @@
                         <div id="signalText" style="display: none;"><p id="signalParagraphe"><i class="fa-solid fa-triangle-exclamation"></i> Attention, ce bouton va supprimer tous les éléments dans le template</p></div>
                     </div>
                 </div>
-                
+
                 <button type="submit" class="btn" id="editTemplate">
                     Editer le Template
                 </button>
-            {% endif %}
             <input type="hidden" id="designID" value="{{design_id}}">
         </div>
     </form>
+    {% endif %}
 </div>
 
 {% if mode  == "create" %}
     <script>
-        const DESIGN_ID = {{design_id}}
+        CONFIG_ID = {{config_id}}
     </script>
 {% else %}
     <script>
@@ -118,6 +113,7 @@
         {% endif %}
 
         const LAYERS = {{ layers | tojson | safe }};
+        console.log(LAYERS)
         const EXISTING_LAYERS = {{ layers|tojson }};
     </script>
 {% endif %}

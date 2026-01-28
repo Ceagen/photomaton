@@ -653,20 +653,20 @@ function linkImageControls(img, layerData = null) {
       fabric.Image.fromURL(
         `data:image/png;base64,${layer.image}`,
         img => {
-          img.set({
-          left: layer.x,
-          top: layer.y,
-          originX: 'center',
-          originY: 'center',
-          scaleX: layer.size ? layer.size / 100 : 1,
-          scaleY: layer.size ? layer.size / 100 : 1,
-          isUserLayer: true,
-          layerId: layer.id,
-          hasControls: true,
-          lockUniScaling: true,
-          lockRotation: true,
-          isFromDB: true,
-        });
+            img.set({
+            left: layer.x,
+            top: layer.y,
+            originX: 'center',
+            originY: 'center',
+            scaleX: layer.size ? layer.size / 100 : 1,
+            scaleY: layer.size ? layer.size / 100 : 1,
+            isUserLayer: true,
+            layerId: layer.id,
+            hasControls: true,
+            lockUniScaling: true,
+            lockRotation: true,
+            isFromDB: true,
+          });
 
           canvas.add(img);
           canvas.bringToFront(img);
@@ -686,7 +686,25 @@ function linkImageControls(img, layerData = null) {
     });
   }
 
-  document.getElementById('editTemplate').addEventListener('click', () => {
+   const editTemplate = document.getElementById('editTemplate')
+   editTemplate.addEventListener('click', () => {
+    let backgroundData = null;
+
+    if (currentBackground && typeof currentBackground.toDataURL === 'function') {
+      try {
+        backgroundData = currentBackground.toDataURL({ format: 'png' });
+      } catch (e) {
+        console.warn("Background export failed");
+      }
+    }
+
+    console.log(
+  imageControls.map(c => ({
+    layerId: c.layerId,
+    hasImg: !!c.img
+  }))
+)
+
     fetch('/update_template', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -695,30 +713,56 @@ function linkImageControls(img, layerData = null) {
           id: DESIGN_ID,
           name: document.getElementById('nom').value,
           format: currentTemplate,
-          background: currentBackground
+          background: backgroundData
         },
-      
         existingLayers: imageControls
-          .filter(ctrl => ctrl.layerId != null)
-          .map(ctrl => ({
-            id: ctrl.layerId,
-            image: ctrl.img.toDataURL({format: 'png'}),
-            posX: Number(ctrl.x.value) || 0,
-            posY: Number(ctrl.y.value) || 0
-          })),
-        
+        .filter(ctrl =>
+          ctrl.layerId != null &&
+          ctrl.img &&
+          typeof ctrl.img.toDataURL === 'function'
+        )
+        .map(ctrl => {
+          try {
+            return {
+              id: ctrl.layerId,
+              image: ctrl.img.toDataURL({ format: 'png' }),
+              posX: Number(ctrl.x.value) || 0,
+              posY: Number(ctrl.y.value) || 0
+            };
+          } catch (e) {
+            console.warn("Skipping broken existing layer", ctrl.layerId);
+            return null;
+          }
+        })
+        .filter(Boolean),
+
         newLayers: canvas.getObjects()
-          .filter(obj => obj.layerId == null && !obj.isSlotElement && !obj.isSlotImage)
-          .map(obj => ({
-            image: obj.toDataURL({ format: 'png' }),
-            image_name: obj.fileName,
-            posX: Math.round(obj.left),
-            posY: Math.round(obj.top)
-          })),
-        
+        .filter(obj =>
+          obj &&
+          obj.type === 'image' &&
+          obj.layerId == null &&
+          !obj.isSlotElement &&
+          !obj.isSlotImage &&
+          typeof obj.toDataURL === 'function'
+        )
+        .map(obj => {
+          try {
+            return {
+              image: obj.toDataURL({ format: 'png' }),
+              image_name: obj.fileName ?? null,
+              posX: Math.round(obj.left),
+              posY: Math.round(obj.top)
+            };
+          } catch (e) {
+            console.warn("Skipping non-exportable object", obj);
+            return null;
+          }
+        })
+        .filter(Boolean),
+
         deletedLayers: deletedLayerIds
       })
-    });
+    })
   });
 
   window.addEventListener("resize", resizeCanvas);
@@ -744,153 +788,5 @@ function linkImageControls(img, layerData = null) {
     controlGroup.y.value = layerData?.y ?? Math.round(img.top);
     controlGroup.size.value =
       layerData?.size ?? Math.round(img.scaleX * 100);
-  }
-
-  function rebuildCanvas() {
-    canvas.clear();
-
-    // 1️⃣ slots / format
-    currentTemplate = formatSelect.value
-    buildTemplate(currentTemplate);
-
-    // 2️⃣ background
-    if (currentBackground || BACKGROUND_BASE64) {
-      loadBackgroundFromState();
-    }
-
-    imageControls = imageControls.map(ctrl => ({
-      layerId: ctrl.layerId,
-      imageBase64: ctrl.imageBase64,
-      x: Number(ctrl.x ?? ctrl.posX?.value),
-      y: Number(ctrl.y ?? ctrl.posY?.value),
-      scale: Number(ctrl.scale ?? (ctrl.size?.value ? ctrl.size.value / 100 : 1))
-    }))
-
-    // 3️⃣ user layers
-    restoreUserLayers();
-
-    canvas.requestRenderAll();
-  }
-
-  function loadBackgroundFromState() {
-    const bg = currentBackground || BACKGROUND_BASE64;
-    if (!bg) return;
-
-    const cw = 3700
-    const ch = 2500
-    fabric.Image.fromURL(bg, img => {
-      const iw = img.width;
-      const ih = img.height;
-      
-      const scale = Math.max(cw / iw, ch / ih);
-
-      canvas.setBackgroundImage(
-        img,
-        canvas.renderAll.bind(canvas),
-        {
-          originX: 'center',
-          originY: 'center',
-          left: cw / 2,
-          top: ch / 2,
-          scaleX: scale,
-          scaleY: scale,
-          selectable: false,
-          evented: false
-        }
-      );
-    });
-  }
-
-  function restoreUserLayers() {
-
-    // clear old canvas layers only
-    canvas.getObjects().forEach(obj => {
-      if (obj.isUserLayer) canvas.remove(obj);
-    });
-
-    LAYERS.forEach((rawCtrl, index) => {
-
-      const ctrl = normalizeLayer(rawCtrl);
-
-      if (!ctrl.imageBase64 || isNaN(ctrl.x) || isNaN(ctrl.y)) return;
-
-      fabric.Image.fromURL(
-        `data:image/png;base64,${ctrl.imageBase64}`,
-        img => {
-
-          img.set({
-            left: ctrl.x,
-            top: ctrl.y,
-            scaleX: ctrl.scale,
-            scaleY: ctrl.scale,
-            isUserLayer: true,
-            layerId: ctrl.layerId,
-            selectable: true
-          });
-
-          canvas.add(img);
-          canvas.bringToFront(img);
-
-          // 🔥 CREATE INPUTS ONLY ON FIRST LOAD
-          if (!controlsInitialized) {
-            linkImageControls(img, {
-              posX: ctrl.x,
-              posY: ctrl.y,
-              size: ctrl.scale * 100,
-              isFirst: index === 0
-            });
-          }
-        }
-      );
-    });
-
-    controlsInitialized = true;
-    canvas.requestRenderAll();
-  }
-
-  function normalizeLayer(ctrl) {
-    return {
-      layerId: ctrl.id,
-      imageBase64: ctrl.image,
-      x: Number(ctrl.x),
-      y: Number(ctrl.y),
-      scale: ctrl.scale ?? 1 // default scale
-    };
-  }
-
-  function exportBakedImage(obj) {
-    // clone object so we don't mess with canvas state
-    return new Promise(resolve => {
-      obj.clone(clone => {
-
-        // Apply scale to width/height
-        clone.scaleX = 1;
-        clone.scaleY = 1;
-
-        clone.set({
-          width: obj.width * obj.scaleX,
-          height: obj.height * obj.scaleY,
-        });
-
-        const tempCanvas = new fabric.StaticCanvas(null, {
-          width: clone.width,
-          height: clone.height
-        });
-
-        clone.set({
-          left: clone.width / 2,
-          top: clone.height / 2,
-          originX: 'center',
-          originY: 'center'
-        });
-
-        tempCanvas.add(clone);
-        tempCanvas.renderAll();
-
-        resolve(
-          tempCanvas.toDataURL({ format: 'png' })
-        );
-      });
-    });
   }
 })

@@ -22,44 +22,8 @@ templates_bp = Blueprint(
 
 @templates_bp.route('/<int:config_id>/editeur_templates', methods=['GET', 'POST'])
 def editeurTemplate(config_id):
-    if request.method == 'POST':
-        form = request.form
-
-        uploaded_file = request.files.get('uploadBtn')
-        selected_server_image = form.get('serverImage')
-
-        background_blob = None
-
-        # CASE 1 — Upload
-        if uploaded_file and uploaded_file.filename:
-            img = Image.open(uploaded_file).convert("RGBA")
-            buf = io.BytesIO()
-            img.save(buf, format="PNG")
-            background_blob = buf.getvalue()
-
-        # CASE 2 — Server image
-        elif selected_server_image:
-            server_path = os.path.join(assets_path, selected_server_image)
-            if os.path.exists(server_path):
-                with Image.open(server_path) as img:
-                    img = img.convert("RGBA")
-                    buf = io.BytesIO()
-                    img.save(buf, format="PNG")
-                    background_blob = buf.getvalue()
-
-        # CREATE DESIGN
-        design_id = insertIntoDesign(
-            form['nom'],
-            form['format'],
-            background_blob,   #BLOB
-            config_id
-        )
-
-        return redirect(url_for('templates.edit_Template',config_id=config_id,design_id=design_id))
-    
-    design_id = int(getDesignId()) +1
     server_images = os.listdir(UPLOAD_FOLDER) if os.path.exists(UPLOAD_FOLDER) else []
-    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,design_id=design_id,name=name,mode="create",Return="config")
+    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,name=name,mode="create",Return="config")
 
 @templates_bp.route('/<int:config_id>/editeur_templates/<int:design_id>', methods=['GET', 'POST'])
 def edit_Template(config_id, design_id):
@@ -124,14 +88,21 @@ def edit_Template(config_id, design_id):
 
     return render_template("editeur_templates.html",mode="edit",design_id=design_id,design_name=design['NomDesign'],design_format=design['Format'],layers=layers_payload, name=name,background=background_b64, Return="config",config_id=config_id)
 
-@templates_bp.route('/saveTemplate/<int:design_id>', methods=['POST'])
-def saveTemplate(design_id):
+@templates_bp.route('/saveTemplate', methods=['POST'])
+def saveTemplate():
     data = request.get_json()
 
-    layers = data.get('layers', [])
+    name = data['name']
+    format_ = data['format']
+    config_id = data['config_id']
     background = data.get('background')
+    layers = data.get('layers', [])
 
-    #Save background ONCE (if exists)
+    # ---- CREATE DESIGN ----
+    # insertIntoDesign returns the actual ID
+    design_id = insertIntoDesign(name, format_, None, config_id)
+
+    # ---- SAVE BACKGROUND ----
     if background:
         bg_source = None
         server_path = os.path.join(assets_path, background)
@@ -148,10 +119,9 @@ def saveTemplate(design_id):
                 buf = io.BytesIO()
                 img.save(buf, format="PNG")
                 bg_binary = buf.getvalue()
-
             updateDesignBackground(design_id, bg_binary)
 
-    #Insert user layers ONLY
+    # ---- SAVE LAYERS ----
     for layer in layers:
         header, encoded = layer['image'].split(",", 1)
         binary_image = base64.b64decode(encoded)
@@ -161,36 +131,34 @@ def saveTemplate(design_id):
             layer['x'],
             layer['y'],
             design_id,
-            layer['image_name']
+            layer.get('image_name', f'layer_{layer.get("index",0)}')
         )
 
-    return jsonify({"success": True})
+    return jsonify({"success": True, "design_id": design_id})
 
-@templates_bp.route('/update_template', methods=['POST'])
+@templates_bp.route('/update_template', methods=['GET','POST'])
 def update_template():
     data = request.get_json(silent=True)
     if not data:
         return jsonify(error="Invalid JSON"), 400
 
     design_id = data['design']['id']
+    existing_layers = data.get("existingLayers",[])
 
-    for layer in data.get('existingLayers', []):
+    for layer in existing_layers:
         image_data_url = layer.get('image')
 
         if image_data_url:
             header, encoded = image_data_url.split(',', 1)
             binary_image = base64.b64decode(encoded)
-        else:
-            binary_image = None  # optional, see note below
 
         update_layer(
             binary_image,
             layer['posX'],
             layer['posY'],
-            design_id,
-            layer['id']
+            layer['id'],      # layer_id
+            design_id         # design_id
         )
-
 
     # INSERT NEW
     for layer in data.get('newLayers', []):

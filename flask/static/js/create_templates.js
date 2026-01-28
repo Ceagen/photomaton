@@ -623,37 +623,44 @@ document.addEventListener('DOMContentLoaded', ()=>{
   resizeCanvas();
 
   const saveTemplate = document.getElementById('saveTemplate');
+  saveTemplate.addEventListener('click', (e) => {
+    e.preventDefault(); // stop form submission
 
-  saveTemplate.addEventListener('click', () => {
-    saveCanvasLayers();
-  });
-
-  function saveCanvasLayers() {
-    cheat_id = null
     const layers = canvas.getObjects()
-      .filter(obj => obj.isUserLayer === true)
-      .map(obj => {
-        const width = obj.width * obj.scaleX;
-        const height = obj.height * obj.scaleY;
+      .filter(obj => obj.isUserLayer)
+      .map((obj, i) => ({
+        image: obj.toDataURL({ format: 'png' }),
+        x: Math.round(obj.left),
+        y: Math.round(obj.top),
+        width: Math.round(obj.width * obj.scaleX),
+        height: Math.round(obj.height * obj.scaleY),
+        index: i,
+        image_name: obj.fileName
+      }));
 
-        return {
-          image: obj.toDataURL({ format: 'png' }),
-          image_name: obj.fileName,
-          x: Math.round(obj.left),
-          y: Math.round(obj.top)
-          //width: Math.round(width),
-          //height: Math.round(height)
-        };
-      });
-      
-    return fetch(`/saveTemplate/${DESIGN_ID}`, {
+    // background selection
+    let bg = selectedBackgroundImage || null;
+
+    // fetch to unified route
+    fetch(`/saveTemplate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        design_id: DESIGN_ID,
-        layers: layers,
-        background: selectedBackgroundImage
+        name: document.getElementById('nom').value,
+        format: currentTemplate,
+        config_id: CONFIG_ID,
+        background: bg,
+        layers: layers
       })
-    });
-  }
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success && data.design_id) {
+        console.log("Design created with ID:", data.design_id);
+        DESIGN_ID = data.design_id;
+        window.location.href = `/${CONFIG_ID}/editeur_templates/${data.design_id}`;
+      }
+    })
+    .catch(err => console.error(err));
+  });
 })
