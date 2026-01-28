@@ -88,7 +88,7 @@ cursor = conn.cursor()
 #)
 
 login = "SONO Nana"
-plain_pwd = "#Nana18minutepapillons"
+plain_pwd = "1234"
 hashed_pwd = generate_password_hash(plain_pwd)
 cursor.execute("INSERT INTO USER (Login, Mdp, role) VALUES (?, ?, ?)", (login, hashed_pwd,'admin',))
 conn.commit()

@@ -49,11 +49,13 @@
                     <p>Bienvenue, <strong>{{ session.get('username') }}</strong></p>
                     
                     <hr>
-                    
                     {# Le bouton Créer un compte apparaît seulement pour l'admin #}
                     {% if session.get('role') == 'admin' %}
                         <a href="{{ url_for('register') }}" class="btn btn-success w-100 mb-2">
                             <i class="fa-solid fa-user-plus"></i> Créer un compte
+                        </a>
+                        <a href="{{ url_for('liste_utilisateurs') }}" class="list-group-item list-group-item-action">
+                            <i class="fa-solid fa-users-gear me-2"></i> Gérer les utilisateurs
                         </a>
                     {% endif %}
                     
@@ -84,32 +86,5 @@
     </div>
 
     {% block body %}{% endblock %}
-
-    <!--script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const userIcon = document.getElementById('userIcon');
-            const loginOverlay = document.getElementById('loginOverlay');
-            const closeLogin = document.getElementById('closeLogin');
-
-            if (userIcon && loginOverlay) {
-                userIcon.addEventListener('click', function() {
-                    loginOverlay.style.display = 'flex';
-                });
-            }
-
-            if (closeLogin && loginOverlay) {
-                closeLogin.addEventListener('click', function() {
-                    loginOverlay.style.display = 'none';
-                });
-            }
-
-            // Fermer l'overlay si on clique à côté du formulaire
-            window.addEventListener('click', function(event) {
-                if (event.target == loginOverlay) {
-                    loginOverlay.style.display = 'none';
-                }
-            });
-        });
-    </script-->
 </body>
 </html>

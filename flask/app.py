@@ -11,8 +11,12 @@ from pathlib import Path
 import base64
 from PIL import Image
 import io
-from camera_controller import camera_controller
+#from camera_controller import camera_controller
 from template import templates_bp
+import hashlib
+
+
+os.environ['OPENSSL_CONF'] = '/dev/null'
 
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','assets'))
@@ -96,43 +100,67 @@ def login():
     return render_template('login.html')
 
 @app.route('/Inscription', methods=['GET', 'POST'])
+@admin_required
 def register():
-    # SÉCURITÉ : On utilise session.get('username') au lieu de current_user
-    # Seul l'admin a le droit d'accéder à cette page
-    if session.get('role') != 'admin':
+    # 1. Vérification de sécurité (Admin obligatoire)
+    user_permissions = session.get('permissions', [])
+    if 'admin' not in user_permissions:
         flash("Accès refusé. Seul l'administrateur peut créer des comptes.", "danger")
         return redirect(url_for('index'))
 
     if request.method == 'POST':
         username = request.form.get('username')
         pwd = request.form.get('password')
+        selected_permissions = request.form.getlist('permissions[]')
         
-        # 1. Vérification via ta fonction existante si l'utilisateur existe déjà
+        # 2. Validation des champs
+        if not username or not pwd:
+            flash("L'identifiant et le mot de passe sont obligatoires.", "warning")
+            return render_template('register.html', name=name)
+            
+        if not selected_permissions:
+            flash("Veuillez attribuer au moins un droit.", "warning")
+            return render_template('register.html', name=name)
+
+        # 3. Vérification d'existence (Évite les doublons)
         if getLogin(username):
-            flash(f"Désolé, l'utilisateur '{username}' existe déjà.", 'danger')
+            flash(f"L'utilisateur '{username}' existe déjà.", 'danger')
+            return render_template('register.html', name=name)
+
+        # 4. HACHAGE OBLIGATOIRE (Comme demandé)
+        # On transforme le mot de passe clair en hash ici même
+        hashed_pwd = generate_password_hash(pwd)
+
+        # 5. Préparation des droits ("lecture,edition")
+        role_string = ",".join(selected_permissions)
+
+        # 6. Envoi vers bdd.py
+        # On passe 'hashed_pwd' car le travail est déjà fait !
+        if register_user(username, hashed_pwd, role_string):
+            flash(f"Compte '{username}' créé avec succès !", 'success')
+            return redirect(url_for('liste_utilisateurs'))
         else:
-            # 2. Appel de ta fonction register_user pour enregistrer en base
-            if register_user(username, pwd):
-                flash(f"Le compte pour '{username}' a été créé avec succès !", 'success')
-                # L'admin a fini, on le ramène à l'accueil
-                return redirect(url_for('index'))
-            else:
-                flash('Une erreur technique est survenue lors de la création.', 'danger')
+            flash('Erreur technique lors de la création.', 'danger')
                 
-    return render_template('register.html')
+    return render_template('register.html', name=name)
 
 @app.route('/logout')
 def logout():
     session.clear()
     flash('Logged out.', 'info')
     return redirect(url_for('login'))
-
-@app.route('/', methods=['GET'])
+    
+@app.route('/')
 def index():
-    photomatons = all_photomaton()
-    # On récupère toutes les photos (ID, Date, Repertoire/Chemin)
-    raw_photos = all_photo() 
-    config = all_configuration()
+    # 1. On récupère les données et on s'assure que ce sont des listes (même vides)
+    try:
+        photomatons = all_photomaton() or []
+        raw_photos = all_photo() or []
+        config = all_configuration() or []
+    except Exception as e:
+        print(f"Erreur lors de la récupération des données : {e}")
+        photomatons, photo, config = [], [], []
+
 
     processed_photos = []
     for p in raw_photos:
@@ -154,10 +182,19 @@ def index():
     pm_data = photomatons[0] if photomatons else {'Nom': 'Non configuré', 'nbPhotoLeft': 0}
 
     return render_template('index.html', 
-                           photo=processed_photos, 
+                           photo=processed_photos,
+                           photomatons = photomatons,
                            photomaton=pm_data, 
                            config=config, 
                            name=name)
+
+@app.route('/admin/utilisateurs')
+@admin_required
+def liste_utilisateurs():
+    """Affiche la liste de tous les utilisateurs (pour l'admin)."""
+    # Appel de la fonction all_users que tu as ajoutée dans bdd.py
+    utilisateurs = all_users()
+    return render_template('user.html', users=utilisateurs, name=name)
 
 @app.route('/photo/<int:photo_id>')
 def photo(photo_id):
@@ -331,7 +368,7 @@ def serve_captures(template, filename):
     return send_from_directory(folder, filename)
 
 #### <CAMERA ####
-@app.route('/get_camera_settings')
+"""@app.route('/get_camera_settings')
 #@login_required
 def get_camera_settings():
     settings = camera_controller.get_camera_settings()
@@ -377,7 +414,7 @@ def start_photomaton():
         return jsonify({
             'success': False, 
             'error': f'Erreur: {str(e)}'
-        })
+        })"""
 
 #### CAMERA/> ####
 
