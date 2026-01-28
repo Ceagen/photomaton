@@ -875,7 +875,7 @@ def getLogin(username):
     finally:
         conn.close()
 
-def register_user(login, password):
+def register_user(login, password,role):
     """Enregistre un nouvel utilisateur avec un mot de passe haché."""
     conn = get_db_connection()
     try:
@@ -930,5 +930,17 @@ def updateDesignBackground(design_id, bg_binary):
     except Exception as e:
         conn.rollback()
         print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+
+def all_users():
+    """Récupère la liste de tous les utilisateurs pour l'affichage admin."""
+    conn = get_db_connection()
+    try:
+        users = conn.execute("SELECT ID, Login, Role FROM USER").fetchall()
+        return users
+    except Exception as e:
+        print(f"Erreur lors de la récupération des utilisateurs : {e}")
+        return []
     finally:
         conn.close()

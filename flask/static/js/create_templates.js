@@ -625,6 +625,11 @@ document.addEventListener('DOMContentLoaded', ()=>{
   const saveTemplate = document.getElementById('saveTemplate');
   saveTemplate.addEventListener('click', (e) => {
     e.preventDefault(); // stop form submission
+    if(document.getElementById('nom').value === ''){
+      const element = document.getElementById('nom');
+      element.style.border = '3px solid red';
+      return
+    }
 
     const layers = canvas.getObjects()
       .filter(obj => obj.isUserLayer)

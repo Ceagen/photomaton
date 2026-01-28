@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="admin-page animate-in">
+    <div class="container py-5">
+        
+        <div class="user-management-card shadow-2xl mx-auto overflow-hidden">
+            <div class="premium-header d-flex justify-content-between align-items-center px-4 py-4">
+                <div class="d-flex align-items-center">
+                    <div class="header-icon-circle me-3">
+                        <i class="fa-solid fa-id-card-clip fa-bounce-hover"></i>
+                    </div>
+                    <div>
+                        <h2 class="photomaton m-0 text-white display-6 fw-bold">CENTRE DE CONTRÔLE</h2>
+                        <div class="d-flex align-items-center mt-2">
+                            <span id="user-count" class="found-badge-xl shadow-lg">
+                                {{ users|length }} MEMBRES
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('register') }}" class="btn-create-user-master">
+                    <i class="fa-solid fa-plus-circle me-2"></i>RECRÉER UN PROFIL
+                </a>
+            </div>
+
+            <div class="p-4 bg-white main-content-area">
+                {# --- ALERTES FLASHY --- #}
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} custom-alert border-0 shadow-sm mb-4 slide-down" role="alert">
+                                <i class="fa-solid fa-shield-check me-2"></i> {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {# --- DASHBOARD DE CONTRÔLE DENSE --- #}
+                <div class="glass-control-panel p-4 mb-4 rounded-5">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-xl-5">
+                            <div class="search-bar-premium position-relative">
+                                <i class="fa-solid fa-search position-absolute top-50 start-0 translate-middle-y ms-3 text-pink"></i>
+                                <input type="text" id="searchInput" onkeyup="filterTable()" class="form-control ps-5 custom-input-studio" placeholder="Chercher un expert, un rôle ou un ID...">
+                            </div>
+                        </div>
+                        <div class="col-xl-7">
+                            <div class="filter-matrix d-flex justify-content-xl-end gap-2 flex-wrap">
+                                <button onclick="filterByRole('ADMIN')" class="pill-admin">Admin</button>
+                                <button onclick="filterByRole('SUPPRESSION')" class="pill-delete">Suppr.</button>
+                                <button onclick="filterByRole('MODIFICATION')" class="pill-edit">Modif.</button>
+                                <button onclick="filterByRole('LECTURE')" class="pill-read">Lecture</button>
+                                <button onclick="showAll()" class="pill-all active">Tous</button>
+                                <button onclick="sortTable(1)" class="btn-sort-circle" title="Trier l'équipe">
+                                    <i class="fa-solid fa-arrow-down-a-z"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive custom-scrollbar">
+                    <table class="table table-hover align-middle mb-0" id="userTable">
+                        <thead>
+                            <tr class="studio-th-row">
+                                <th class="ps-4">PROFIL</th>
+                                <th style="cursor:pointer;" onclick="sortTable(1)">COLLABORATEUR</th>
+                                <th>DROITS</th>
+                                <th class="text-end pe-4">ACTIONS SYSTÈME</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr class="user-row-premium">
+                                <td class="ps-4">
+                                    <div class="avatar-frame">
+                                        <div class="user-avatar-premium">
+                                            {{ user['Login'][0] | upper }}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-black text-dark fs-5">{{ user['Login'] }}</div>
+                                    <div class="text-muted-studio small uppercase">ID-{{ user['ID'] }}</div>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1 role-stack">
+                                        {% if user['Role'] %}
+                                            {% for role in user['Role'].split(',') %}
+                                                {% set r = role.strip() | upper %}
+                                                <span class="badge-role-dynamic {% if 'ADMIN' in r %}br-admin{% elif 'SUPPRESSION' in r %}br-delete{% elif 'MODIFICATION' in r %}br-edit{% else %}br-read{% endif %}">
+                                                    {{ r }}
+                                                </span>
+                                            {% endfor %}
+                                        {% else %}
+                                            <span class="badge-role-none">AUCUN DROIT</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="text-end pe-4">
+                                    {% if user['ID'] == session.get('user_id') %}
+                                        <span class="status-pill status-me">VOUS</span>
+                                    {% elif user['ID'] == 1 %}
+                                        <span class="status-pill status-root">ROOT</span>
+                                    {% else %}
+                                        <div class="action-btn-group">
+                                            <a href="{{ url_for('delete_user', user_id=user['ID']) }}" 
+                                               class="btn-action-delete"
+                                               onclick="return confirm('RÉVOQUER {{ user['Login'] }} ?')">
+                                                <i class="fa-solid fa-user-xmark"></i>
+                                            </a>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="footer-studio mt-5 d-flex justify-content-between align-items-center">
+                    <a href="{{ url_for('index') }}" class="btn-studio-back">
+                        <i class="fa-solid fa-chevron-left"></i> QUITTER LE TERMINAL
+                    </a>
+                    <div class="live-status">
+                        <span class="pulse-green"></span> SESSION SÉCURISÉE • 2026
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* --- DESIGN SYSTEM : MINUTE PAPILLONS PREMIER --- */
+:root {
+    --pink-main: #e91e63;
+    --pink-dark: #ad1457;
+    --bg-light: #fdfdfd;
+    --text-dark: #1a1a1b;
+}
+
+/* COMPTEUR XL (DEMANDÉ PLUS GRAND) */
+.found-badge-xl {
+    background: white;
+    color: var(--pink-main);
+    padding: 12px 24px;
+    border-radius: 16px;
+    font-weight: 900;
+    font-size: 1.3rem; /* Extra Large */
+    letter-spacing: 2px;
+    box-shadow: 0 10px 25px rgba(233, 30, 99, 0.25);
+    display: inline-block;
+    animation: pulse-soft 2s infinite;
+}
+
+@keyframes pulse-soft {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+}
+
+/* PANEL & INPUTS */
+.glass-control-panel {
+    background: #f8f9fa;
+    border: 1px solid #eee;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);
+}
+
+.custom-input-studio {
+    height: 55px;
+    border-radius: 15px;
+    border: 2px solid #eee;
+    font-weight: 600;
+    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.custom-input-studio:focus {
+    border-color: var(--pink-main);
+    box-shadow: 0 10px 30px rgba(233, 30, 99, 0.1);
+}
+
+/* BOUTONS FILTRES (LES 4 RÔLES) */
+.filter-matrix button {
+    border: none;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    transition: 0.3s;
+}
+
+.pill-admin { background: #fee2e2; color: #dc2626; }
+.pill-delete { background: #fef3c7; color: #d97706; }
+.pill-edit { background: #dcfce7; color: #16a34a; }
+.pill-read { background: #e0e7ff; color: #4f46e5; }
+.pill-all { background: #f3f4f6; color: #374151; }
+.pill-all.active { background: var(--pink-main); color: white; }
+
+/* DYNAMIQUE DES RÔLES DANS LE TABLEAU */
+.badge-role-dynamic {
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.65rem;
+    font-weight: 900;
+    border: 1.5px solid transparent;
+}
+.br-admin { background: #fff1f2; color: #e11d48; border-color: #fda4af; }
+.br-delete { background: #fffbeb; color: #d97706; border-color: #fcd34d; }
+.br-edit { background: #f0fdf4; color: #16a34a; border-color: #86efac; }
+.br-read { background: #eff6ff; color: #2563eb; border-color: #93c5fd; }
+
+/* TABLE & ROWS */
+.user-row-premium { transition: 0.3s ease; }
+.user-row-premium:hover { background: #fff9fb !important; transform: scale(1.005); }
+
+.user-avatar-premium {
+    width: 55px;
+    height: 55px;
+    background: linear-gradient(135deg, #1a1a1a, #444);
+    color: white;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 900;
+    border: 3px solid white;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* ACTIONS */
+.btn-action-delete {
+    width: 45px;
+    height: 45px;
+    border-radius: 14px;
+    background: #fff;
+    color: #dc3545;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    border: 1.5px solid #ffc9cd;
+    transition: 0.3s;
+}
+.btn-action-delete:hover {
+    background: #dc3545;
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+}
+
+/* BADGES STATUS */
+.status-pill {
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-weight: 900;
+    font-size: 0.7rem;
+}
+.status-me { background: #000; color: #fff; letter-spacing: 1px; }
+.status-root { background: #ffd700; color: #000; box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3); }
+
+/* ANIMATION PULSE STATUS */
+.pulse-green {
+    width: 10px;
+    height: 10px;
+    background: #10b981;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 8px;
+    box-shadow: 0 0 0 rgba(16, 185, 129, 0.4);
+    animation: pulse-status 2s infinite;
+}
+@keyframes pulse-status { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+</style>
+
+<script>
+function filterTable() {
+    const input = document.getElementById("searchInput");
+    const filter = input.value.toUpperCase();
+    const rows = document.querySelectorAll(".user-row-premium");
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+        const text = row.innerText.toUpperCase();
+        if (text.indexOf(filter) > -1) {
+            row.style.display = "";
+            visibleCount++;
+        } else {
+            row.style.display = "none";
+        }
+    });
+
+    const badge = document.getElementById("user-count");
+    badge.innerText = visibleCount + " TROUVÉ(S)";
+}
+
+function filterByRole(role) {
+    document.getElementById("searchInput").value = role;
+    filterTable();
+    document.querySelectorAll('.filter-matrix button').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+}
+
+function showAll() {
+    document.getElementById("searchInput").value = "";
+    filterTable();
+    document.querySelectorAll('.filter-matrix button').forEach(btn => btn.classList.remove('active'));
+    document.querySelector('.pill-all').classList.add('active');
+}
+</script>
+{% endblock %}

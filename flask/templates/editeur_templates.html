@@ -6,25 +6,16 @@
 <link rel="stylesheet" href="{{url_for('static', filename='css/template.css')}}">
 <div class="main_body">
         {% if mode == "create" %}
-            <div class="row">
-                <div class="editor_container">
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label for="nom" class="form-label">Nom</label>
-                            <input type="text" id="nom" name="nom" class="form-control" placeholder="Nom">
-                            <span><h5>Background:</h5><button type="button" class="btn btn-outline-primary selectPhotoButton w-100">Sélectionner une photo</button></span>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6"></div>>
-                    <span><h5>Format:</h5>
-                        <select name="format" id="format" class="form-select">
-                          <option value="2xPaysage">2xPaysage</option>
-                          <option value="2xPortrait">2xPortrait</option>
-                          <option value="10x15Paysage">10x15Paysage</option>
-                        </select>
-                    </span>
-                </div>
+            <div class="editor_container">
+                <span><h5>Nom:</h5><input type="text" id="nom" name="nom" class="form-control" placeholder="Nom"></span>
+                <span><h5>Format:</h5>
+                    <select name="format" id="format" class="form-select">
+                      <option value="2xPaysage">2xPaysage</option>
+                      <option value="2xPortrait">2xPortrait</option>
+                      <option value="10x15Paysage">10x15Paysage</option>
+                    </select>
+                </span>
+                <span><h5>Background:</h5><button type="button" class="btn btn-outline-primary selectPhotoButton w-100">Sélectionner une photo</button></span>
             </div>
         {% else %}
     <form method="POST" enctype="multipart/form-data">

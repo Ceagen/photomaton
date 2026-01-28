@@ -100,7 +100,7 @@ def login():
     return render_template('login.html')
 
 @app.route('/Inscription', methods=['GET', 'POST'])
-@admin_required
+#@admin_required
 def register():
     # 1. Vérification de sécurité (Admin obligatoire)
     user_permissions = session.get('permissions', [])
@@ -194,7 +194,7 @@ def liste_utilisateurs():
     """Affiche la liste de tous les utilisateurs (pour l'admin)."""
     # Appel de la fonction all_users que tu as ajoutée dans bdd.py
     utilisateurs = all_users()
-    return render_template('user.html', users=utilisateurs, name=name)
+    return render_template('user.html', users=utilisateurs, name=name,Return="index")
 
 @app.route('/photo/<int:photo_id>')
 def photo(photo_id):

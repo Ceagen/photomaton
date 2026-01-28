@@ -691,79 +691,75 @@ function linkImageControls(img, layerData = null) {
 
     const editTemplate = document.getElementById('editTemplate')
     editTemplate.addEventListener('click', () => {
-    let backgroundData = null;
-
-    if (currentBackground && typeof currentBackground.toDataURL === 'function') {
-      try {
-        backgroundData = currentBackground.toDataURL({ format: 'png' });
-      } catch (e) {
-        console.warn("Background export failed");
+      let backgroundData = null;
+      
+      if (currentBackground && typeof currentBackground.toDataURL === 'function') {
+        try {
+          backgroundData = currentBackground.toDataURL({ format: 'png' });
+        } catch (e) {
+          console.warn("Background export failed");
+        }
       }
-    }
-
-    imageControls.forEach((c, i) => {
-  console.log(i, c.layerId, c.img)
-})
-
-    fetch('/update_template', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        design: {
-          id: DESIGN_ID,
-          name: document.getElementById('nom').value,
-          format: currentTemplate,
-          background: backgroundData
-        },
-        existingLayers: imageControls
-        .filter(ctrl =>
-          ctrl.layerId != null &&
-          ctrl.img &&
-          typeof ctrl.img.toDataURL === 'function'
-        )
-        .map(ctrl => {
-          try {
-            return {
-              id: ctrl.layerId,
-              image: ctrl.img.toDataURL({ format: 'png' }),
-              posX: Number(ctrl.x.value) || 0,
-              posY: Number(ctrl.y.value) || 0
-            };
-          } catch (e) {
-            console.warn("Skipping broken existing layer", ctrl.layerId);
-            return null;
-          }
+    
+      fetch('/update_template', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          design: {
+            id: DESIGN_ID,
+            name: document.getElementById('nom').value,
+            format: currentTemplate,
+            background: backgroundData
+          },
+          existingLayers: imageControls
+          .filter(ctrl =>
+            ctrl.layerId != null &&
+            ctrl.img &&
+            typeof ctrl.img.toDataURL === 'function'
+          )
+          .map(ctrl => {
+            try {
+              return {
+                id: ctrl.layerId,
+                image: ctrl.img.toDataURL({ format: 'png' }),
+                posX: Number(ctrl.x.value) || 0,
+                posY: Number(ctrl.y.value) || 0
+              };
+            } catch (e) {
+              console.warn("Skipping broken existing layer", ctrl.layerId);
+              return null;
+            }
+          })
+          .filter(Boolean),
+        
+          newLayers: canvas.getObjects()
+          .filter(obj =>
+            obj &&
+            obj.type === 'image' &&
+            obj.layerId == null &&
+            !obj.isSlotElement &&
+            !obj.isSlotImage &&
+            typeof obj.toDataURL === 'function'
+          )
+          .map(obj => {
+            try {
+              return {
+                image: obj.toDataURL({ format: 'png' }),
+                image_name: obj.fileName ?? null,
+                posX: Math.round(obj.left),
+                posY: Math.round(obj.top)
+              };
+            } catch (e) {
+              console.warn("Skipping non-exportable object", obj);
+              return null;
+            }
+          })
+          .filter(Boolean),
+        
+          deletedLayers: deletedLayerIds
         })
-        .filter(Boolean),
-
-        newLayers: canvas.getObjects()
-        .filter(obj =>
-          obj &&
-          obj.type === 'image' &&
-          obj.layerId == null &&
-          !obj.isSlotElement &&
-          !obj.isSlotImage &&
-          typeof obj.toDataURL === 'function'
-        )
-        .map(obj => {
-          try {
-            return {
-              image: obj.toDataURL({ format: 'png' }),
-              image_name: obj.fileName ?? null,
-              posX: Math.round(obj.left),
-              posY: Math.round(obj.top)
-            };
-          } catch (e) {
-            console.warn("Skipping non-exportable object", obj);
-            return null;
-          }
-        })
-        .filter(Boolean),
-
-        deletedLayers: deletedLayerIds
       })
-    })
-  });
+    });
 
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();

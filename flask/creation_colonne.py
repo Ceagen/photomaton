@@ -77,15 +77,15 @@ cursor = conn.cursor()
 #    """
 #    )
 
-#cursor.execute("""
-#        CREATE TABLE IF NOT EXISTS USER(
-#        ID INTEGER PRIMARY KEY AUTOINCREMENT,
-#        Login varchar(50),
-#        Mdp varchar(150),
-#        Role TEXT DEFAULT 'user'
-#        )
-#    """
-#)
+cursor.execute("""
+        CREATE TABLE IF NOT EXISTS USER(
+        ID INTEGER PRIMARY KEY AUTOINCREMENT,
+        Login varchar(50),
+        Mdp varchar(150),
+        Role TEXT DEFAULT 'user'
+        )
+    """
+)
 
 login = "SONO Nana"
 plain_pwd = "1234"
