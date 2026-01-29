@@ -7,7 +7,7 @@
 <div class="main_body">
         {% if mode == "create" %}
             <div class="editor_container">
-                <span><h5>Nom:</h5><input type="text" id="nom" name="nom" class="form-control" placeholder="Nom"></span>
+                <span><h5>Nom:</h5><input type="text" id="nom" name="nom" class="form-control" placeholder="Nom"><span id="timedElement" class="timedElement"><p>Veillez renseigner ce champ</p></span></span>
                 <span><h5>Format:</h5>
                     <select name="format" id="format" class="form-select">
                       <option value="2xPaysage">2xPaysage</option>
@@ -63,12 +63,11 @@
                     <div class="containDelBtn">
                         <div><button id="delete_image" type="button" class="btn btn-danger mt-2">Supprimer</button></div>
                         <div id="signalText" style="display: none;"><p id="signalParagraphe"><i class="fa-solid fa-triangle-exclamation"></i> Attention, ce bouton va supprimer tous les éléments dans le template</p></div>
+                        <button type="button" class="templateSubmit btn" id="saveTemplate">
+                            <i class="fas fa-plus-circle me-1"></i> Sauver le design
+                        </button>
                     </div>
                 </div>
-            
-                <button type="button" class="templateSubmit btn" id="saveTemplate">
-                    <i class="fas fa-plus-circle me-1"></i> Sauver le design
-                </button>
                 <br>
                 <br>
             {% else %}

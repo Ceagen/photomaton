@@ -1,0 +1,15 @@
+/*.templateSubmit{
+    position: absolute;
+    left: 20%;
+    right: auto;
+    bottom: -50vh;
+}*/
+
+.containDelBtn{
+    display: grid;
+    grid-template-columns: repeat(2, 250px);
+}
+
+.timedElement {
+    display: none;
+  }

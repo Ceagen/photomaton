@@ -410,7 +410,8 @@ function linkImageControls(img, layerData = null) {
       removeBtn: document.getElementById('remove_first'),
       rotateBtn: document.getElementById('remove_rotate_first'),
       layerId: img.layerId,
-      img
+      img,
+      isDynamic: false
     };
 
     controlGroup.removeBtn.classList.remove('d-none');
@@ -466,7 +467,8 @@ function linkImageControls(img, layerData = null) {
       removeBtn: wrapper.querySelector('.remove-img'),
       rotateBtn: wrapper.querySelector('.rotate-img'),
       layerId: img.layerId,
-      img
+      img,
+      isDynamic: true
     };
 
     controlGroup.removeBtn.onclick = () => {
@@ -562,15 +564,17 @@ function linkImageControls(img, layerData = null) {
       })
 
       // Remove all dynamically created control groups (but not the default)
-      imageControls.forEach(control => {
-        // If it's a dynamic group (has a wrapper), remove it
-        if (control.wrapper) {
-          control.wrapper.remove();
+      imageControls.forEach(ctrl => {
+        if (ctrl.isDynamic && ctrl.wrapper) {
+          ctrl.wrapper.remove();
+        }
+        if(ctrl.layerId != null){
+          deletedLayerIds.push(ctrl.layerId)
         }
       });
   
       // Reset the array but keep the first one (the default input set)
-      imageControls = imageControls.filter(c => !c.wrapper);
+      imageControls = imageControls.filter(c => !c.isDynamic);
 
       //Reset references and input values for the first image
       currentFile = null;
@@ -623,6 +627,8 @@ function linkImageControls(img, layerData = null) {
           scaleX: scale,
           scaleY: scale,
           isFromDB: true,
+          bgId: DESIGN_ID,
+          IsBackGroundImg: true
         }
       );
 

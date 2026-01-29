@@ -437,7 +437,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
         y: document.getElementById('pos_Y'),
         size: document.getElementById('size_1'),
         removeBtn: document.getElementById('remove_first'),
-        rotateBtn: document.getElementById('remove_rotate_first')
+        rotateBtn: document.getElementById('remove_rotate_first'),
+        isDynamic: false
       };
     
       // show delete button once an image exists
@@ -489,7 +490,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
         y: wrapper.querySelector('.pos_Y'),
         size: wrapper.querySelector('.size'),
         removeBtn: wrapper.querySelector('.remove-img'),
-        rotateBtn: wrapper.querySelector('.rotate-img')
+        rotateBtn: wrapper.querySelector('.rotate-img'),
+        isDynamic: true
       };
 
       //Delete this image + its controls
@@ -582,15 +584,14 @@ document.addEventListener('DOMContentLoaded', ()=>{
       })
 
       // Remove all dynamically created control groups (but not the default)
-      imageControls.forEach(control => {
-        // If it's a dynamic group (has a wrapper), remove it
-        if (control.wrapper) {
-          control.wrapper.remove();
+      imageControls.forEach(ctrl => {
+        if (ctrl.isDynamic && ctrl.wrapper) {
+          ctrl.wrapper.remove();
         }
       });
   
       // Reset the array but keep the first one (the default input set)
-      imageControls = imageControls.filter(c => !c.wrapper);
+      imageControls = imageControls.filter(c => !c.isDynamic);
 
       //Reset references and input values for the first image
       currentFile = null;
@@ -627,7 +628,19 @@ document.addEventListener('DOMContentLoaded', ()=>{
     e.preventDefault(); // stop form submission
     if(document.getElementById('nom').value === ''){
       const element = document.getElementById('nom');
-      element.style.border = '3px solid red';
+        window.scrollTo({top: 0,behavior: 'smooth'});//makes the scroll animation smooth
+        // Show after 2 seconds
+        setTimeout(function() {
+          document.getElementById('timedElement').style.display = 'block';
+          element.style.border = '3px solid rgba(255, 0, 0, 0.5)';
+
+          // Hide after 3 more seconds
+          setTimeout(function() {
+            document.getElementById('timedElement').style.display = 'none';
+            element.style.border = '';
+
+          }, 3000);
+        }, 0);
       return
     }
 
