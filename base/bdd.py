@@ -480,6 +480,12 @@ def all_photo():
     cursor = conn.cursor()
     try:
         photo = cursor.execute("SELECT * FROM PHOTO ORDER BY Date DESC LIMIT 10").fetchall()
+
+        # TODO: Récupérer tous les noms de dossier dans /captures.
+        # TODO: Faire une boucle si le champ répertoire est trouvé dans la liste des dossiers.
+            #TODO: si pas trouvé break.
+
+        #TODO: renvoi juste la liste avec le dossier existant.
         return photo
     except Exception as e:
         conn.rollback()
