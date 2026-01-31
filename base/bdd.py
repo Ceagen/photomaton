@@ -168,7 +168,8 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
                 CREATE TABLE IF NOT EXISTS USER(
                     ID INTEGER PRIMARY KEY AUTOINCREMENT,
                     Login VARCHAR(25),
-                    Mdp VARCHAR(50)
+                    Mdp VARCHAR(50),
+                    Role VARCHAR(10)
                 )
             """)
 
@@ -487,11 +488,11 @@ def all_photo():
     finally:
         conn.close()
 
-def all_photomaton():
+def photomaton():
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
-        photomaton = cursor.execute("SELECT * FROM PHOTOMATON").fetchall()
+        photomaton = cursor.execute("SELECT * FROM PHOTOMATON").fetchone()
         return photomaton
     except Exception as e:
         conn.rollback()
@@ -701,6 +702,17 @@ def get_layers(id):
     finally:
         conn.close()
 
+def get_format():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT * FROM FORMAT")
+        return cursor.fetchall()
+    except Exception as e:
+        print(f"There was an error: {e}")
+    finally:
+        conn.close()
+
 def update_layer(image, posX, posY, layer_id, design_id):
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -875,15 +887,12 @@ def getLogin(username):
     finally:
         conn.close()
 
-def register_user(login, password,role):
+def register_user(login, hash_pwd,role):
     """Enregistre un nouvel utilisateur avec un mot de passe haché."""
     conn = get_db_connection()
     try:
-        # Hachage sécurisé pour check_password_hash
-        hashed_pwd = generate_password_hash(password)
-        # Insertion dans les colonnes Login, Mdp et Role
         conn.execute('INSERT INTO USER (Login, Mdp, Role) VALUES (?, ?, ?)', 
-                     (login, hashed_pwd, 'user'))
+                     (login, hash_pwd, role))
         conn.commit()
         return True
     except Exception as e:

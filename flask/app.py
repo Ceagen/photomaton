@@ -1,4 +1,4 @@
-from flask import Flask,render_template,url_for,redirect,send_file,request,redirect,jsonify,session, flash,send_from_directory
+from flask import Flask,render_template,url_for,redirect,send_file,request,redirect,jsonify,session, flash,send_from_directory,current_app
 import os
 import sqlite3
 from werkzeug.exceptions import abort
@@ -14,7 +14,6 @@ import io
 #from camera_controller import camera_controller
 from template import templates_bp
 import hashlib
-
 
 os.environ['OPENSSL_CONF'] = '/dev/null'
 
@@ -38,7 +37,7 @@ def admin_required(view_func):
             flash('Veuillez vous connecter.', 'warning')
             return redirect(url_for('login'))
         # On vérifie si le rôle enregistré en session est bien 'admin'
-        if session.get('role') != 'admin':
+        if 'admin' not in session.get('permissions', []):
             flash('Accès refusé : réservé aux administrateurs.', 'danger')
             return redirect(url_for('index'))
         return view_func(*args, **kwargs)
@@ -88,6 +87,11 @@ def login():
             # Gestion du rôle : si c'est vide en BDD, on met 'user' par défaut
             session['role'] = user['Role'] if user['Role'] else 'user'
 
+            if user['Role']:
+                 session['permissions'] = user['Role'].split(',')
+            else:
+                 session['permissions'] = []
+
             flash('Heureux de vous revoir, ' + user['Login'] + ' !', 'success')
             return redirect(url_for('index'))
         
@@ -103,8 +107,7 @@ def login():
 #@admin_required
 def register():
     # 1. Vérification de sécurité (Admin obligatoire)
-    user_permissions = session.get('permissions', [])
-    if 'admin' not in user_permissions:
+    if 'admin' not in (session.get('role') or '').lower():    
         flash("Accès refusé. Seul l'administrateur peut créer des comptes.", "danger")
         return redirect(url_for('index'))
 
@@ -151,10 +154,11 @@ def logout():
     return redirect(url_for('login'))
     
 @app.route('/')
+#@admin_required
 def index():
     # 1. On récupère les données et on s'assure que ce sont des listes (même vides)
     try:
-        photomatons = all_photomaton() or []
+        photomatons = photomaton() or []
         raw_photos = all_photo() or []
         config = all_configuration() or []
     except Exception as e:
@@ -169,22 +173,27 @@ def index():
         
         # On extrait le nom du dossier à partir du chemin enregistré en BDD
         # (Si ta colonne s'appelle 'Repertoire', on utilise p['Repertoire'])
-        raw_path = p['Repertoire'] or p['folder_name'] or ""
+        raw_path = p['Repertoire'] or ""
+
+        if not raw_path:
+            continue
         
-        if raw_path:
-            # On ne garde que le nom final du dossier (ex: 2025_09_19_00_32_02)
-            photo_dict['folder_name'] = os.path.basename(raw_path.strip().rstrip('/\\'))
-        else:
-            photo_dict['folder_name'] = "unknown"
-            
+        folder_name = os.path.basename(raw_path.strip().rstrip('/\\'))
+        directory = os.path.join(base_path, 'captures', folder_name)
+
+        # FILTER HERE
+        if not os.path.isdir(directory):
+            continue  # skip this photo entirely
+
+        photo_dict['folder_name'] = folder_name
         processed_photos.append(photo_dict)
 
-    pm_data = photomatons[0] if photomatons else {'Nom': 'Non configuré', 'nbPhotoLeft': 0}
+    pm_data = photomatons if photomatons else {'Nom': 'Non configuré', 'nbPhotoLeft': 0}
 
     return render_template('index.html', 
                            photo=processed_photos,
                            photomatons = photomatons,
-                           photomaton=pm_data, 
+                           photomaton=pm_data,
                            config=config, 
                            name=name)
 
@@ -197,6 +206,7 @@ def liste_utilisateurs():
     return render_template('user.html', users=utilisateurs, name=name,Return="index")
 
 @app.route('/photo/<int:photo_id>')
+@admin_required
 def photo(photo_id):
     try:
         # 1. Récupérer le nom brut depuis 
@@ -254,17 +264,14 @@ def photo(photo_id):
         return f"Erreur interne : {str(e)}", 500
 
 @app.route('/serve_image/<int:photo_id>/<folder_name>/<filename>')
+@admin_required
 def serve_image(photo_id, folder_name, filename):
-    # On reconstruit le chemin en partant de la base du projet
-    # base_path doit pointer vers le dossier qui contient 'captures'
+    # Path to captures
     directory = os.path.join(base_path, 'captures', folder_name)
-    
-    # DEBUG pour vérifier dans la console si le chemin est bon :
-    print(f"SERVE_IMAGE cherche ici : {directory}/{filename}")
-    
     return send_from_directory(directory, filename)
 
 @app.route('/printer/<int:photo_id>', methods = ['GET','POST'])
+@admin_required
 def printer(photo_id):
     repertoire = get_folder_name_from_db(photo_id)
     Format = get_format(photo_id)
@@ -272,7 +279,7 @@ def printer(photo_id):
     return "Printing started", 200
 
 @app.route('/add', methods=['GET', 'POST'])
-#@login_required
+@admin_required
 def add():
     if request.method == 'POST':
         form = request.form
@@ -283,7 +290,7 @@ def add():
     return render_template('create.html', name=name, Return = "index")
 
 @app.route('/<int:config_id>/edit_configuration', methods=['GET', 'POST'])
-#@login_required
+@admin_required
 def edit_configuration(config_id):
     if request.method == 'POST':
             
@@ -301,7 +308,7 @@ def edit_configuration(config_id):
     return render_template('edit_configuration.html', config=config, name = name, designs = design, config_id = config_id, Return = "index")
 
 @app.route('/<int:config_id>/add/design', methods = ['GET', 'POST'])
-#@login_required
+@admin_required
 def addDesign(config_id):
     if request.method == "POST":
         form = request.form
@@ -310,6 +317,7 @@ def addDesign(config_id):
     return render_template('createDesign.html', name = name, config_id = config_id)
 
 @app.route('/<int:config_id>/delete')
+#@admin_required
 def delete(config_id):
     design_id = get_design_Id_linked_with_config(config_id)
 
@@ -319,6 +327,7 @@ def delete(config_id):
     return redirect(url_for('index'))
 
 @app.route('/delete_design/<int:designs_id>', methods=['POST'])
+#@admin_required
 def deleteDesign(designs_id):
     delDesign(designs_id)
     delLayerAssocieADesign(designs_id)
@@ -329,7 +338,31 @@ def deleteDesign(designs_id):
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
+
+@app.route('/admin/delete_user/<int:user_id>')
+#@admin_required
+def delete_user(user_id):
+    """Supprime un utilisateur spécifique."""
+    # SÉCURITÉ : Empêcher de supprimer son propre compte
+    if user_id == session.get('user_id'):
+        flash("Action impossible : vous ne pouvez pas supprimer votre propre compte.", "danger")
+        return redirect(url_for('liste_utilisateurs'))
+
+    # SÉCURITÉ : Empêcher de supprimer l'ID 1 (souvent l'admin principal)
+    if user_id == 1:
+        flash("Action interdite : le compte administrateur racine est protégé.", "warning")
+        return redirect(url_for('liste_utilisateurs'))
+
+    # Appel de la fonction deleteUser que tu as ajoutée dans bdd.py
+    if deleteUser(user_id):
+        flash("L'utilisateur a été supprimé avec succès.", "success")
+    else:
+        flash("Erreur lors de la suppression.", "danger")
+
+    return redirect(url_for('liste_utilisateurs'))
+
 @app.route('/list_images')
+@admin_required
 def list_images():
     folder = assets_path
     files = []
@@ -339,6 +372,7 @@ def list_images():
     return jsonify(files)
 
 @app.route('/base/assets/<path:filename>')
+@admin_required
 def serve_assets(filename):
     return send_from_directory(assets_path, filename)
 
@@ -351,38 +385,39 @@ def get_filenames(files):
 
 #upload folder image selection handler
 @app.route('/upload', methods=['POST'])
-#@login_required
+@admin_required
 def upload():
     files = request.files.getlist('files[]')
     filenames = get_filenames(files)
     return jsonify({"files": filenames})
 
 @app.route('/uploads/<filename>')
+@admin_required
 def uploaded_file(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
 
 @app.route('/base/captures/<template>/<filename>')
-#@login_required
+@admin_required
 def serve_captures(template, filename):
     folder = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','captures',template))
     return send_from_directory(folder, filename)
 
 #### <CAMERA ####
 """@app.route('/get_camera_settings')
-#@login_required
+@admin_required
 def get_camera_settings():
     settings = camera_controller.get_camera_settings()
     return jsonify(settings)
 
 @app.route('/set_camera_setting', methods=['POST'])
-#@login_required
+@admin_required
 def set_camera_setting():
     data = request.get_json()
     result = camera_controller.set_camera_setting(data.get('name'), data.get('value'))
     return jsonify(result)
 
 @app.route('/capture_test')
-#@login_required
+@admin_required
 def capture_test():
     result = camera_controller.capture_test(UPLOAD_FOLDER)
     if result.get('success'):
@@ -390,7 +425,7 @@ def capture_test():
     return jsonify(result)
 
 @app.route('/start_photomaton', methods=['POST'])
-#@login_required
+@admin_required
 def start_photomaton():
     #Créer le fichier start.txt pour démarrer le photomaton
     try:
