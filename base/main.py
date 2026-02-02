@@ -795,6 +795,9 @@ def initPhotobooth():
     GPIO.setup(AUX_PIN, GPIO.OUT)
     GPIO.output(AUX_PIN, False)
     
+    GPIO.add_event_detect(COIN_PIN, GPIO.FALLING, callback=coin_interrupt)
+    GPIO.add_event_detect(START_PIN, GPIO.RISING, callback=start_interrupt)
+    GPIO.add_event_detect(CB_PIN, GPIO.RISING, callback=CB_interrupt)
     
     #7 segment
     logging.info("initSegment")
@@ -945,9 +948,7 @@ def applyConfig():
     else:
         TM1637.show(" " + str(CONFIG.price), colon=True)
         
-    GPIO.add_event_detect(COIN_PIN, GPIO.FALLING, callback=coin_interrupt)
-    GPIO.add_event_detect(START_PIN, GPIO.RISING, callback=start_interrupt)
-    GPIO.add_event_detect(CB_PIN, GPIO.RISING, callback=CB_interrupt)
+    
 
     #re init led matrix
     CURR_LED_MATRIX = ""
