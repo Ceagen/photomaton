@@ -29,8 +29,8 @@ class Config:
         self.format_rotate = False
         self.format_cut = True
         self.slot_photos = {}
-
-
+        self.dateMAJ = None
+        self.IDDESIGN = None # ID du design pour la session photo courante.
         
 
 #recupération de la directory absolue de la base
@@ -67,6 +67,7 @@ def check_if_table_exist(connexion,table):
     return table_exists
 
 def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière différente
+
     #1er manière est d'appeler la fonction creeTable(connexion)
     #2ème est de l'appeler mais avec des données à inserer dans la base de données
     conn = get_db_connection()
@@ -76,6 +77,7 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
 
         ligneTable = check_if_table_exist(conn,'PHOTOMATON')
         if not ligneTable:
+            print("initBDD")
             # Création des tables
             cursor.execute("""
                 PRAGMA foreign_keys = ON
@@ -95,8 +97,8 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
                 nbPhotoLeft INT DEFAULT 0,
                 bLCD BOOL DEFAULT 0,
                 bKEYPAD BOOL DEFAULT 0,
-                bCASHLESS_MDB BOOL DEFAULT 0
-                
+                bCASHLESS_MDB BOOL DEFAULT 0,
+                DATE_MAJ DATETIME DEFAULT CURRENT_TIMESTAMP
             );
             """)
 
@@ -209,82 +211,9 @@ def loadConfig(JSON, NOM_BOOTH):
     row = cursor.fetchone()
     if row is None:
         ID_BOOTH = initConfig(JSON, NOM_BOOTH)
-        cursor.execute("SELECT * FROM PHOTOMATON")
-        row = cursor.fetchone()
-    
-    ID_BOOTH = row[0] 
-    formatDefaut = row[2] 
-    bPrint = row[4] 
-    tpecp = row[3] 
-    bLedStrip = row[5]
-    bRotateMatrix = row[6]
-    bAnalogRead = row[7]
-    bLCD = row[9]
-    bKeypad = row[10]
-    bCashlessMDB = row[11]
-
-    #chargement des données de config par défaut depuis la bdd
-    cursor.execute("SELECT ID_CONFIG, Prix, DESIGN.format, Bkpimg, BkpPath, DESIGN.Background, nbPOSES, IA, bChoixDesign, LAYER.ID, image, PosX, PosY " \
-    "FROM CONFIGURATION, DESIGN, LAYER " \
-    "WHERE CONFIGURATION.ID = DESIGN.ID_CONFIG " \
-    "AND DESIGN.ID = LAYER.ID_DESIGN " \
-    "AND DESIGN.format = ? " \
-    "AND ID_PHOTOMATON = ? AND CONFIGURATION.bDefault = 1", (formatDefaut, ID_BOOTH))
-    
-    activeRow = cursor.fetchone()
-
-    config.price = activeRow[1]
-    config.format = activeRow[2]
-    config.bkpimg = bool(activeRow[3])
-    config.bkp_path = activeRow[4]
-    config.background = activeRow[5]
-    config.photo_count = activeRow[6]
-    config.photo_pause = tpecp
-    config.print = bool(bPrint)
-    config.ledstrip = bool(bLedStrip)
-    config.rotate_matrix = bool(bRotateMatrix)
-    config.analog_read = bool(bAnalogRead)
-    config.ia = bool(activeRow[7])
-    config.bChoixDesign = bool(activeRow[8])
-    config.lcd = bool(bLCD)
-    config.keypad = bool(bKeypad)
-    config.cashless_mdb = bool(bCashlessMDB)
-
-    #chargement des layers associés aux configs
-    config.layers = {}
-    for lrow in cursor:
-        config.layers[lrow[9]] = {
-            "img": lrow[10],
-            "x": lrow[11],
-            "y": lrow[12],
-            "format": activeRow[2]
-        }
-
-    # Chargement du infos format et du positionnement des photos.
-    cursor.execute("SELECT FORMAT.ROTATE, SLOT.ID, SLOT.POSX, SLOT.POSY, SLOT.WIDTH, SLOT.HEIGHT, SLOT.NUM_POSE "\
-                "FROM FORMAT, SLOT " \
-                "WHERE FORMAT.ID = SLOT.ID_FORMAT AND FORMAT.NOM = ? "
-                "ORDER BY SLOT.NUM_POSE ", (formatDefaut,))
-    for row in cursor:
-        config.format_rotate = bool(row[0])
-        config.slot_photos[row[1]] = {
-            "posX": row[2],
-            "posY": row[3],
-            "width": row[4],
-            "height": row[5],
-            "num_pose": row[6]
-        }
-    print(config.slot_photos)
-
-    #chargement des prompts
-    config.prompts = {}
-    cursor.execute("SELECT ID_PHOTOMATON, positive, negative, name, emplacement FROM PROMPT WHERE ID_PHOTOMATON = ?", (ID_BOOTH,))
-    for lrow in cursor:
-        config.prompts[lrow[4]] = {
-            "positive": lrow[1],
-            "negative": lrow[2],
-            "name": lrow[3]
-        }
+        
+    refreshConfig(config, None)
+       
     return config
 
 def initConfig(CONFIG, NOM_BOOTH):
@@ -335,7 +264,7 @@ def initConfig(CONFIG, NOM_BOOTH):
     conn.commit()
 
 
-def refreshConfig(config: Config):
+def refreshConfig(config: Config, FORMAT):
     global ID_BOOTH
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -343,14 +272,19 @@ def refreshConfig(config: Config):
     
     row = cursor.fetchone()
     ID_BOOTH = row[0] 
-    bPrint = row[4] 
-    tpecp = row[3] 
-    bLedStrip = row[5]
-    bRotateMatrix = row[6]
-    bAnalogRead = row[7]
-    bLCD = row[9]
-    bKeypad = row[10]
-    bCashlessMDB = row[11]
+    if FORMAT is None: # on prend le format par défaut
+        config.format = row[2]
+    else:
+        config.format = FORMAT # l'utilisateur a choisi un format spécifique.
+    config.photo_pause = row[3]
+    config.print = bool(row[4] )
+    config.ledstrip = bool(row[5])
+    config.rotate_matrix = bool(row[6])
+    config.analog_read = bool(row[7])
+    config.lcd = bool(row[9])
+    config.keypad = bool(row[10])
+    config.cashless_mdb = bool(row[11])
+    config.dateMAJ =  datetime.datetime.strptime(row[12], "%Y-%m-%d %H:%M:%S")
 
     #chargement des données de config par défaut depuis la bdd
     cursor.execute("SELECT ID_CONFIG, Prix, Bkpimg, BkpPath, nbPOSES, IA, bChoixDesign, DtDebut, DtFin, bDefault " \
@@ -376,27 +310,18 @@ def refreshConfig(config: Config):
     config.bkpimg = bool(activeRow[2])
     config.bkp_path = activeRow[3]
     config.photo_count = activeRow[4]
-    config.photo_pause = tpecp
-    config.print = bool(bPrint)
-    config.ledstrip = bool(bLedStrip)
-    config.rotate_matrix = bool(bRotateMatrix)
-    config.analog_read = bool(bAnalogRead)
     config.ia = bool(activeRow[5])
     config.bChoixDesign = bool(activeRow[6])
-    config.lcd = bool(bLCD)
-    config.keypad = bool(bKeypad)
-    config.cashless_mdb = bool(bCashlessMDB)
 
     #chargement des designs et layers correspondants à la config active
     cursor.execute("SELECT DESIGN.ID, DESIGN.Format, DESIGN.Background, LAYER.ID, LAYER.image, LAYER.PosX, LAYER.PosY " \
                    "FROM DESIGN, LAYER " \
                    "WHERE DESIGN.ID = LAYER.ID_DESIGN AND DESIGN.ID_CONFIG = ? ", (IDCONF,))
 
-    #row = cursor.fetchone()
     config.layers = {}
     for row in cursor:
         if config.format == row[1]:  # Vérifie si le format correspond à la config
-            IDDESIGN = row[0]
+            config.IDDESIGN = row[0]
             config.background = row[2]
             config.format = row[1]
         config.layers[row[3]] = {
@@ -420,7 +345,7 @@ def refreshConfig(config: Config):
             "height": row[5],
             "num_pose": row[6]
         }
-    print(config.slot_photos)
+
     #chargement des prompts
     cursor.execute("SELECT ID_PHOTOMATON, positive, negative, name, emplacement FROM PROMPT WHERE ID_PHOTOMATON = ?", (ID_BOOTH,))
     for lrow in cursor:
@@ -429,7 +354,7 @@ def refreshConfig(config: Config):
             "negative": lrow[2],
             "name": lrow[3]
         }
-    return IDDESIGN
+    return config
 
 def insertPhoto(currDate, IDDESIGN, paperCounter, values):
     conn = get_db_connection()
@@ -537,6 +462,7 @@ def update(a, b, c, d, e, f, g, h, i, ID):
             WHERE ID = ?;
         """, (a, b, c, d, e, f, g, h, i, ID))
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         conn.rollback()
         print(f"There was an error: {e}")
@@ -552,6 +478,7 @@ def Insert(a, b, c, d, e, f,g):
             VALUES (?,?,?,?,?,?,?);
         """, (a, b, c, d, e, f,g,))
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         conn.rollback()
         print(f"There was an error: {e}")
@@ -564,6 +491,7 @@ def Delete(id):
     try:
         cursor.execute("DELETE FROM CONFIGURATION WHERE ID = ?", (id,))
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         conn.rollback()
         print(f"There was an error: {e}")
@@ -635,6 +563,7 @@ def update_bdefault(id):
             END;
         """, (id,))
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         print(f"There was an error: {e}")
     finally:
@@ -666,6 +595,7 @@ def insert_config(data):
     new_id = c.lastrowid
     conn.commit()
     conn.close()
+    update_dateMAJ()
     return new_id
 
 
@@ -678,6 +608,7 @@ def reset_all_bdefault_except(config_id):
     c.execute("UPDATE CONFIGURATION SET bDefault = 0 WHERE ID != ?", (config_id,))
     conn.commit()
     conn.close()
+    update_dateMAJ()
 
 
 def set_bdefault_only_for(config_id):
@@ -691,6 +622,7 @@ def set_bdefault_only_for(config_id):
     c.execute("UPDATE CONFIGURATION SET bDefault = 1 WHERE ID = ?", (config_id,))
     conn.commit()
     conn.close()
+    update_dateMAJ()
 
 def get_layers(id):
     conn = get_db_connection()
@@ -724,6 +656,7 @@ def update_layer(image, posX, posY, layer_id, design_id):
             WHERE ID = ? AND ID_DESIGN = ?
         """, (image, posX, posY, layer_id, design_id))
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         conn.rollback()
         print("UPDATE LAYER ERROR:", e)
@@ -749,6 +682,7 @@ def updateDesign(nomDesign, format, background, id):
             """, (nomDesign, format, id))
 
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         conn.rollback()
         print(f"Erreur updateDesign: {e}")
@@ -775,6 +709,7 @@ def delDesign(id):
             WHERE ID = ?
         """, (id,))
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         conn.rollback()
         print(f"Il y a eu une erreur : {e}")
@@ -790,6 +725,7 @@ def delLayer(id):
             WHERE ID = ?
         """, (id,))
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         conn.rollback()
         print(f"Il y a eu une erreur : {e}")
@@ -805,6 +741,7 @@ def insertIntoDesign(nomDesign,format,background,id):
             VALUES(?,?,?,?)
         """, (nomDesign,format,background,id))
         conn.commit()
+        update_dateMAJ()
         return cursor.lastrowid
     except Exception as e:
         conn.rollback()
@@ -834,6 +771,7 @@ def insertIntoLayer(image,posX,posY,id,filename):
             VALUES (?,?,?,?,?)
         """, (image,posX,posY,id,filename,))
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         conn.rollback()
         print(f"Il y a eu une erreur: {e}")
@@ -846,6 +784,7 @@ def delDesignAssocieAConfig(id):
     try:
         cursor.execute("DELETE FROM DESIGN WHERE ID_CONFIG = ?", (id,))
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         conn.rollback()
         print(f"Il y a eu une erreur: {e}")
@@ -858,6 +797,7 @@ def delLayerAssocieADesign(id):
     try:
         cursor.execute(" DELETE FROM LAYER WHERE ID_DESIGN = ?", (id,))
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         conn.rollback()
         print(f"Il y a eu une erreur: {e}")
@@ -937,6 +877,7 @@ def updateDesignBackground(design_id, bg_binary):
             WHERE id = ?
             """,(bg_binary, design_id))
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         conn.rollback()
         print(f"Il y a eu une erreur: {e}")
@@ -952,5 +893,31 @@ def all_users():
     except Exception as e:
         print(f"Erreur lors de la récupération des utilisateurs : {e}")
         return []
+    finally:
+        conn.close()
+
+def update_dateMAJ():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            UPDATE PHOTOMATON
+            SET DATE_MAJ = CURRENT_TIMESTAMP""")
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+
+def get_dateMAJ():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT DATE_MAJ FROM PHOTOMATON")
+        row = cursor.fetchone()
+        return datetime.datetime.strptime(row[0], "%Y-%m-%d %H:%M:%S")
+    except Exception as e:
+        print(f"Il y a eu une erreur: {e}")
     finally:
         conn.close()
