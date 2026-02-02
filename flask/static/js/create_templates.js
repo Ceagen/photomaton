@@ -669,7 +669,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
         format: currentTemplate,
         config_id: CONFIG_ID,
         background: bg,
-        layers: layers
+        layers: layers,
       })
     })
     .then(res => res.json())
@@ -678,6 +678,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
         console.log("Design created with ID:", data.design_id);
         DESIGN_ID = data.design_id;
         window.location.href = `/${CONFIG_ID}/editeur_templates/${data.design_id}`;
+      }else{
+        alert(data.error)
       }
     })
     .catch(err => console.error(err));

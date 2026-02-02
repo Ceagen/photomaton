@@ -482,7 +482,7 @@ def all_photo():
     try:
         photo = cursor.execute("SELECT * FROM PHOTO ORDER BY Date DESC LIMIT 10").fetchall()
 
-        # TODO: Récupérer tous les noms de dossier dans /captures.
+        # TODO: Récupérer tous les noms de dossier dans /captures. Faire un order by date
         # TODO: Faire une boucle si le champ répertoire est trouvé dans la liste des dossiers.
             #TODO: si pas trouvé break.
 
@@ -957,5 +957,18 @@ def all_users():
     except Exception as e:
         print(f"Erreur lors de la récupération des utilisateurs : {e}")
         return []
+    finally:
+        conn.close()
+
+def updatePrinterStatus(newStatus):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    id = 1
+    try:
+        cursor.execute("UPDATE PHOTOMATON set bPRINT = ? WHERE ID = ?", (newStatus,id,))
+        conn.commit()
+    except Exception as e:
+        print(f"Il y a eu une érreur: {e}")
+        conn.rollback()
     finally:
         conn.close()

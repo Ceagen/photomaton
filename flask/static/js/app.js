@@ -37,6 +37,27 @@ document.addEventListener('DOMContentLoaded', () => {
             loginOverlay.style.display = 'none';
         }
     });
+
+    const checkboxPrinterStatus = document.querySelector('.checkboxImprimante')
+    checkboxPrinterStatus.addEventListener('change', () =>{
+        if (checkboxPrinterStatus && !checkboxPrinterStatus.checked) {
+          fetch('/printerStatus',{
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                "newPrintStatus": "0"
+            })
+        })
+        } else if (checkboxPrinterStatus) {
+          fetch('/printerStatus',{
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                "newPrintStatus": "1"
+            })
+        })
+        }
+    })
 });
 
 function printImage(photoId, filename) {
