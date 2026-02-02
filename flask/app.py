@@ -169,7 +169,7 @@ def index():
         
         # On extrait le nom du dossier à partir du chemin enregistré en BDD
         # (Si ta colonne s'appelle 'Repertoire', on utilise p['Repertoire'])
-        raw_path = p['Repertoire'] or p['folder_name'] or ""
+        raw_path = p['Repertoire'] or ""
         
         if raw_path:
             # On ne garde que le nom final du dossier (ex: 2025_09_19_00_32_02)

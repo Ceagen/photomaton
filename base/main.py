@@ -482,7 +482,6 @@ def capture_to_montage(capture_uuid):
         # Récup des slots correspondants au numéro de pose
         tmpSlot = []
         for key, slot in CONFIG.slot_photos.items():
-            print(slot)
             if int(slot['num_pose']) == i:
                 tmpSlot.append(slot)
 
@@ -497,7 +496,6 @@ def capture_to_montage(capture_uuid):
     # Gestion des layers
     layers = CONFIG.layers
     filtered_layers = [layer for layer in layers.values() if layer["format"] == FORMAT]
-    print(f"Filtered layers: {filtered_layers}")
     for layer in filtered_layers:
         img_bytes_io = BytesIO(layer["img"])
         img = Image.open(img_bytes_io)
@@ -665,20 +663,21 @@ def coin_interrupt(channel):
         
 def start_interrupt(channel):
     global START, WAITFORSTART
-    #logging.info("start_interrupt")
+    logging.info("start_interrupt")
     if WAITFORSTART :
         #Calc signal duration
         startMillis = time.monotonic()
-        endMillis = startMillis
-        while GPIO.input(START_PIN):
-            endMillis = time.monotonic()
         startMillis = startMillis * 1000
-        endMillis = endMillis * 1000
+        endMillis = startMillis
+
+        while GPIO.input(START_PIN) and endMillis - startMillis < 5:  # timeout after 10 seconds
+            endMillis = time.monotonic()
+            endMillis = endMillis * 1000
         
-        #logging.debug("start duration=")
-        #logging.debug(endMillis - startMillis)
+        logging.debug("start duration=")
+        logging.debug(endMillis - startMillis)
         if endMillis - startMillis > 5:
-        #logging.info("startBtn")
+            logging.info("startBtn")
             START = True
 
 def checkKeypad():
@@ -1035,8 +1034,6 @@ def main():
                     
             if START:
                 START = False
-                WAITFORSTART = CONFIG.price == 0
-                COINS = CONFIG.price
 
                 #Récupération du design à appliquer.
                 if CONFIG.bChoixDesign:
