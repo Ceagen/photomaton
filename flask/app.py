@@ -11,6 +11,7 @@ from pathlib import Path
 import base64
 from PIL import Image
 import io
+from camera_controller import camera_controller
 from template import templates_bp
 import hashlib
 
@@ -415,12 +416,11 @@ def changePrinterStatus():
     return jsonify({"success": True})
 
 #### <CAMERA ####
-if CAMERA:
-    @app.route('/get_camera_settings')
-    @admin_required
-    def get_camera_settings():
-        settings = camera_controller.get_camera_settings()
-        return jsonify(settings)
+"""@app.route('/get_camera_settings')
+@admin_required
+def get_camera_settings():
+    settings = camera_controller.get_camera_settings()
+    return jsonify(settings)
 
     @app.route('/set_camera_setting', methods=['POST'])
     @admin_required
@@ -463,9 +463,9 @@ def start_photomaton():
         return jsonify({
             'success': False, 
             'error': f'Erreur: {str(e)}'
-        })
+        })"""
 
-    
+#### CAMERA/> ####
 
 if __name__ == "__main__":
     app.run(debug=True)

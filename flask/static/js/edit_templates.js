@@ -765,6 +765,9 @@ function linkImageControls(img, layerData = null) {
           deletedLayers: deletedLayerIds
         })
       })
+      .then(() => {
+        window.location.reload()
+      })
     });
 
   window.addEventListener("resize", resizeCanvas);
