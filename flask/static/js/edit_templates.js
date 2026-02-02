@@ -368,8 +368,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
           originalSize1.height = img.height;
 
           img.set({
-            left: 0,
-            top: 0,
+            left: canvas.getwidth(),
+            top: canvas.getHeight(),
             originX: 'center',
             originY: 'center',
             selectable: true,
@@ -765,6 +765,7 @@ function linkImageControls(img, layerData = null) {
           deletedLayers: deletedLayerIds
         })
       })
+      location.reload()
     });
 
   window.addEventListener("resize", resizeCanvas);

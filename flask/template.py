@@ -22,8 +22,14 @@ templates_bp = Blueprint(
 
 @templates_bp.route('/<int:config_id>/editeur_templates', methods=['GET', 'POST'])
 def editeurTemplate(config_id):
+    format = get_format()
+    usedFormat = get_design_linked_with_config(config_id)
+    
+    #on parcours les noms du format
+    used_format_names = {u['FORMAT'] for u in usedFormat}
+
     server_images = os.listdir(UPLOAD_FOLDER) if os.path.exists(UPLOAD_FOLDER) else []
-    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,name=name,mode="create",Return="config")
+    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,name=name,mode="create",Return="config", formats = format,used_format_names=used_format_names)
 
 @templates_bp.route('/<int:config_id>/editeur_templates/<int:design_id>', methods=['GET', 'POST'])
 def edit_Template(config_id, design_id):

@@ -40,9 +40,16 @@
     <div class="row mb-3">
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
+    {% if 'admin' in session.get('permissions',[]) %}
                 <button id="startButton" class="btn btn-success">
                     <i class="fas fa-play me-2"></i>Lancer photos
                 </button>
+    {% else %}
+                <button class ="btn btn-secondary" disabled>
+                    <i class ="fas fa-lock me-2"></i>Bouton verouillé
+                </button>
+    {% endif %}
+            
                 <div id="startStatus" class="ms-3"></div>
             </div>
         </div>
@@ -113,12 +120,17 @@
                     <!-- Boutons d'action -->
                     <div class="row mt-3">
                         <div class="col-12">
+                            {% if 'edition' in session.get('permissions',[]) or 'admin' in session.get('permissions',[]) %}
                             <button id="refreshSettings" class="btn btn-outline-secondary">
                                 <i class="fas fa-sync-alt me-1"></i>Enregistrer
                             </button>
                             <button id="captureTest" class="btn btn-primary">
                                 <i class="fas fa-camera me-1"></i>Capture test
                             </button>
+
+                             {% else %}
+                                 <span class="badge bg-warning text-dark">Bouton verouillé</span>
+                             {% endif %}
                         </div>
                     </div>
                 </div>
@@ -150,9 +162,18 @@
     <div class="card shadow mb-4">
         <div class="card-header bg-light d-flex justify-content-between align-items-center">
             <h5 class="card-title mb-0">Configurations</h5>
+             {% if 'admin' in session.get('permissions',[]) %}
             <a class="btn btn-sm btn-primary" href="{{url_for('add')}}">
                 <i class="fas fa-plus-square me-1"></i> Add
             </a>
+
+
+             {% else %}
+              <button class="btn btn-secondary" disabled>
+                <i class="fas fa-lock me-2"></i>Bouton verrouillé
+              </button>
+            {% endif %}
+        </div>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -202,14 +223,30 @@
                             
                             <td>
                                 <div class="btn-group btn-group-sm">
+                                {% if 'admin' in session.get('permissions',[]) or 'edition' in session.get('permissions',[]) %}
                                     <a class="icons" href="{{url_for('edit_configuration', config_id=configs['ID'])}}">
                                         <i class="fas fa-pen"></i>
-                                    </a>&nbsp;
+                                    </a>
+
+                                {% else %}
+                                <button class ="btn btn-secondary" disabled>
+                                     <i class ="fas fa-lock me-2"></i>Bouton verouillé
+                                 </button>
+                                {% endif %}
+
+
+
+
+                                 &nbsp;
+
+                                    {% if 'admin' in session.get('permissions',[]) or 'suppression' in session.get('permissions',[]) %}
+
                                     {% if configs['bDefault'] != 1 %}
                                     <a class="icons" href="{{url_for('delete', config_id = configs['ID'])}}" onclick="return delete_alert()">
                                         <i class="fas fa-trash-alt"></i>
                                     </a>
                                     {% endif %}
+                                 {% endif %}
                                 </div>
                             </td>
                         </tr>
@@ -225,7 +262,6 @@
             <div class="d-flex align-items-center mb-4">
                 <div class="gradient-line me-3"></div>
                 <h3 class="display-6 fw-bold mb-0 text-dark">Dernières Captures</h3>
-                <span class="ms-3 badge rounded-pill bg-primary shadow-sm px-3">Live Feed</span>
             </div>
         
             <div class="row g-4">
@@ -235,7 +271,7 @@
                             <div class="photo-img-wrapper">
                                 <img src="{{ url_for('serve_image', photo_id=photos['ID'], folder_name=photos['folder_name'], filename='print.jpg') }}" 
                                      class="photo-img"
-                                     onerror="this.src='https://via.placeholder.com/400x300?text=Image+Introuvable';">
+                                     onerror="this.style.display='none';">
 
                                 <div class="mini-icons-container">
                                     <div class="mini-icon-wrapper">

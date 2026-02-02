@@ -400,11 +400,12 @@ document.addEventListener('DOMContentLoaded', ()=>{
           img.set({
             originX: 'center',
             originY: 'center',
-            left: canvas.getWidth() / 2,
-            top: canvas.getHeight() / 2,
+            left: canvas.getWidth(),
+            top: canvas.getHeight(),
             selectable: true,
             evented: true,
             isUserLayer: true,
+            lockRotation: true,
             scaleX: 1,
             scaleY: 1,
             angle: 0
