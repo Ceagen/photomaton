@@ -493,3 +493,18 @@ input[type="file"] {
 .arrowContainer{
     width: 5Opx;
 }
+
+
+/* Bouton de déconnexion  */
+.logoutTop {
+    position: fixed;
+    top: 15px;
+    right: 60px;
+    color: #dc3545;
+    font-size: 22px;
+    text-decoration: none;
+}
+
+.logoutTop:hover {
+    color: #a71d2a;
+}
