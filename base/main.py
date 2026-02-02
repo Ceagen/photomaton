@@ -810,6 +810,96 @@ def initPhotobooth():
     
     #init config
     initConfig()
+    applyConfig()
+
+
+def initConfig():
+    logging.info("initConfig")
+    global CONFIG, START, WAITFORSTART, COINS
+    global CURRENT_PATH, PROCESS_ASSETS_FOLDER
+    global CAPTURE_FOLDER, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK
+    global IA, api, FORMAT
+
+    #config json
+    parser = argparse.ArgumentParser(description="Read config file path")
+    parser.add_argument(
+        "--config",
+        type=str,
+        default=Path(CURRENT_PATH, "config.json"),
+        help="Path to the configuration file"
+    )
+    args = parser.parse_args()
+
+    with open(args.config, "r") as f:
+        JSON = json.load(f)
+
+    #init bdd si inexistante
+    bdd.initBDD(NOM_BOOTH)
+    #load config depuis bdd
+    CONFIG = bdd.loadConfig(JSON, NOM_BOOTH)
+
+    FORMAT = CONFIG.format # 2xPortrait :2 strips portrait / 2xPaysage 2 strips paysage / 10x15Paysage : planche entiére 10x15cm 
+
+    # Folder containing background
+    PROCESS_ASSETS_FOLDER = Path(CURRENT_PATH, "assets/")
+    if not PROCESS_ASSETS_FOLDER.exists():
+        os.makedirs(PROCESS_ASSETS_FOLDER)
+
+    showImg("cross.png")
+
+    # Root folder for `capture_uuid` captures
+    CAPTURE_FOLDER = Path(CURRENT_PATH, "captures/")
+    if not CAPTURE_FOLDER.exists():
+        os.makedirs(CAPTURE_FOLDER)
+
+
+# Applique la configuration sur la machine       
+def applyConfig():
+    global CONFIG, IA, api, FORMAT, WAITFORSTART, COINS, TM1637, NBPIECES
+    global CURR_LED_MATRIX, keypad, lcd, ADS1115, connNeopixel, MAX7219, MODE_PAIEMENT
+    global PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK
+
+    # Create background image if it doesn't exist
+    try:
+        background_bytes_io = BytesIO(CONFIG.background)
+        PROCESS_FILE_BACKGROUND = Image.open(background_bytes_io)
+    except FileNotFoundError:
+        PROCESS_FILE_BACKGROUND = Image.new("RGB", (3700, 2500), color="white")
+        CONFIG.background = BytesIO(PROCESS_FILE_BACKGROUND)
+    finally:
+        PROCESS_FILE_BACKGROUND.close()
+    
+    # Create mask image if it doesn't exist
+    try:
+        PROCESS_FILE_MASK = Image.open(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
+    except FileNotFoundError:
+        PROCESS_FILE_MASK = Image.new("RGB", (875, 1150), color="white")
+        PROCESS_FILE_MASK.save(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
+    finally:
+        PROCESS_FILE_MASK.close()
+
+    #Api serveur IA
+    IA = CONFIG.ia
+    if IA:
+        logging.info("connexion serveur IA")
+        time.sleep(10)
+        api = webuiapi.WebUIApi(host=SERVER_ADDR, port=SERVER_PORT, sampler = "Euler a")
+        logging.info("Serveur IA OK")
+
+    COINS = CONFIG.price
+    WAITFORSTART = CONFIG.price == 0
+
+    if WAITFORSTART:
+        showImg("arrow.png")
+    else:
+        if CONFIG.ia:
+            IA = not GPIO.input(SELECTOR_PIN)
+            if IA:
+                showImg("ia.png")
+            else:
+                showImg("smiley.png")
+        else:
+            showImg("smiley.png")
 
     showImg("cross.png")
 
@@ -873,88 +963,6 @@ def initPhotobooth():
     if CONFIG.lcd:
         welcomeScreen()
 
-
-def initConfig():
-    logging.info("initConfig")
-    global CONFIG, START, WAITFORSTART, COINS
-    global CURRENT_PATH, PROCESS_ASSETS_FOLDER
-    global CAPTURE_FOLDER, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK
-    global IA, api, FORMAT
-
-    #config json
-    parser = argparse.ArgumentParser(description="Read config file path")
-    parser.add_argument(
-        "--config",
-        type=str,
-        default=Path(CURRENT_PATH, "config.json"),
-        help="Path to the configuration file"
-    )
-    args = parser.parse_args()
-
-    with open(args.config, "r") as f:
-        JSON = json.load(f)
-
-    #init bdd
-    bdd.initBDD(NOM_BOOTH)
-    #load config depuis bdd
-    CONFIG = bdd.loadConfig(JSON, NOM_BOOTH)
-
-    FORMAT = CONFIG.format # 2xPortrait :2 strips portrait / 2xPaysage 2 strips paysage / 10x15Paysage : planche entiére 10x15cm 
-
-    # Folder containing background
-    PROCESS_ASSETS_FOLDER = Path(CURRENT_PATH, "assets/")
-    if not PROCESS_ASSETS_FOLDER.exists():
-        os.makedirs(PROCESS_ASSETS_FOLDER)
-
-    showImg("cross.png")
-
-    # Root folder for `capture_uuid` captures
-    CAPTURE_FOLDER = Path(CURRENT_PATH, "captures/")
-    if not CAPTURE_FOLDER.exists():
-        os.makedirs(CAPTURE_FOLDER)
-
-    # Create background image if it doesn't exist
-    try:
-        background_bytes_io = BytesIO(CONFIG.background)
-        PROCESS_FILE_BACKGROUND = Image.open(background_bytes_io)
-    except FileNotFoundError:
-        PROCESS_FILE_BACKGROUND = Image.new("RGB", (3700, 2500), color="white")
-        CONFIG.background = BytesIO(PROCESS_FILE_BACKGROUND)
-    finally:
-        PROCESS_FILE_BACKGROUND.close()
-    
-    # Create mask image if it doesn't exist
-    try:
-        PROCESS_FILE_MASK = Image.open(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
-    except FileNotFoundError:
-        PROCESS_FILE_MASK = Image.new("RGB", (875, 1150), color="white")
-        PROCESS_FILE_MASK.save(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
-    PROCESS_FILE_MASK.close()
-
-    #Api serveur IA
-    IA = CONFIG.ia
-    if IA:
-        logging.info("connexion serveur IA")
-        time.sleep(10)
-        api = webuiapi.WebUIApi(host=SERVER_ADDR, port=SERVER_PORT, sampler = "Euler a")
-        logging.info("Serveur IA OK")
-
-    COINS = CONFIG.price
-    WAITFORSTART = CONFIG.price == 0
-
-    if WAITFORSTART:
-        showImg("arrow.png")
-    else:
-        if CONFIG.ia:
-            IA = not GPIO.input(SELECTOR_PIN)
-            if IA:
-                showImg("ia.png")
-            else:
-                showImg("smiley.png")
-        else:
-            showImg("smiley.png")
-        
-    
 def main():
 
     global START, WAITFORSTART, COINS, TM1637, NBPIECES, FORMAT, CURR_LED_MATRIX,CONFIG, IA, MAX7219, MODE_PAIEMENT
@@ -962,19 +970,34 @@ def main():
 
     camera = None
     try:
-        lastRefresh = time.time()
+        currTime = time.time()
+        lastRefreshConfig = currTime
+        lastRefresh = currTime
         lastNbPieces = 0
         camera = init_camera()
         logging.info(f"Démarrage OK")
 
         # Boucle de la mort
         while True:
+            currTime = time.time()
+
+            #refresh config toutes les 30 secondes
+            if currTime - lastRefreshConfig >= 30:
+                dateBDD = bdd.get_dateMAJ()
+                print("dateBDD=", dateBDD)
+                print("CONFIG.dateMAJ=", CONFIG.dateMAJ)
+                # si modif de confi détectée
+                if(dateBDD > CONFIG.dateMAJ):
+                    print("refresh config")
+                    CONFIG = bdd.refreshConfig(CONFIG, FORMAT)
+                    applyConfig()
+                    lastRefreshConfig = currTime
+
             if lastNbPieces != NBPIECES:
                 #logging.info(NBPIECES)
                 lastNbPieces = NBPIECES
                 
             #refresh Segment
-            currTime = time.time()
             if CONFIG.price > 0 and currTime - lastRefresh >= 0.5:
                 TM1637.show(" " + str(COINS), colon=True)
                 lastRefresh = currTime
@@ -1031,7 +1054,7 @@ def main():
                         initCashlessMDB()
                         cb_transaction_active = False
 
-                    
+
             if START:
                 START = False
 
@@ -1042,7 +1065,7 @@ def main():
                     else:
                         FORMAT = "2xPaysage"
                     CONFIG.format = FORMAT
-                ID_CURR_DESIGN = bdd.refreshConfig(CONFIG)
+                CONFIG = bdd.refreshConfig(CONFIG, FORMAT)
                 logging.info("Start sequence")
 
                 #aux lamp on
@@ -1070,7 +1093,7 @@ def main():
                         cb_transaction_active = False  # Réinitialiser après validation
 
                     #insert photo
-                    bdd.insertPhoto(currDate, ID_CURR_DESIGN, printer.getPaperCounter(), (MODE_PAIEMENT, str(Path(CAPTURE_FOLDER, str(capture_uuid)))))
+                    bdd.insertPhoto(currDate, CONFIG.IDDESIGN, printer.getPaperCounter(), (MODE_PAIEMENT, str(Path(CAPTURE_FOLDER, str(capture_uuid)))))
 
                     logging.info("Done: %s seconds ---" % (time.time() - startIA))
 

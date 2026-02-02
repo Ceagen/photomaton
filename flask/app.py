@@ -21,6 +21,11 @@ base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'
 assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','assets'))
 UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base', 'Uploads'))
 ALLOWED_EXTENSIONS = {'jpg', 'jpeg'}
+#Option pour activer les opérations relatives à l'appareil photo
+CAMERA = False
+
+if CAMERA:
+    from camera_controller import CameraController
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 sys.path.append(base_path)
@@ -411,27 +416,28 @@ def changePrinterStatus():
     return jsonify({"success": True})
 
 #### <CAMERA ####
-@app.route('/get_camera_settings')
+"""@app.route('/get_camera_settings')
 @admin_required
 def get_camera_settings():
     settings = camera_controller.get_camera_settings()
     return jsonify(settings)
 
-@app.route('/set_camera_setting', methods=['POST'])
-@admin_required
-def set_camera_setting():
-    data = request.get_json()
-    result = camera_controller.set_camera_setting(data.get('name'), data.get('value'))
-    return jsonify(result)
+    @app.route('/set_camera_setting', methods=['POST'])
+    @admin_required
+    def set_camera_setting():
+        data = request.get_json()
+        result = camera_controller.set_camera_setting(data.get('name'), data.get('value'))
+        return jsonify(result)
 
-@app.route('/capture_test')
-@admin_required
-def capture_test():
-    result = camera_controller.capture_test(UPLOAD_FOLDER)
-    if result.get('success'):
-        result['url'] = url_for('uploaded_file', filename=result['filename'])
-    return jsonify(result)
-
+    @app.route('/capture_test')
+    @admin_required
+    def capture_test():
+        result = camera_controller.capture_test(UPLOAD_FOLDER)
+        if result.get('success'):
+            result['url'] = url_for('uploaded_file', filename=result['filename'])
+        return jsonify(result)
+    ### CAMERA ###
+    
 @app.route('/start_photomaton', methods=['POST'])
 @admin_required
 def start_photomaton():
@@ -457,7 +463,7 @@ def start_photomaton():
         return jsonify({
             'success': False, 
             'error': f'Erreur: {str(e)}'
-        })
+        })"""
 
 #### CAMERA/> ####
 

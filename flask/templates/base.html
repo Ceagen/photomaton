@@ -23,6 +23,19 @@
         <i class="fa-solid fa-circle-user"></i>
     </div>
 
+
+
+
+    {% if session.get('username') %}
+    <a href="{{url_for('logout')}}" class="logoutTop">
+      <i class ="fa-solid fa-right-from-bracket"> </i>
+    
+    </a>
+
+    {% endif %}
+
+
+
     <div class="returnArrow">
        {% if Return == "index" %}
            <a class="arrowContainer" href="{{url_for('index')}}">
@@ -59,9 +72,16 @@
                         </a>
                     {% endif %}
                     
+                    
+d
+                    <!--  modif 1 deplacement du bouton déconnexion
+
                     <a href="{{ url_for('logout') }}" class="btn btn-danger w-100">
                         <i class="fa-solid fa-power-off"></i> DÉCONNEXION
                     </a>
+
+                    -->
+                    
                 </div>
             {% else %}
                 {# Formulaire de connexion si non connecté #}
