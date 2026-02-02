@@ -896,6 +896,19 @@ def all_users():
     finally:
         conn.close()
 
+def updatePrinterStatus(newStatus):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    id = 1
+    try:
+        cursor.execute("UPDATE PHOTOMATON set bPRINT = ? WHERE ID = ?", (newStatus,id,))
+        conn.commit()
+    except Exception as e:
+        print(f"Il y a eu une érreur: {e}")
+        conn.rollback()
+    finally:
+        conn.close()
+
 def update_dateMAJ():
     conn = get_db_connection()
     cursor = conn.cursor()

@@ -248,8 +248,6 @@ def photo(photo_id):
         # 5. Récupération des détails pour le tableau
         details = detail_photo(photo_id)
 
-        print(details)
-
         # 6. Envoi au template
         return render_template(
             'photo.html', 
@@ -403,6 +401,16 @@ def uploaded_file(filename):
 def serve_captures(template, filename):
     folder = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','captures',template))
     return send_from_directory(folder, filename)
+
+@app.route('/printerStatus', methods=['POST'])
+def changePrinterStatus():
+    data = request.get_json(silent=True)
+
+    newvalue = int(data.get('newPrintStatus'))
+
+    updatePrinterStatus(newvalue)
+
+    return jsonify({"success": True})
 
 #### <CAMERA ####
 if CAMERA:
