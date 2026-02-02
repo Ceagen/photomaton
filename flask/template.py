@@ -104,6 +104,14 @@ def saveTemplate():
     background = data.get('background')
     layers = data.get('layers', [])
 
+    usedFormat = get_design_linked_with_config(config_id)
+    
+    #on parcours les noms du format
+    used_format_names = {u['FORMAT'] for u in usedFormat}
+
+    if format_ in used_format_names:
+        return jsonify({"succes": False, "error": "Le format choisi existe déjà"})
+
     # ---- CREATE DESIGN ----
     # insertIntoDesign returns the actual ID
     design_id = insertIntoDesign(name, format_, None, config_id)
