@@ -984,10 +984,12 @@ def main():
             #refresh config toutes les 30 secondes
             if currTime - lastRefreshConfig >= 30:
                 dateBDD = bdd.get_dateMAJ()
+                print("dateBDD=", dateBDD)
+                print("CONFIG.dateMAJ=", CONFIG.dateMAJ)
                 # si modif de confi détectée
                 if(dateBDD > CONFIG.dateMAJ):
                     print("refresh config")
-                    CONFIG = bdd.refreshConfig(CONFIG)
+                    CONFIG = bdd.refreshConfig(CONFIG, FORMAT)
                     applyConfig()
                     lastRefreshConfig = currTime
 
