@@ -984,6 +984,7 @@ def main():
 
             #refresh config toutes les 30 secondes
             if currTime - lastRefreshConfig >= 30:
+                lastRefreshConfig = currTime
                 dateBDD = bdd.get_dateMAJ()
                 print("dateBDD=", dateBDD)
                 print("CONFIG.dateMAJ=", CONFIG.dateMAJ)
@@ -992,7 +993,7 @@ def main():
                     print("refresh config")
                     CONFIG = bdd.refreshConfig(CONFIG, FORMAT)
                     applyConfig()
-                    lastRefreshConfig = currTime
+                    
 
             if lastNbPieces != NBPIECES:
                 #logging.info(NBPIECES)

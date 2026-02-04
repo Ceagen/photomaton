@@ -302,6 +302,7 @@ def refreshConfig(config: Config, FORMAT):
             dtDebut = datetime.datetime.strptime(row[7], "%Y-%m-%d %H:%M:%S")
             dtFin = datetime.datetime.strptime(row[8], "%Y-%m-%d %H:%M:%S")
             if dtDebut <= currentDate <= dtFin:
+                print("config date active trouvée")
                 activeRow = row
                 break
 
@@ -915,7 +916,7 @@ def update_dateMAJ():
     try:
         cursor.execute("""
             UPDATE PHOTOMATON
-            SET DATE_MAJ = CURRENT_TIMESTAMP""")
+            SET DATE_MAJ = datetime(current_timestamp, 'localtime')""")
         conn.commit()
     except Exception as e:
         conn.rollback()
@@ -929,7 +930,17 @@ def get_dateMAJ():
     try:
         cursor.execute("SELECT DATE_MAJ FROM PHOTOMATON")
         row = cursor.fetchone()
+
+        # Dans le cas ou une configuration dois être activée dans le 
+        # créneau de temps actuel alors on renvoi la date actuelle pour forcer un refresh de la config.
+        cursor.execute("SELECT * FROM CONFIGURATION WHERE DtDebut >= CURRENT_TIMESTAMP AND DtFin <= CURRENT_TIMESTAMP AND bDefault = 0")
+        row2 = cursor.fetchone()
+        if row2 is not None:
+            print("dateMAJ = datetime.datetime.now()")
+            return datetime.datetime.now()
+        
         return datetime.datetime.strptime(row[0], "%Y-%m-%d %H:%M:%S")
+    
     except Exception as e:
         print(f"Il y a eu une erreur: {e}")
     finally:
