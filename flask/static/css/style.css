@@ -494,7 +494,6 @@ input[type="file"] {
     width: 5Opx;
 }
 
-
 /* Boouton de déconnexion  */
 .logoutTop {
     position: fixed;
@@ -504,7 +503,12 @@ input[type="file"] {
     font-size: 22px;
     text-decoration: none;
 }
-
 .logoutTop:hover {
     color: #a71d2a;
+}
+
+table .btn-group.actionHolder {
+    display: flex;
+    justify-content: space-between;
+    width: 35%;
 }

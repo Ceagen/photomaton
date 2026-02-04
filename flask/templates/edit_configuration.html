@@ -103,13 +103,13 @@
                   <td>{{design['NomDesign']}}</td>
                   <td>{{design['Format']}}</td>
                   <td>
-                    <div class="btn-group btn-group-sm">
-                        <a class="icons" href="#" onclick="delete_alert({{design['ID']}})">
-                          <i class="fas fa-trash-alt"></i>
-                        </a>
-                        <a class="icons" href="{{url_for('templates.edit_Template', design_id = design['ID'], config_id = config_id)}}">
-                          <i class="fas fa-pen"></i>
-                        </a>
+                    <div class="btn-group btn-group-sm actionHolder">
+                      <a class="icons" href="#" onclick="delete_alert({{design['ID']}})">
+                        <i class="fas fa-trash-alt"></i>
+                      </a>
+                      <a class="icons" href="{{url_for('templates.edit_Template', design_id = design['ID'], config_id = config_id)}}">
+                        <i class="fas fa-pen"></i>
+                      </a>
                     </div>
                   </td>
                 </tr>

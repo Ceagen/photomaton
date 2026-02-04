@@ -1,6 +1,7 @@
 let selectedBackgroundImage = null
 let deletedLayerIds = [];
 let controlsInitialized = false;
+let backgroundWasTouched = false;
 document.addEventListener('DOMContentLoaded', ()=>{
   const selectPhotoOption = document.querySelector(".selectPhotoButton")
   const photoDisplay = document.querySelector(".selection_photo_display")
@@ -86,6 +87,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
                           });
                         
                           currentBackground = bg;
+                          backgroundWasTouched = true;
                         
                           //Ensure it re-renders correctly after resizeCanvas runs
                           setTimeout(() => canvas.requestRenderAll(), 100);
@@ -153,6 +155,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
       });
     
       currentBackground = bg;
+      backgroundWasTouched = true;
     
       //Ensure it re-renders correctly after resizeCanvas runs
       setTimeout(() => canvas.requestRenderAll(), 100);
@@ -587,6 +590,7 @@ function linkImageControls(img, layerData = null) {
       upload.value = '';    // allow reuploading same background
 
       imageControls = []
+      backgroundWasTouched = true;
 
       canvas.setBackgroundImage(null, canvas.renderAll.bind(canvas));
       
@@ -695,80 +699,79 @@ function linkImageControls(img, layerData = null) {
     });
   }
 
-    const editTemplate = document.getElementById('editTemplate')
-    editTemplate.addEventListener('click', () => {
-      let backgroundData = null;
-      
-      if (currentBackground && typeof currentBackground.toDataURL === 'function') {
-        try {
-          backgroundData = currentBackground.toDataURL({ format: 'png' });
-        } catch (e) {
-          console.warn("Background export failed");
-        }
+  const editTemplate = document.getElementById('editTemplate')
+  editTemplate.addEventListener('click', () => {
+
+  let backgroundData = undefined;
+
+  if (backgroundWasTouched) {
+    if (
+      currentBackground &&
+      typeof currentBackground.toDataURL === 'function'
+    ) {
+      try {
+        backgroundData = currentBackground.toDataURL({ format: 'png' });
+      } catch (e) {
+        console.warn("Background export failed");
+        backgroundData = null;
       }
-    
-      fetch('/update_template', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          design: {
-            id: DESIGN_ID,
-            name: document.getElementById('nom').value,
-            format: currentTemplate,
-            background: backgroundData
-          },
-          existingLayers: imageControls
-          .filter(ctrl =>
-            ctrl.layerId != null &&
-            ctrl.img &&
-            typeof ctrl.img.toDataURL === 'function'
-          )
-          .map(ctrl => {
-            try {
-              return {
-                id: ctrl.layerId,
-                image: ctrl.img.toDataURL({ format: 'png' }),
-                posX: Number(ctrl.x.value) || 0,
-                posY: Number(ctrl.y.value) || 0
-              };
-            } catch (e) {
-              console.warn("Skipping broken existing layer", ctrl.layerId);
-              return null;
-            }
-          })
-          .filter(Boolean),
-        
-          newLayers: canvas.getObjects()
-          .filter(obj =>
-            obj &&
-            obj.type === 'image' &&
-            obj.layerId == null &&
-            !obj.isSlotElement &&
-            !obj.isSlotImage &&
-            typeof obj.toDataURL === 'function'
-          )
-          .map(obj => {
-            try {
-              return {
-                image: obj.toDataURL({ format: 'png' }),
-                image_name: obj.fileName ?? null,
-                posX: Math.round(obj.left),
-                posY: Math.round(obj.top)
-              };
-            } catch (e) {
-              console.warn("Skipping non-exportable object", obj);
-              return null;
-            }
-          })
-          .filter(Boolean),
-        
-          deletedLayers: deletedLayerIds
-        })
-      })
-      .then(() => {
-        window.location.reload()
-      })
-    });
+    } else {
+      // Explicit removal
+      backgroundData = null;
+    }
+  }
+
+  const designPayload = {
+    id: DESIGN_ID,
+    name: document.getElementById('nom').value,
+    format: currentTemplate
+  };
+
+  // ⬅️ CRITICAL PART
+  if (backgroundWasTouched) {
+    designPayload.background = backgroundData;
+  }
+
+  fetch('/update_template', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      design: designPayload,
+
+      existingLayers: imageControls
+        .filter(ctrl =>
+          ctrl.layerId != null &&
+          ctrl.img &&
+          typeof ctrl.img.toDataURL === 'function'
+        )
+        .map(ctrl => ({
+          id: ctrl.layerId,
+          image: ctrl.img.toDataURL({ format: 'png' }),
+          posX: Number(ctrl.x.value) || 0,
+          posY: Number(ctrl.y.value) || 0
+        })),
+
+      newLayers: canvas.getObjects()
+        .filter(obj =>
+          obj &&
+          obj.type === 'image' &&
+          obj.layerId == null &&
+          !obj.isSlotElement &&
+          !obj.isSlotImage &&
+          typeof obj.toDataURL === 'function'
+        )
+        .map(obj => ({
+          image: obj.toDataURL({ format: 'png' }),
+          image_name: obj.fileName ?? null,
+          posX: Math.round(obj.left),
+          posY: Math.round(obj.top)
+        })),
+
+      deletedLayers: deletedLayerIds
+    })
+  });
+
+});
 
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();

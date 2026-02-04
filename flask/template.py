@@ -160,17 +160,17 @@ def update_template():
     design_id = data['design']['id']
     existing_layers = data.get("existingLayers",[])
 
-    background_data = design.get('background')
+    if 'background' in design:
+        background_data = design['background']
 
-    if background_data is None:
-        # 🔥 Explicit removal
-        updateDesignBackground(design_id, None)
+        if background_data is None:
+            # Explicit removal
+            updateDesignBackground(design_id, None)
 
-    elif isinstance(background_data, str) and ',' in background_data:
-        # 🔥 New background
-        _, encoded = background_data.split(',', 1)
-        bg_binary = base64.b64decode(encoded)
-        updateDesignBackground(design_id, bg_binary)
+        elif isinstance(background_data, str) and ',' in background_data:
+            _, encoded = background_data.split(',', 1)
+            bg_binary = base64.b64decode(encoded)
+            updateDesignBackground(design_id, bg_binary)
 
     for layer in existing_layers:
         image_data_url = layer.get('image')

@@ -11,7 +11,7 @@ from pathlib import Path
 import base64
 from PIL import Image
 import io
-from camera_controller import camera_controller
+#from camera_controller import camera_controller
 from template import templates_bp
 import hashlib
 
