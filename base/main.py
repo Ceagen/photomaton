@@ -1,4 +1,5 @@
 from ast import arg
+from turtle import position
 import gphoto2 as gp
 #import cv2
 import os
@@ -445,19 +446,18 @@ def capture_to_montage(capture_uuid):
     PROCESS_FILE_MASK = Image.open(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
         
     logging.info("FORMAT=" + str(FORMAT))
-
+    logging.info("CONFIG.photo_count=" + str(CONFIG.photo_count))
     for i in range(CONFIG.photo_count):
         # Récupère l'image normale
         img_path = Path(CAPTURE_PATH, f"{i}.jpg")
         img = Image.open(img_path)
 
         # Essaie de récupérer l'image traitée par IA ou crée une version en niveau de gris
-        if not FORMAT == "10x15Paysage":
-            try:
-                img_ia = Image.open(Path(CAPTURE_PATH, f"{i}.ia.jpg"))
-            except FileNotFoundError:
-                img_ia = img.convert("L")
-            images_ia.append(img_ia)
+        try:
+            img_ia = Image.open(Path(CAPTURE_PATH, f"{i}.ia.jpg"))
+        except FileNotFoundError:
+            img_ia = img.convert("L")
+        images_ia.append(img_ia)
 
         if FORMAT == "10x15PaysageNB":
             img = img.convert("L")
@@ -478,16 +478,24 @@ def capture_to_montage(capture_uuid):
 
     # positionnement des images suivant leur positionnement (slot) correspondant au format
     i = 0
+    print(images)
     for img, img_ia in zip(images, images_ia):
+        print("positionnement image ", i)
         # Récup des slots correspondants au numéro de pose
         tmpSlot = []
         for key, slot in CONFIG.slot_photos.items():
             if int(slot['num_pose']) == i:
                 tmpSlot.append(slot)
+        
+        # rotation du mask une seule fois.
+        if i == 0:
+            mask = mask.rotate(tmpSlot[0]['rotate'], expand=True)
 
+        img = img.rotate(tmpSlot[0]['rotate'], expand=True) 
         PROCESS_FILE_BACKGROUND.paste(img, (tmpSlot[0]['posX'], tmpSlot[0]['posY']), mask)
         # si pose noir et blanc ou IA pour le format en cours.
         if len(tmpSlot) > 1:
+            img_ia = img_ia.rotate(tmpSlot[1]['rotate'], expand=True)
             PROCESS_FILE_BACKGROUND.paste(img_ia, (tmpSlot[1]['posX'], tmpSlot[1]['posY']), mask)
 
         i = i+1
@@ -499,10 +507,13 @@ def capture_to_montage(capture_uuid):
     for layer in filtered_layers:
         img_bytes_io = BytesIO(layer["img"])
         img = Image.open(img_bytes_io)
-        PROCESS_FILE_BACKGROUND.paste(img, (layer["x"], layer["y"]), img)
+        x = layer["x"] - (img.width // 2)
+        y = layer["y"] - (img.height // 2)
+        PROCESS_FILE_BACKGROUND.paste(img, (x, y), img)
         img.close()
 
     # Enregistrement
+    if PROCESS_FILE_BACKGROUND.mode in ("RGBA", "P"): PROCESS_FILE_BACKGROUND = PROCESS_FILE_BACKGROUND.convert("RGB")
     PROCESS_FILE_BACKGROUND.save(Path(CAPTURE_PATH, "print.jpg"), quality=95)
     if CONFIG.bkpimg:
         PROCESS_FILE_BACKGROUND.save(Path(CONFIG.bkp_path, f"{capture_uuid}_print.jpg"), quality=95)
@@ -986,11 +997,9 @@ def main():
             if currTime - lastRefreshConfig >= 30:
                 lastRefreshConfig = currTime
                 dateBDD = bdd.get_dateMAJ()
-                print("dateBDD=", dateBDD)
-                print("CONFIG.dateMAJ=", CONFIG.dateMAJ)
                 # si modif de confi détectée
                 if(dateBDD > CONFIG.dateMAJ):
-                    print("refresh config")
+                    logging.info("Refresh config from BDD")
                     CONFIG = bdd.refreshConfig(CONFIG, FORMAT)
                     applyConfig()
                     
