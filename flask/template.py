@@ -20,6 +20,28 @@ templates_bp = Blueprint(
     __name__
 )
 
+@templates_bp.route('/api/template-slots/<format_name>')
+def api_template_slots(format_name):
+    format_row = getFormatIdByName(format_name)
+    if not format_row:
+        return jsonify([])
+
+    format_id = format_row['ID']
+    slots = getTemplateSlots(format_id)
+
+    payload = []
+    for s in slots:
+        payload.append({
+            "left": s["POSX"],
+            "top": s["POSY"],
+            "width": s["WIDTH"],
+            "height": s["HEIGHT"],
+            "image": base64.b64encode(s["IMG"]).decode("utf-8"),
+            "rotate": s["ROTATE"]
+        })
+
+    return jsonify(payload)
+
 @templates_bp.route('/<int:config_id>/editeur_templates', methods=['GET', 'POST'])
 def editeurTemplate(config_id):
     format = get_format()

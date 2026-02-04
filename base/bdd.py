@@ -934,3 +934,30 @@ def get_dateMAJ():
         print(f"Il y a eu une erreur: {e}")
     finally:
         conn.close()
+
+def getTemplateSlots(formatID):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+        SELECT POSX, POSY, WIDTH, HEIGHT, IMG, ROTATE
+        FROM SLOT s
+        LEFT JOIN FORMAT f ON f.ID = s.ID_FORMAT
+        WHERE ID_FORMAT = ?
+        """, (formatID,))
+        return cursor.fetchall()
+    except Exception as e:
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+
+def getFormatIdByName(FormatName):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT * FROM FORMAT WHERE NOM = ?", (FormatName,))
+        return cursor.fetchone()
+    except Exception as e:
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        cursor.close()

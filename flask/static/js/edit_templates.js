@@ -175,80 +175,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
       selection: false,
   });
 
-  // Keep a reference of slots
-  const slots = [
-      { left: 20, top: 20, width: 870, height: 1180 },
-      { left: 915, top: 20, width: 870, height: 1180 },
-      { left: 1810, top: 20, width: 870, height: 1180 },
-      { left: 2705, top: 20, width: 870, height: 1180 },
-      { left: 20, top: 1225, width: 870, height: 1180 },
-      { left: 915, top: 1225, width: 870, height: 1180 },
-      { left: 1810, top: 1225, width: 870, height: 1180 },
-      { left: 2705, top: 1225, width: 870, height: 1180 },
-  ];
-
-  const templateSlots = {//ajoute des colomns
-      "default": [
-          { left: 20, top: 20, width: 870, height: 1180 },
-          { left: 915, top: 20, width: 870, height: 1180 },
-          { left: 1810, top: 20, width: 870, height: 1180 },
-          { left: 2705, top: 20, width: 870, height: 1180 },
-          { left: 20, top: 1225, width: 870, height: 1180 },
-          { left: 915, top: 1225, width: 870, height: 1180 },
-          { left: 1810, top: 1225, width: 870, height: 1180 },
-          { left: 2705, top: 1225, width: 870, height: 1180 },
-      ],
-
-      // Same layout as default, just "portrait/paysage" depends on the photo
-      "2xPaysage": [
-          { left: 20, top: 20, width: 870, height: 1180 },
-          { left: 915, top: 20, width: 870, height: 1180 },
-          { left: 1810, top: 20, width: 870, height: 1180 },
-          { left: 2705, top: 20, width: 870, height: 1180 },
-          { left: 20, top: 1225, width: 870, height: 1180 },
-          { left: 915, top: 1225, width: 870, height: 1180 },
-          { left: 1810, top: 1225, width: 870, height: 1180 },
-          { left: 2705, top: 1225, width: 870, height: 1180 },
-      ],
-
-      "2xPortrait": [
-          { left: 20, top: 20, width: 870, height: 1180 },
-          { left: 915, top: 20, width: 870, height: 1180 },
-          { left: 1810, top: 20, width: 870, height: 1180 },
-          { left: 2705, top: 20, width: 870, height: 1180 },
-          { left: 20, top: 1225, width: 870, height: 1180 },
-          { left: 915, top: 1225, width: 870, height: 1180 },
-          { left: 1810, top: 1225, width: 870, height: 1180 },
-          { left: 2705, top: 1225, width: 870, height: 1180 },
-      ],
-
-      "10x15Paysage": [
-          { left: 20, top: 20, width: 1700, height: 1150 },   // Slot 1
-          { left: 1810, top: 20, width: 1700, height: 1150 }, // Slot 2
-          { left: 20, top: 1225, width: 1700, height: 1150 }, // Slot 3
-          { left: 1810, top: 1225, width: 1700, height: 1150 } // Slot 4
-      ]
-  };
-
   // Canvas "logical" size (before CSS scaling)
   canvas.setWidth(3700);
   canvas.setHeight(2500);
-
-  // Add slot rectangles + labels
-  slots.forEach((slot, i) => {
-      const rect = new fabric.Rect({
-          left: slot.left,
-          top: slot.top,
-          width: slot.width,
-          height: slot.height,
-          fill: "white",
-          stroke: "gray",
-          strokeWidth: 5,
-          selectable: false,
-          isSlot: true,
-      });
-      canvas.add(rect);
-  });
 
   const formatSelect = document.getElementById("format");
 
@@ -270,74 +199,80 @@ document.addEventListener('DOMContentLoaded', ()=>{
   }
 
   function buildTemplate(formatName) {
-      currentTemplate = formatName;
-      canvas.clear();
-  
-      const slots = templateSlots[formatName] || [];
-  
-      slots.forEach((slot, index) => {
-          // draw slot rectangle first
-          const rect = new fabric.Rect({
-              left: slot.left + 40,
-              top: slot.top + 40,
-              width: slot.width,
-              height: slot.height,
-              fill: "white",
-              stroke: "gray",
-              strokeWidth: 5,
-              selectable: false,
-              isSlotElement: true,
+  currentTemplate = formatName;
+  canvas.clear();
+
+  fetch(`/api/template-slots/${formatName}`)
+    .then(res => res.json())
+    .then(slots => {
+
+      slots.forEach(slot => {
+
+        // Slot rectangle
+        const rect = new fabric.Rect({
+          left: slot.left + 40,
+          top: slot.top + 40,
+          width: slot.width,
+          height: slot.height,
+          fill: "white",
+          stroke: "gray",
+          strokeWidth: 5,
+          selectable: false,
+          isSlotElement: true,
           });
-          canvas.add(rect);
-      
-          // then load background image
-          let imgPath;
-          if (index < 4) {
-              imgPath = `/base/assets/${formatName}/${index}.jpg`;
-          } else {
-              const bisIndex = index - 4;
-              imgPath = `/base/assets/${formatName}/${bisIndex}_Bis.jpg`;
-          }
-      
-          fabric.Image.fromURL(imgPath, function (img) {
-              if (formatName === "2xPaysage") {
-                  img.set({ originX: "center", originY: "center" });
-                  img.rotate(270);
-              }
-          
-              const bounds = img.getBoundingRect();
+        canvas.add(rect);
+
+        // Slot image (from DB)
+        fabric.Image.fromURL(
+          `data:image/png;base64,${slot.image}`,
+          img => {
+
+            // Rotation rule stays exactly the same
+            if (formatName === "2xPaysage") {
+                img.set({ originX: "center", originY: "center" });
+                img.rotate(slot.rotate);
+            }
+
+            // IMPORTANT: scale AFTER rotation/origin
+            const bounds = img.getBoundingRect();
               const scaleX = slot.width / bounds.width;
               const scaleY = slot.height / bounds.height;
               const scale = Math.max(scaleX, scaleY);
               img.scale(scale);
 
-              img.set({
-                  left: slot.left + slot.width / 2 + 40,
-                  top: slot.top + slot.height / 2 + 40,
-                  originX: "center",
-                  originY: "center",
-                  selectable: false,
-                  evented: false,
-                  isSlotImage: true,
-                  isSlotElement: true,
-              });
-          
-              img.clipPath = new fabric.Rect({
-                  left: slot.left + 40,
-                  top: slot.top + 40,
-                  width: slot.width,
-                  height: slot.height,
-                  selectable: false,
-                  evented: false,
-                  absolutePositioned: true,
-              });
-          
-              canvas.add(img);
-              setTimeout(normalizeZOrder, 100);
-              canvas.renderAll();
-          }, { crossOrigin: 'anonymous' });
+            // CENTER the image inside the slot
+            img.set({
+              left: slot.left + slot.width / 2 + 40,
+              top: slot.top + slot.height / 2 + 40,
+              originX: "center",
+              originY: "center",
+              selectable: false,
+              evented: false,
+              isSlotImage: true,
+              isSlotElement: true,
+            });
+
+            // Clip exactly to slot
+            img.clipPath = new fabric.Rect({
+              left: slot.left + 40,
+              top: slot.top + 40,
+              width: slot.width,
+              height: slot.height,
+              selectable: false,
+              evented: false,
+              absolutePositioned: true,
+            });
+
+            canvas.add(img);
+            setTimeout(normalizeZOrder, 100);
+            canvas.renderAll();
+            console.log(slots)
+          }, { crossOrigin: 'anonymous' }
+        );
       });
-  }
+    });
+}
+
   
   // === Common elements ===
   const pos_X = document.getElementById('pos_X');
