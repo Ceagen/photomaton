@@ -168,11 +168,12 @@ document.addEventListener('DOMContentLoaded', ()=>{
     e.target.value = ''; // allow reselecting same file
   });
 
-
   // --- Fabric.js setup ---
   const canvas = new fabric.Canvas("canvas", {
-      //backgroundColor: "white",
-      selection: false,
+    //backgroundColor: "white",
+    selection: false,
+    enableRetinaScaling: false,
+    preserveObjectStacking: true
   });
 
   // Canvas "logical" size (before CSS scaling)
@@ -199,79 +200,78 @@ document.addEventListener('DOMContentLoaded', ()=>{
   }
 
   function buildTemplate(formatName) {
-  currentTemplate = formatName;
-  canvas.clear();
+    currentTemplate = formatName;
+    canvas.clear();
 
-  fetch(`/api/template-slots/${formatName}`)
-    .then(res => res.json())
-    .then(slots => {
+    fetch(`/api/template-slots/${formatName}`)
+      .then(res => res.json())
+      .then(slots => {
 
-      slots.forEach(slot => {
+        slots.forEach(slot => {
 
-        // Slot rectangle
-        const rect = new fabric.Rect({
-          left: slot.left + 40,
-          top: slot.top + 40,
-          width: slot.width,
-          height: slot.height,
-          fill: "white",
-          stroke: "gray",
-          strokeWidth: 5,
-          selectable: false,
-          isSlotElement: true,
-          });
-        canvas.add(rect);
-
-        // Slot image (from DB)
-        fabric.Image.fromURL(
-          `data:image/png;base64,${slot.image}`,
-          img => {
-
-            // Rotation rule stays exactly the same
-            if (formatName === "2xPaysage") {
-                img.set({ originX: "center", originY: "center" });
-                img.rotate(slot.rotate);
-            }
-
-            // IMPORTANT: scale AFTER rotation/origin
-            const bounds = img.getBoundingRect();
-              const scaleX = slot.width / bounds.width;
-              const scaleY = slot.height / bounds.height;
-              const scale = Math.max(scaleX, scaleY);
-              img.scale(scale);
-
-            // CENTER the image inside the slot
-            img.set({
-              left: slot.left + slot.width / 2 + 40,
-              top: slot.top + slot.height / 2 + 40,
-              originX: "center",
-              originY: "center",
-              selectable: false,
-              evented: false,
-              isSlotImage: true,
-              isSlotElement: true,
+          // Slot rectangle
+          const rect = new fabric.Rect({
+            left: slot.left + 40,
+            top: slot.top + 40,
+            width: slot.width,
+            height: slot.height,
+            fill: "white",
+            stroke: "gray",
+            strokeWidth: 5,
+            selectable: false,
+            isSlotElement: true,
             });
+          canvas.add(rect);
 
-            // Clip exactly to slot
-            img.clipPath = new fabric.Rect({
-              left: slot.left + 40,
-              top: slot.top + 40,
-              width: slot.width,
-              height: slot.height,
-              selectable: false,
-              evented: false,
-              absolutePositioned: true,
-            });
+          // Slot image (from DB)
+          fabric.Image.fromURL(
+            `data:image/png;base64,${slot.image}`,
+            img => {
 
-            canvas.add(img);
-            setTimeout(normalizeZOrder, 100);
-            canvas.renderAll();
-            console.log(slots)
-          }, { crossOrigin: 'anonymous' }
-        );
+              // Rotation rule stays exactly the same
+              if (formatName === "2xPaysage") {
+                  img.set({ originX: "center", originY: "center" });
+                  img.rotate(slot.rotate);
+              }
+
+              // IMPORTANT: scale AFTER rotation/origin
+              const bounds = img.getBoundingRect();
+                const scaleX = slot.width / bounds.width;
+                const scaleY = slot.height / bounds.height;
+                const scale = Math.max(scaleX, scaleY);
+                img.scale(scale);
+
+              // CENTER the image inside the slot
+              img.set({
+                left: slot.left + slot.width / 2 + 40,
+                top: slot.top + slot.height / 2 + 40,
+                originX: "center",
+                originY: "center",
+                selectable: false,
+                evented: false,
+                isSlotImage: true,
+                isSlotElement: true,
+              });
+
+              // Clip exactly to slot
+              img.clipPath = new fabric.Rect({
+                left: slot.left + 40,
+                top: slot.top + 40,
+                width: slot.width,
+                height: slot.height,
+                selectable: false,
+                evented: false,
+                absolutePositioned: true,
+              });
+
+              canvas.add(img);
+              setTimeout(normalizeZOrder, 100);
+              canvas.renderAll();
+            }, { crossOrigin: 'anonymous' }
+          );
+        });
       });
-    });
-}
+  }
 
   
   // === Common elements ===
@@ -335,146 +335,146 @@ document.addEventListener('DOMContentLoaded', ()=>{
     inputFile.value = "";
   });
 
-function linkImageControls(img, layerData = null) {
-  let controlGroup;
+  function linkImageControls(img, layerData = null) {
+    let controlGroup;
 
-  // === FIRST IMAGE ===
-  if (layerData?.isFirst) {
-    controlGroup = {
-      wrapper: controller,
-      x: document.getElementById('pos_X'),
-      y: document.getElementById('pos_Y'),
-      size: document.getElementById('size_1'),
-      removeBtn: document.getElementById('remove_first'),
-      rotateBtn: document.getElementById('remove_rotate_first'),
-      layerId: img.layerId,
-      img,
-      isDynamic: false
-    };
+    // === FIRST IMAGE ===
+    if (layerData?.isFirst) {
+      controlGroup = {
+        wrapper: controller,
+        x: document.getElementById('pos_X'),
+        y: document.getElementById('pos_Y'),
+        size: document.getElementById('size_1'),
+        removeBtn: document.getElementById('remove_first'),
+        rotateBtn: document.getElementById('remove_rotate_first'),
+        layerId: img.layerId,
+        img,
+        isDynamic: false
+      };
 
-    controlGroup.removeBtn.classList.remove('d-none');
-    controlGroup.rotateBtn.classList.remove('d-none');
+      controlGroup.removeBtn.classList.remove('d-none');
+      controlGroup.rotateBtn.classList.remove('d-none');
 
-    controlGroup.removeBtn.onclick = () => {
-      canvas.remove(img);
-      controlGroup.removeBtn.classList.add('d-none');
-      controlGroup.rotateBtn.classList.add('d-none')
+      controlGroup.removeBtn.onclick = () => {
+        canvas.remove(img);
+        controlGroup.removeBtn.classList.add('d-none');
+        controlGroup.rotateBtn.classList.add('d-none')
 
-      if (img.layerId != null) {
-        deletedLayerIds.push(img.layerId);
-      }
+        if (img.layerId != null) {
+          deletedLayerIds.push(img.layerId);
+        }
 
-      controlGroup.x.value = ""
-      controlGroup.y.value = ""
-      controlGroup.size.value = ""
-    
-      imageControls.splice(0, 1);
+        controlGroup.x.value = ""
+        controlGroup.y.value = ""
+        controlGroup.size.value = ""
+      
+        imageControls.splice(0, 1);
+        canvas.requestRenderAll();
+      };
+
+      controlGroup.rotateBtn?.addEventListener('click', () => {
+        canvas.setActiveObject(img);
+        img.rotate((img.angle || 0) + 90);
+        img.setCoords();
+        canvas.requestRenderAll();
+      });
+    } 
+    // === OTHER IMAGES ===
+    else {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'd-flex flex-wrap gap-2 align-items-center justify-content-center';
+
+      wrapper.innerHTML = `
+        <label>X:</label>
+        <input type="number" class="form-control w-auto pos_X">
+        <label>Y:</label>
+        <input type="number" class="form-control w-auto pos_Y">
+        <label>Size:</label>
+        <input type="number" class="form-control w-auto size">%
+        <button class="btn btn-danger btn-sm remove-img">✖</button>
+        <button type="button" class="btn btn-secondary rotate-img"><i class="fa-solid fa-rotate-right"></i></button>
+      `;
+
+      controller.parentNode.insertBefore(wrapper, controller.nextSibling);
+
+      controlGroup = {
+        wrapper,
+        x: wrapper.querySelector('.pos_X'),
+        y: wrapper.querySelector('.pos_Y'),
+        size: wrapper.querySelector('.size'),
+        removeBtn: wrapper.querySelector('.remove-img'),
+        rotateBtn: wrapper.querySelector('.rotate-img'),
+        layerId: img.layerId,
+        img,
+        isDynamic: true
+      };
+
+      controlGroup.removeBtn.onclick = () => {
+        canvas.remove(img);
+        wrapper.remove();
+
+        if (img.layerId != null) {
+          deletedLayerIds.push(img.layerId);
+        }
+      
+        imageControls.splice(imageControls.indexOf(controlGroup), 1);
+        canvas.requestRenderAll();
+      };
+
+      controlGroup.rotateBtn.onclick = (e) => {
+        e.preventDefault();
+
+        // store visual center BEFORE rotation
+        const center = img.getCenterPoint();
+
+        // rotate
+        img.rotate((img.angle || 0) + 90);
+
+        // restore visual center
+        img.setPositionByOrigin(center, 'center', 'center');
+
+        img.setCoords();
+        canvas.requestRenderAll();
+
+        // update inputs (logical position)
+        controlGroup.x.value = Math.round(img.left);
+        controlGroup.y.value = Math.round(img.top);
+      };
+    }
+
+    // === INITIAL VALUES (FROM DB) ===
+    populateInputs(controlGroup, img, layerData);
+
+    // === INPUT → IMAGE ===
+    controlGroup.x.oninput = () => {
+      img.set({ left: +controlGroup.x.value || 0 });
       canvas.requestRenderAll();
     };
 
-    controlGroup.rotateBtn?.addEventListener('click', () => {
-      canvas.setActiveObject(img);
-      img.rotate((img.angle || 0) + 90);
+    controlGroup.y.oninput = () => {
+      img.set({ top: +controlGroup.y.value || 0 });
+      canvas.requestRenderAll();
+    };
+
+    controlGroup.size.oninput = () => {
+      const scale = (+controlGroup.size.value || 100) / 100;
+      img.set({ scaleX: scale, scaleY: scale });
       img.setCoords();
       canvas.requestRenderAll();
-    });
-  } 
-  // === OTHER IMAGES ===
-  else {
-    const wrapper = document.createElement('div');
-    wrapper.className = 'd-flex flex-wrap gap-2 align-items-center justify-content-center';
-
-    wrapper.innerHTML = `
-      <label>X:</label>
-      <input type="number" class="form-control w-auto pos_X">
-      <label>Y:</label>
-      <input type="number" class="form-control w-auto pos_Y">
-      <label>Size:</label>
-      <input type="number" class="form-control w-auto size">%
-      <button class="btn btn-danger btn-sm remove-img">✖</button>
-      <button type="button" class="btn btn-secondary rotate-img"><i class="fa-solid fa-rotate-right"></i></button>
-    `;
-
-    controller.parentNode.insertBefore(wrapper, controller.nextSibling);
-
-    controlGroup = {
-      wrapper,
-      x: wrapper.querySelector('.pos_X'),
-      y: wrapper.querySelector('.pos_Y'),
-      size: wrapper.querySelector('.size'),
-      removeBtn: wrapper.querySelector('.remove-img'),
-      rotateBtn: wrapper.querySelector('.rotate-img'),
-      layerId: img.layerId,
-      img,
-      isDynamic: true
     };
 
-    controlGroup.removeBtn.onclick = () => {
-      canvas.remove(img);
-      wrapper.remove();
-        
-      if (img.layerId != null) {
-        deletedLayerIds.push(img.layerId);
-      }
-    
-      imageControls.splice(imageControls.indexOf(controlGroup), 1);
-      canvas.requestRenderAll();
-    };
-
-    controlGroup.rotateBtn.onclick = (e) => {
-      e.preventDefault();
-
-      // store visual center BEFORE rotation
-      const center = img.getCenterPoint();
-
-      // rotate
-      img.rotate((img.angle || 0) + 90);
-
-      // restore visual center
-      img.setPositionByOrigin(center, 'center', 'center');
-
-      img.setCoords();
-      canvas.requestRenderAll();
-
-      // update inputs (logical position)
+    // === IMAGE → INPUT (bind ONCE, immediately) ===
+    img.on('moving', () => {
       controlGroup.x.value = Math.round(img.left);
       controlGroup.y.value = Math.round(img.top);
-    };
+    });
+
+    img.on('scaling', () => {
+      controlGroup.size.value = Math.round(img.scaleX * 100);
+    });
+
+    imageControls.push(controlGroup);
   }
-
-  // === INITIAL VALUES (FROM DB) ===
-  populateInputs(controlGroup, img, layerData);
-
-  // === INPUT → IMAGE ===
-  controlGroup.x.oninput = () => {
-    img.set({ left: +controlGroup.x.value || 0 });
-    canvas.requestRenderAll();
-  };
-
-  controlGroup.y.oninput = () => {
-    img.set({ top: +controlGroup.y.value || 0 });
-    canvas.requestRenderAll();
-  };
-
-  controlGroup.size.oninput = () => {
-    const scale = (+controlGroup.size.value || 100) / 100;
-    img.set({ scaleX: scale, scaleY: scale });
-    img.setCoords();
-    canvas.requestRenderAll();
-  };
-
-  // === IMAGE → INPUT (bind ONCE, immediately) ===
-  img.on('moving', () => {
-    controlGroup.x.value = Math.round(img.left);
-    controlGroup.y.value = Math.round(img.top);
-  });
-
-  img.on('scaling', () => {
-    controlGroup.size.value = Math.round(img.scaleX * 100);
-  });
-
-  imageControls.push(controlGroup);
-}
 
   document.getElementById('remove_first').addEventListener('click', (e)=>{
     e.preventDefault()
@@ -541,6 +541,29 @@ function linkImageControls(img, layerData = null) {
   canvas.on("mouse:out", function(e) {
     canvas.hoverCursor = "default";
   });
+
+  const addTextToCanvas = document.getElementById('addTextToCanvas')
+  addTextToCanvas.addEventListener('click', (e) => {
+    e.preventDefault()
+
+    const champText = new fabric.IText('Entrer un texte', {
+      left: 700,
+      top: 250,
+      fontSize: 48,
+      fill: 'green',
+      originX: 'left',
+      originY: 'top',
+      selectable: true,
+      hasControls: true,
+      lockScalingFlip: true,
+      isUserLayer: true,
+    })
+
+    canvas.add(champText)
+    canvas.setActiveObject(champText)
+    canvas.requestRenderAll()
+    normalizeZOrder()
+  })
 
   if (MODE === "edit" && BACKGROUND_BASE64) {
 
@@ -702,11 +725,9 @@ function linkImageControls(img, layerData = null) {
           posY: Math.round(obj.top)
         })),
 
-      deletedLayers: deletedLayerIds
-    })
+      deletedLayers: deletedLayerIds})
+    });
   });
-
-});
 
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();

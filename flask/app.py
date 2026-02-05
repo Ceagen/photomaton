@@ -166,9 +166,10 @@ def index():
         photomatons = photomaton() or []
         raw_photos = all_photo() or []
         config = all_configuration() or []
+        formats = getAllFormat() or []
     except Exception as e:
         print(f"Erreur lors de la récupération des données : {e}")
-        photomatons, photo, config = [], [], []
+        photomatons, raw_photos, config, formats = [], [], [], []
 
 
     processed_photos = []
@@ -195,12 +196,7 @@ def index():
 
     pm_data = photomatons if photomatons else {'Nom': 'Non configuré', 'nbPhotoLeft': 0}
 
-    return render_template('index.html', 
-                           photo=processed_photos,
-                           photomatons = photomatons,
-                           photomaton=pm_data,
-                           config=config, 
-                           name=name)
+    return render_template('index.html', photo=processed_photos,photomatons = photomatons,photomaton=pm_data,config=config, name=name,formats=formats)
 
 @app.route('/admin/utilisateurs')
 @admin_required
@@ -299,11 +295,11 @@ def edit_configuration(config_id):
             
         # It's a form submission
         form = request.form
-        action = update(form.get('checkBdefault'),form.get('Bkpimg'), form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'], config_id)
+        action = updateConfig(form.get('checkBdefault'),form.get('Bkpimg'), form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'], config_id)
         if action:
             action()
         if form.get('checkBdefault') == '1':
-                update_bdefault(config_id)
+            update_bdefault(config_id)
         return redirect(url_for('index'))     
       
     config = get_all_configuration_from_id(config_id)
@@ -414,6 +410,14 @@ def changePrinterStatus():
     updatePrinterStatus(newvalue)
 
     return jsonify({"success": True})
+
+@app.route('/changeIndexFormat', methods=['POST'])
+def changeIndexFormat():
+    data = request.get_json(silent=True)
+
+    updateFormatPageIndex(data['newDefautIndex'])
+
+    return jsonify({"succes": True})
 
 #### <CAMERA ####
 """@app.route('/get_camera_settings')

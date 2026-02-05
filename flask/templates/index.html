@@ -19,7 +19,16 @@
                         <dd class="col-sm-6">{{photomatons['nbPhotoLeft']}}</dd>
 
                         <dt class="col-sm-6">Format par défaut:</dt>
-                        <dd class="col-sm-6">{{photomatons['FormatDefaut']}}</dd>
+                        <dd class="col-sm-6">
+                            <select class="form-select" name="indexSelect" id="formatDefautIndex">
+                                {% for format in formats %}
+                                    <option value="{{ format['NOM'] }}"
+                                        {% if format['NOM'] == photomatons['formatDefaut'] %}selected{% endif %}>
+                                        {{ format['NOM'] }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </dd>
 
                         <dt class="col-sm-6">Imprimante activée:</dt>
                         <dd class="col-sm-6"><input class="form-check-input checkboxImprimante" type="checkbox" role="switch" value="1" id="flexCheckDefault" {% if photomatons['bPRINT'] == 1 %}checked{% endif %}></dd>

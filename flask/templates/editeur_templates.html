@@ -11,12 +11,10 @@
                 <span><h5>Format:</h5>
                     <select name="format" id="format" class="form-select">
                     {% for format in formats %}
-                      {% if format['NOM'] != "10x15PaysageNB" %}
                         <option value="{{ format['NOM'] }}"
                           {% if format['NOM'] in used_format_names %}disabled{% endif %}>
                           {{ format['NOM'] }}
                         </option>
-                      {% endif %}
                     {% endfor %}
                     </select>
                 </span>
@@ -68,6 +66,7 @@
                     <div class="containDelBtn">
                         <div><button id="delete_image" type="button" class="btn btn-danger mt-2">Supprimer</button></div>
                         <div><div id="signalText" style="display: none;"><p id="signalParagraphe"><i class="fa-solid fa-triangle-exclamation"></i> Attention, ce bouton va supprimer tous les éléments dans le template</p></div></div>
+                        <div><button class="btn btn-success" id="addTextToCanvas">Ajouter un text</button></div>
                         <button type="button" class="templateSubmit btn" id="saveTemplate">
                             <i class="fas fa-plus-circle me-1"></i> Sauver le design
                         </button>
@@ -95,6 +94,7 @@
                         <div id="signalText" style="display: none;"><p id="signalParagraphe"><i class="fa-solid fa-triangle-exclamation"></i> Attention, ce bouton va supprimer tous les éléments dans le template</p></div>
                     </div>
                 </div>
+                <button class="btn btn-success" id="addTextToCanvas" type="button">Ajouter un text</button>
 
                 <button type="submit" class="btn" id="editTemplate">
                     Editer le Template

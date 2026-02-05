@@ -451,7 +451,7 @@ def get_all_configuration_from_id(configuration_id):
     finally:
         conn.close()
 
-def update(a, b, c, d, e, f, g, h, i, ID):
+def updateConfig(a, b, c, d, e, f, g, h, i, ID):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
@@ -960,4 +960,27 @@ def getFormatIdByName(FormatName):
     except Exception as e:
         print(f"Il y a eu une erreur: {e}")
     finally:
-        cursor.close()
+        conn.close()
+
+def getAllFormat():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT * FROM FORMAT")
+        return cursor.fetchall()
+    except Exception as e:
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()
+
+def updateFormatPageIndex(newFormat):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("UPDATE PHOTOMATON set FormatDefaut = ?", (newFormat,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close

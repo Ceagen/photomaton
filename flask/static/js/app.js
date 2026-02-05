@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const checkboxPrinterStatus = document.querySelector('.checkboxImprimante')
-    checkboxPrinterStatus.addEventListener('change', () =>{
+    checkboxPrinterStatus.addEventListener('click', () =>{
         if (checkboxPrinterStatus && !checkboxPrinterStatus.checked) {
           fetch('/printerStatus',{
             method: 'POST',
@@ -58,6 +58,17 @@ document.addEventListener('DOMContentLoaded', () => {
         })
         }
     })
+
+    const formatDefautIndex = document.getElementById('formatDefautIndex')
+    formatDefautIndex.addEventListener('change', () => {
+    fetch('/changeIndexFormat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            newDefautIndex: formatDefautIndex.value
+        })
+    })
+})
 });
 
 function printImage(photoId, filename) {
