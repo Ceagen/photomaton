@@ -249,7 +249,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
             strokeWidth: 5,
             selectable: false,
             isSlotElement: true,
-            });
+          });
           canvas.add(rect);
 
           // Slot image (from DB)
@@ -396,6 +396,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
       
         imageControls = imageControls.filter(c => c !== controlGroup);
         canvas.requestRenderAll();
+
+        document.querySelector('.textControls').classList.add('d-none')
       };
 
       controlGroup.rotateBtn?.addEventListener('click', () => {
@@ -514,38 +516,37 @@ document.addEventListener('DOMContentLoaded', ()=>{
   })
 
   document.getElementById('delete_image').addEventListener('click', (e) => {
-      e.preventDefault();
-      canvas.getObjects().forEach((o)=>{
-          if(!o.isSlot && !o.isSlotImage){
-              canvas.remove(o)
-          }
-      })
-
-      // Remove all dynamically created control groups (but not the default)
-      imageControls.forEach(ctrl => {
-        if (ctrl.isDynamic && ctrl.wrapper) {
-          ctrl.wrapper.remove();
+    e.preventDefault();
+    canvas.getObjects().forEach((o)=>{
+        if(!o.isSlot && !o.isSlotImage){
+            canvas.remove(o)
         }
-      });
-  
-      // Reset the array but keep the first one (the default input set)
-      imageControls = imageControls.filter(c => !c.isDynamic);
+    })
 
-      //Reset references and input values for the first image
-      currentFile = null;
-      pos_X.value = '';
-      pos_Y.value = '';
-      size_1.value = '';
-          
-      //Reset file inputs and background
-      inputFile.value = ''; // allow reuploading same image
-      upload.value = '';    // allow reuploading same background
+    // Remove all dynamically created control groups (but not the default)
+    imageControls.forEach(ctrl => {
+      if (ctrl.isDynamic && ctrl.wrapper) {
+        ctrl.wrapper.remove();
+      }
+    });
 
-      imageControls = []
+    // Reset the array but keep the first one (the default input set)
+    imageControls = imageControls.filter(c => !c.isDynamic);
+    //Reset references and input values for the first image
+    currentFile = null;
+    pos_X.value = '';
+    pos_Y.value = '';
+    size_1.value = '';
+        
+    //Reset file inputs and background
+    inputFile.value = ''; // allow reuploading same image
+    upload.value = '';    // allow reuploading same background
+    imageControls = []
+    canvas.setBackgroundImage(null, canvas.renderAll.bind(canvas));
 
-      canvas.setBackgroundImage(null, canvas.renderAll.bind(canvas));
-      
-      canvas.requestRenderAll();
+    document.querySelector('.textControls').classList.add('d-none')
+    
+    canvas.requestRenderAll();
   });
 
   canvas.on("mouse:over", function(e) {
@@ -558,30 +559,97 @@ document.addEventListener('DOMContentLoaded', ()=>{
     canvas.hoverCursor = "default";
   });
 
-    const addTextToCanvas = document.getElementById('addTextToCanvas')
+  const canvasTextChecker = canvas.getObjects().filter(obj => obj.isLayerText === true)
+  const addTextToCanvas = document.getElementById('addTextToCanvas')
   addTextToCanvas.addEventListener('click', (e) => {
     e.preventDefault()
 
     const champText = new fabric.IText('Entrer un texte', {
       left: 700,
       top: 250,
-      fontSize: 48,
-      fill: 'green',
+      fontSize: 200,
+      fill: 'beige',
       originX: 'left',
       originY: 'top',
       selectable: true,
       hasControls: true,
       lockScalingFlip: true,
-      isUserLayer: true,
+      isLayerText: true,
+      lockRotation: true,
     })
 
     canvas.add(champText)
     canvas.setActiveObject(champText)
     canvas.requestRenderAll()
-    normalizeZOrder()
 
     linkImageControls(champText)
+
+    if(canvasTextChecker){
+      document.querySelector('.textControls').classList.remove('d-none')
+    }
   })
+
+  document.querySelectorAll('.color-square').forEach(square =>{
+    square.addEventListener('click', () =>{
+      const color = square.getAttribute('data-color')
+      canvas.getObjects()
+      .filter(obj=>
+        obj.isLayerText === true
+      )
+      .forEach((obj)=>{
+        obj.set({
+          fill: color
+        })
+        canvas.requestRenderAll()
+      })
+    })
+  })
+
+  const fontSelect = document.getElementById('fontSelect')
+  fontSelect.addEventListener('change', async () => {
+    const option = fontSelect.selectedOptions[0];
+    const fontName = option.value;
+    const source = option.dataset.source;
+    if (!fontName) return;
+    //Load only if Google font
+    if (source === 'google') {
+      await loadGoogleFont(fontName);
+    }
+    applyFontToTextLayers(fontName);
+  });
+
+  function loadGoogleFont(fontFamily) {
+    return new Promise((resolve, reject) => {
+      if (document.fonts.check(`16px "${fontFamily}"`)) {
+        resolve();
+        return;
+      }
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      const fontName = fontFamily.replace(/ /g, '+');
+      link.href = `https://fonts.googleapis.com/css2?family=${fontName}:wght@100;200;300;400;500;600;700;800;900&display=swap`;
+      link.onload = async () => {
+        await document.fonts.load(`16px "${fontFamily}"`);
+        resolve();
+      };
+      link.onerror = reject;
+      document.head.appendChild(link);
+    });
+  }
+
+  function applyFontToTextLayers(fontName) {
+    canvas.getObjects()
+      .filter(obj =>
+        obj.isLayerText === true
+      )
+      .forEach(obj => {
+        obj.set({
+          fontFamily: fontName
+        });
+        obj.setCoords();
+      });
+    canvas.requestRenderAll();
+  }
 
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();

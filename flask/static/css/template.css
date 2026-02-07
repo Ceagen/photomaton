@@ -10,6 +10,62 @@
     grid-template-columns: repeat(2, 250px);
 }
 
+.canvasTextManagement{
+    display: grid;
+    grid-template-columns: repeat(2, 250px);
+}
+
 .timedElement {
     display: none;
-  }
+}
+
+.serverImagesContainer{
+    background-color: bisque;
+}
+
+.textColors{
+    display: grid;
+    grid-template-columns: repeat(7, 30px);
+}
+
+.square-full-red{
+    color: red;
+    cursor: pointer;
+}
+.square-full-blue{
+    color: blue;
+    cursor: pointer;
+}
+.square-full-yellow{
+    color: yellow;
+    cursor: pointer;
+}
+.square-full-black{
+    color: black;
+    cursor: pointer;
+}
+.square-full-white{
+    color: white;
+    border: solid 2px black;
+    cursor: pointer;
+}
+.square-full-green{
+    color: green;
+    cursor: pointer;
+}
+.square-full-pink{
+    color: pink;
+    cursor: pointer;
+}
+.square-full-violet{
+    color: violet;
+    cursor: pointer;
+}
+.square-full-turquoise{
+    color: turquoise;
+    cursor: pointer;
+}
+.square-full-beige{
+    color: beige;
+    cursor: pointer;
+}

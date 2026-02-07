@@ -41,7 +41,7 @@
           <input id="uploadBtn" name="uploadBtn" type="file" accept=".jpg,.jpeg" hidden>
           <label for="uploadBtn" class="btn btn-primary uploadBtn">Upload</label>
         </div>  
-        <div class="Images"></div>
+        <div class="Images serverImagesContainer"></div>
         <input type="hidden" name="serverImage" id="selectedImage"> 
         <div class="templates_container">
             <!-- 🎯 Canvas with controlled aspect ratio -->
@@ -67,6 +67,39 @@
                         <div><button id="delete_image" type="button" class="btn btn-danger mt-2">Supprimer</button></div>
                         <div><div id="signalText" style="display: none;"><p id="signalParagraphe"><i class="fa-solid fa-triangle-exclamation"></i> Attention, ce bouton va supprimer tous les éléments dans le template</p></div></div>
                         <div><button class="btn btn-success" id="addTextToCanvas">Ajouter un text</button></div>
+                        <div class="textControls d-none">
+                            <span class="textColors">
+                                <div class="color-square" data-color="red"><i class="fa-solid fa-square-full square-full-red"></i></div>
+                                <div class="color-square" data-color="green"><i class="fa-solid fa-square-full square-full-green"></i></div>
+                                <div class="color-square" data-color="blue"><i class="fa-solid fa-square-full square-full-blue"></i></div>
+                                <div class="color-square" data-color="yellow"><i class="fa-solid fa-square-full square-full-yellow"></i></div>
+                                <div class="color-square" data-color="white"><i class="fa-solid fa-square-full square-full-white"></i></div>
+                                <div class="color-square" data-color="violet"><i class="fa-solid fa-square-full square-full-violet"></i></div>
+                                <div class="color-square" data-color="pink"><i class="fa-solid fa-square-full square-full-pink"></i></div>
+                                <div class="color-square" data-color="black"><i class="fa-solid fa-square-full square-full-black"></i></div>
+                                <div class="color-square" data-color="turquoise"><i class="fa-solid fa-square-full square-full-turquoise"></i></div>
+                                <div class="color-square" data-color="beige"><i class="fa-solid fa-square-full square-full-beige"></i></div>
+                            </span>
+                            <span class="font">
+                                Font: <select class="form-select" name="textFont" id="fontSelect">
+                                    <option value="">--</option>
+                                    <!-- SYSTEM FONTS -->
+                                    <option value="Arial" data-source="system">Arial</option>
+                                    <option value="Times New Roman" data-source="system">Times New Roman</option>
+                                    <option value="Courier New" data-source="system">Courier New</option>
+                                    <option value="Georgia" data-source="system">Georgia</option>
+                                    <option value="Verdana" data-source="system">Verdana</option>
+                                    <option value="Helvetica" data-source="system">Helvetica</option>
+                                    <!-- GOOGLE FONTS -->
+                                    <option value="Poppins" data-source="google">Poppins</option>
+                                    <option value="Montserrat" data-source="google">Montserrat</option>
+                                    <option value="Roboto" data-source="google">Roboto</option>
+                                    <option value="Barriecito" data-source="google">Barriecito</option>
+                                    <option value="Playwrite CU Guides" data-source="google">Playwrite Cuba Guides</option>
+                                    <option value="Jersey 10" data-source="google">Jersey 10</option>
+                                </select>
+                            </span>
+                        </div>
                         <button type="button" class="templateSubmit btn" id="saveTemplate">
                             <i class="fas fa-plus-circle me-1"></i> Sauver le design
                         </button>
@@ -94,7 +127,43 @@
                         <div id="signalText" style="display: none;"><p id="signalParagraphe"><i class="fa-solid fa-triangle-exclamation"></i> Attention, ce bouton va supprimer tous les éléments dans le template</p></div>
                     </div>
                 </div>
-                <button class="btn btn-success" id="addTextToCanvas" type="button">Ajouter un text</button>
+                <div class="canvasTextManagement">
+                    <div><button class="btn btn-success" id="addTextToCanvas" type="button">Ajouter un text</button></div>
+                    <div class="textControls d-none">
+                        <span class="textColors">
+                            <div class="color-square" data-color="red"><i class="fa-solid fa-square-full square-full-red"></i></div>
+                            <div class="color-square" data-color="green"><i class="fa-solid fa-square-full square-full-green"></i></div>
+                            <div class="color-square" data-color="blue"><i class="fa-solid fa-square-full square-full-blue"></i></div>
+                            <div class="color-square" data-color="yellow"><i class="fa-solid fa-square-full square-full-yellow"></i></div>
+                            <div class="color-square" data-color="white"><i class="fa-solid fa-square-full square-full-white"></i></div>
+                            <div class="color-square" data-color="violet"><i class="fa-solid fa-square-full square-full-violet"></i></div>
+                            <div class="color-square" data-color="pink"><i class="fa-solid fa-square-full square-full-pink"></i></div>
+                            <div class="color-square" data-color="black"><i class="fa-solid fa-square-full square-full-black"></i></div>
+                            <div class="color-square" data-color="turquoise"><i class="fa-solid fa-square-full square-full-turquoise"></i></div>
+                            <div class="color-square" data-color="beige"><i class="fa-solid fa-square-full square-full-beige"></i></div>
+                        </span>
+                        <span class="font">
+                            Font: <select class="form-select" name="textFont" id="fontSelect">
+                                <option value="">--</option>
+                                <!-- SYSTEM FONTS -->
+                                <option value="Arial" data-source="system">Arial</option>
+                                <option value="Times New Roman" data-source="system">Times New Roman</option>
+                                <option value="Courier New" data-source="system">Courier New</option>
+                                <option value="Georgia" data-source="system">Georgia</option>
+                                <option value="Verdana" data-source="system">Verdana</option>
+                                <option value="Helvetica" data-source="system">Helvetica</option>
+
+                                <!-- GOOGLE FONTS -->
+                                <option value="Poppins" data-source="google">Poppins</option>
+                                <option value="Montserrat" data-source="google">Montserrat</option>
+                                <option value="Roboto" data-source="google">Roboto</option>
+                                <option value="Barriecito" data-source="google">Barriecito</option>
+                                <option value="Playwrite CU Guides" data-source="google">Playwrite Cuba Guides</option>
+                                <option value="Jersey 10" data-source="google">Jersey 10</option>
+                            </select>
+                        </span>
+                    </div>
+                </div>
 
                 <button type="submit" class="btn" id="editTemplate">
                     Editer le Template

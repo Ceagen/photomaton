@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
             strokeWidth: 5,
             selectable: false,
             isSlotElement: true,
-            });
+          });
           canvas.add(rect);
 
           // Slot image (from DB)
@@ -419,6 +419,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
       
         imageControls.splice(imageControls.indexOf(controlGroup), 1);
         canvas.requestRenderAll();
+
+        document.querySelector('.textControls').classList.add('d-none')
       };
 
       controlGroup.rotateBtn.onclick = (e) => {
@@ -528,6 +530,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
       backgroundWasTouched = true;
 
       canvas.setBackgroundImage(null, canvas.renderAll.bind(canvas));
+
+      document.querySelector('.textControls').classList.add('d-none')
       
       canvas.requestRenderAll();
   });
@@ -542,6 +546,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     canvas.hoverCursor = "default";
   });
 
+  const canvasTextChecker = canvas.getObjects().filter(obj => obj.isLayerText === true)
   const addTextToCanvas = document.getElementById('addTextToCanvas')
   addTextToCanvas.addEventListener('click', (e) => {
     e.preventDefault()
@@ -549,22 +554,101 @@ document.addEventListener('DOMContentLoaded', ()=>{
     const champText = new fabric.IText('Entrer un texte', {
       left: 700,
       top: 250,
-      fontSize: 48,
-      fill: 'green',
+      fontSize: 200,
+      fill: 'beige',
       originX: 'left',
       originY: 'top',
       selectable: true,
       hasControls: true,
       lockScalingFlip: true,
       isUserLayer: true,
+      lockRotation: true,
+      isLayerText: true,
     })
 
     canvas.add(champText)
     canvas.setActiveObject(champText)
     canvas.requestRenderAll()
-    normalizeZOrder()
+
+    linkImageControls(champText)
+
+    if(canvasTextChecker){
+      document.querySelector('.textControls').classList.remove('d-none')
+    }
   })
 
+  document.querySelectorAll('.color-square').forEach(square =>{
+    square.addEventListener('click', () =>{
+      const color = square.getAttribute('data-color')
+
+      canvas.getObjects()
+      .filter(obj=>
+        obj.isLayerText === true
+      )
+      .forEach((obj)=>{
+        obj.set({
+          fill: color
+        })
+        canvas.requestRenderAll()
+      })
+    })
+  })
+
+  const fontSelect = document.getElementById('fontSelect')
+
+  fontSelect.addEventListener('change', async () => {
+    const option = fontSelect.selectedOptions[0];
+    const fontName = option.value;
+    const source = option.dataset.source;
+
+    if (!fontName) return;
+
+    //Load only if Google font
+    if (source === 'google') {
+      await loadGoogleFont(fontName);
+    }
+
+    applyFontToTextLayers(fontName);
+  });
+
+  function loadGoogleFont(fontFamily) {
+    return new Promise((resolve, reject) => {
+      if (document.fonts.check(`16px "${fontFamily}"`)) {
+        resolve();
+        return;
+      }
+
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+
+      const fontName = fontFamily.replace(/ /g, '+');
+      link.href = `https://fonts.googleapis.com/css2?family=${fontName}:wght@100;200;300;400;500;600;700;800;900&display=swap`;
+
+      link.onload = async () => {
+        await document.fonts.load(`16px "${fontFamily}"`);
+        resolve();
+      };
+
+      link.onerror = reject;
+      document.head.appendChild(link);
+    });
+  }
+
+  function applyFontToTextLayers(fontName) {
+    canvas.getObjects()
+      .filter(obj =>
+        obj.isLayerText === true
+      )
+      .forEach(obj => {
+        obj.set({
+          fontFamily: fontName
+        });
+        obj.setCoords();
+      });
+
+    canvas.requestRenderAll();
+}
+  
   if (MODE === "edit" && BACKGROUND_BASE64) {
 
     const cw = 3700;
