@@ -337,6 +337,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
           img.set({
             originX: 'center',
             originY: 'center',
+            objectId: uid(),
             left: canvas.getWidth(),
             top: canvas.getHeight(),
             selectable: true,
@@ -376,7 +377,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
         size: document.getElementById('size_1'),
         removeBtn: document.getElementById('remove_first'),
         rotateBtn: document.getElementById('remove_rotate_first'),
-        isDynamic: false
+        isDynamic: false,
       };
     
       // show delete button once an image exists
@@ -463,6 +464,13 @@ document.addEventListener('DOMContentLoaded', ()=>{
       };
     }
 
+    //pour les premiers inputs static statics
+    controller.dataset.objectId = img.objectId;
+
+    //on assigne l'id au controller
+    controlGroup.objectId = img.objectId;
+    controlGroup.wrapper.dataset.objectId = img.objectId;
+
     // set initial values
     controlGroup.x.value = Math.round(img.left);
     controlGroup.y.value = Math.round(img.top);
@@ -486,6 +494,11 @@ document.addEventListener('DOMContentLoaded', ()=>{
       const scale = (parseFloat(controlGroup.size.value) || 100) / 100;
       img.scaleX = scale;
       img.scaleY = scale;
+      canvas.requestRenderAll();
+    });
+
+    controlGroup.wrapper.addEventListener('click', () => {
+      canvas.setActiveObject(img);
       canvas.requestRenderAll();
     });
 
@@ -559,6 +572,32 @@ document.addEventListener('DOMContentLoaded', ()=>{
     canvas.hoverCursor = "default";
   });
 
+  canvas.on('selection:created', syncControls);
+  canvas.on('selection:updated', syncControls);
+  canvas.on('selection:cleared', clearControlHighlight);
+
+  function syncControls(e) {
+    const obj = e.selected?.[0];
+    if (!obj || !obj.objectId) return;
+
+    imageControls.forEach(c => {
+      c.wrapper.classList.toggle(
+        'control-active',
+        c.objectId === obj.objectId
+      );
+    });
+
+    // optional: scroll to controls
+    //const active = imageControls.find(c => c.objectId === obj.objectId);
+    //active?.wrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function clearControlHighlight() {
+    imageControls.forEach(c =>
+      c.wrapper.classList.remove('control-active')
+    );
+  }
+
   const canvasTextChecker = canvas.getObjects().filter(obj => obj.isLayerText === true)
   const addTextToCanvas = document.getElementById('addTextToCanvas')
   addTextToCanvas.addEventListener('click', (e) => {
@@ -568,6 +607,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
       left: 700,
       top: 250,
       fontSize: 200,
+      objectId: uid(),
       fill: 'beige',
       originX: 'left',
       originY: 'top',
@@ -576,6 +616,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
       lockScalingFlip: true,
       isLayerText: true,
       lockRotation: true,
+      isUserLayer: true,
     })
 
     canvas.add(champText)
@@ -589,20 +630,41 @@ document.addEventListener('DOMContentLoaded', ()=>{
     }
   })
 
-  document.querySelectorAll('.color-square').forEach(square =>{
-    square.addEventListener('click', () =>{
-      const color = square.getAttribute('data-color')
-      canvas.getObjects()
-      .filter(obj=>
-        obj.isLayerText === true
-      )
-      .forEach((obj)=>{
-        obj.set({
-          fill: color
-        })
-        canvas.requestRenderAll()
-      })
-    })
+  const colorPicker = document.getElementById('textColorPicker');
+  const alphaPicker = document.getElementById('textAlphaPicker');
+  
+  function hexToRgba(hex, alpha) {
+    const r = parseInt(hex.substring(1, 3), 16);
+    const g = parseInt(hex.substring(3, 5), 16);
+    const b = parseInt(hex.substring(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  
+  function applyTextColor() {
+    const rgba = hexToRgba(colorPicker.value, alphaPicker.value);
+  
+    canvas.getObjects()
+      .filter(obj => obj.isLayerText === true)
+      .forEach(obj => {
+        obj.set({ fill: rgba });
+        obj.initDimensions();
+      });
+    
+    canvas.requestRenderAll();
+  }
+  
+  colorPicker.addEventListener('input', applyTextColor);
+  alphaPicker.addEventListener('input', applyTextColor);
+
+  const fontWeightSelect = document.getElementById('textFontWeight')
+  fontWeightSelect.addEventListener('change', ()=>{
+    canvas.getObjects()
+    .filter(obj => obj.isLayerText === true)
+    .forEach(obj => {
+      obj.set({ fontWeight: Number(fontWeightSelect.value)})
+    });
+
+    canvas.requestRenderAll()
   })
 
   const fontSelect = document.getElementById('fontSelect')
@@ -655,29 +717,53 @@ document.addEventListener('DOMContentLoaded', ()=>{
   resizeCanvas();
 
   const saveTemplate = document.getElementById('saveTemplate');
-  saveTemplate.addEventListener('click', (e) => {
-    e.preventDefault(); // stop form submission
-    if(document.getElementById('nom').value === ''){
-      const element = document.getElementById('nom');
-        window.scrollTo({top: 0,behavior: 'smooth'});//makes the scroll animation smooth
-        // Show after 2 seconds
-        setTimeout(function() {
-          document.getElementById('timedElement').style.display = 'block';
-          element.style.border = '3px solid rgba(255, 0, 0, 0.5)';
 
-          // Hide after 3 more seconds
-          setTimeout(function() {
-            document.getElementById('timedElement').style.display = 'none';
-            element.style.border = '';
+  saveTemplate.addEventListener('click', async (e) => {
+  e.preventDefault();
 
-          }, 3000);
-        }, 0);
-      return
+  if (document.getElementById('nom').value === '') {
+    const element = document.getElementById('nom');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    setTimeout(() => {
+      document.getElementById('timedElement').style.display = 'block';
+      element.style.border = '3px solid rgba(255, 0, 0, 0.5)';
+
+      setTimeout(() => {
+        document.getElementById('timedElement').style.display = 'none';
+        element.style.border = '';
+      }, 3000);
+    }, 0);
+
+    return;
+  }
+
+  const layers = [];
+  const objects = canvas.getObjects().filter(obj => obj.isUserLayer);
+
+  for (let i = 0; i < objects.length; i++) {
+    const obj = objects[i];
+
+    // 🔥 TEXT FIRST — MUST BE FIRST
+    if (obj.isLayerText === true) {
+      const imgData = await textToImage(obj);
+
+      layers.push({
+        image: imgData,
+        x: Math.round(obj.left),
+        y: Math.round(obj.top),
+        width: Math.round(obj.getScaledWidth()),
+        height: Math.round(obj.getScaledHeight()),
+        index: i,
+        image_name: 'text_layer.png'
+      });
+
+      continue;
     }
 
-    const layers = canvas.getObjects()
-      .filter(obj => obj.isUserLayer)
-      .map((obj, i) => ({
+    // ✅ IMAGE LAYERS ONLY
+    if (obj.type === 'image' && typeof obj.toDataURL === 'function') {
+      layers.push({
         image: obj.toDataURL({ format: 'png' }),
         x: Math.round(obj.left),
         y: Math.round(obj.top),
@@ -685,33 +771,71 @@ document.addEventListener('DOMContentLoaded', ()=>{
         height: Math.round(obj.height * obj.scaleY),
         index: i,
         image_name: obj.fileName
-      }));
+      });
+    }
+  }
 
-    // background selection
-    let bg = selectedBackgroundImage || null;
+  let bg = selectedBackgroundImage || null;
 
-    // fetch to unified route
-    fetch(`/saveTemplate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: document.getElementById('nom').value,
-        format: currentTemplate,
-        config_id: CONFIG_ID,
-        background: bg,
-        layers: layers,
-      })
+  fetch(`/saveTemplate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: document.getElementById('nom').value,
+      format: currentTemplate,
+      config_id: CONFIG_ID,
+      background: bg,
+      layers: layers
     })
+  })
     .then(res => res.json())
     .then(data => {
       if (data.success && data.design_id) {
-        console.log("Design created with ID:", data.design_id);
         DESIGN_ID = data.design_id;
         window.location.href = `/${CONFIG_ID}/editeur_templates/${data.design_id}`;
-      }else{
-        alert(data.error)
+      } else {
+        alert(data.error);
       }
     })
     .catch(err => console.error(err));
-  });
+});
+
+  function textToImage(obj) {
+    return new Promise(resolve => {
+      obj.clone(clone => {
+        clone.set({
+          left: 0,
+          top: 0,
+          originX: 'left',
+          originY: 'top',
+          objectCaching: false,
+        });
+
+        const tempCanvas = new fabric.StaticCanvas(null, {
+          width: clone.getScaledWidth(),
+          height: clone.getScaledHeight()
+        });
+
+        clone.set({
+          left: tempCanvas.width / 2,
+          top: tempCanvas.height / 2,
+          originX: 'center',
+          originY: 'center'
+        });
+
+        tempCanvas.add(clone);
+        tempCanvas.renderAll();
+
+        const dataURL = tempCanvas.toDataURL({ format: 'png' });
+        tempCanvas.dispose();
+
+        resolve(dataURL);
+      });
+    });
+  }
+
+  //va nous permettre d'assigner un id au layers ajouté dans la canvas
+  function uid() {
+    return 'obj_' + Math.random().toString(36).slice(2, 9);
+  }
 })

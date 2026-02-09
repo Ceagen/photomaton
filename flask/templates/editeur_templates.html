@@ -69,34 +69,38 @@
                         <div><button class="btn btn-success" id="addTextToCanvas">Ajouter un text</button></div>
                         <div class="textControls d-none">
                             <span class="textColors">
-                                <div class="color-square" data-color="red"><i class="fa-solid fa-square-full square-full-red"></i></div>
-                                <div class="color-square" data-color="green"><i class="fa-solid fa-square-full square-full-green"></i></div>
-                                <div class="color-square" data-color="blue"><i class="fa-solid fa-square-full square-full-blue"></i></div>
-                                <div class="color-square" data-color="yellow"><i class="fa-solid fa-square-full square-full-yellow"></i></div>
-                                <div class="color-square" data-color="white"><i class="fa-solid fa-square-full square-full-white"></i></div>
-                                <div class="color-square" data-color="violet"><i class="fa-solid fa-square-full square-full-violet"></i></div>
-                                <div class="color-square" data-color="pink"><i class="fa-solid fa-square-full square-full-pink"></i></div>
-                                <div class="color-square" data-color="black"><i class="fa-solid fa-square-full square-full-black"></i></div>
-                                <div class="color-square" data-color="turquoise"><i class="fa-solid fa-square-full square-full-turquoise"></i></div>
-                                <div class="color-square" data-color="beige"><i class="fa-solid fa-square-full square-full-beige"></i></div>
+                                <div class="textColors d-flex gap-2 align-items-center">
+                                  <input type="color" id="textColorPicker" value="#ff0000" class="color-circle">
+
+                                  <input type="range" id="textAlphaPicker" min="0" max="1" step="0.01" value="1">
+                                </div>
+                            </span>
+                            <span>
+                                font-Weight: <select id="textFontWeight" class="form-select">
+                                    <option value="">--</option>
+                                    <option value="400">Regular</option>
+                                    <option value="700">Bold</option>
+                                </select>
                             </span>
                             <span class="font">
                                 Font: <select class="form-select" name="textFont" id="fontSelect">
                                     <option value="">--</option>
                                     <!-- SYSTEM FONTS -->
-                                    <option value="Arial" data-source="system">Arial</option>
-                                    <option value="Times New Roman" data-source="system">Times New Roman</option>
-                                    <option value="Courier New" data-source="system">Courier New</option>
-                                    <option value="Georgia" data-source="system">Georgia</option>
-                                    <option value="Verdana" data-source="system">Verdana</option>
-                                    <option value="Helvetica" data-source="system">Helvetica</option>
+                                    <option class="arial" value="Arial" data-source="system">Arial</option>
+                                    <option class="tnr" value="Times New Roman" data-source="system">Times New Roman</option>
+                                    <option class="cn" value="Courier New" data-source="system">Courier New</option>
+                                    <option class="georgia" value="Georgia" data-source="system">Georgia</option>
+                                    <option class="verdana" value="Verdana" data-source="system">Verdana</option>
+                                    <option class="helvetica" value="Helvetica" data-source="system">Helvetica</option>
                                     <!-- GOOGLE FONTS -->
-                                    <option value="Poppins" data-source="google">Poppins</option>
-                                    <option value="Montserrat" data-source="google">Montserrat</option>
-                                    <option value="Roboto" data-source="google">Roboto</option>
-                                    <option value="Barriecito" data-source="google">Barriecito</option>
-                                    <option value="Playwrite CU Guides" data-source="google">Playwrite Cuba Guides</option>
-                                    <option value="Jersey 10" data-source="google">Jersey 10</option>
+                                    <option class="poppins" value="Poppins" data-source="google">Poppins</option>
+                                    <option class="montserrat" value="Montserrat" data-source="google">Montserrat</option>
+                                    <option class="roboto" value="Roboto" data-source="google">Roboto</option>
+                                    <option class="barriecito" value="Barriecito" data-source="google">Barriecito</option>
+                                    <option class="pcg" value="Playwrite CU Guides" data-source="google">Playwrite Cuba Guides</option>
+                                    <option class="jersey-10" value="Jersey 10" data-source="google">Jersey 10</option>
+                                    <option class="ballet" value="Ballet" data-source="google">Ballet</option>
+                                    <option class="italianno" value="Italianno" data-source="google">Italianno</option>
                                 </select>
                             </span>
                         </div>
@@ -120,7 +124,7 @@
                       <button class="btn btn-danger btn-sm remove-img d-none" id="remove_first">✖</button>
                       <button class="btn btn-secondary rotate-img d-none" id="remove_rotate_first"><i class="fa-solid fa-rotate-right"></i></button>
                       <input class="add_image" id="add_image" type="file" name="files[]" hidden multiple>
-                      <label for="add_image" class="btn btn-success">Ajouter</label>
+                      <label for="add_image" class="btn btn-success">Ajouter Une Image</label>
                     </div>
                     <div class="containDelBtn">
                         <div><button id="delete_image" type="button" class="btn btn-danger mt-2">Supprimer</button></div>
@@ -131,35 +135,38 @@
                     <div><button class="btn btn-success" id="addTextToCanvas" type="button">Ajouter un text</button></div>
                     <div class="textControls d-none">
                         <span class="textColors">
-                            <div class="color-square" data-color="red"><i class="fa-solid fa-square-full square-full-red"></i></div>
-                            <div class="color-square" data-color="green"><i class="fa-solid fa-square-full square-full-green"></i></div>
-                            <div class="color-square" data-color="blue"><i class="fa-solid fa-square-full square-full-blue"></i></div>
-                            <div class="color-square" data-color="yellow"><i class="fa-solid fa-square-full square-full-yellow"></i></div>
-                            <div class="color-square" data-color="white"><i class="fa-solid fa-square-full square-full-white"></i></div>
-                            <div class="color-square" data-color="violet"><i class="fa-solid fa-square-full square-full-violet"></i></div>
-                            <div class="color-square" data-color="pink"><i class="fa-solid fa-square-full square-full-pink"></i></div>
-                            <div class="color-square" data-color="black"><i class="fa-solid fa-square-full square-full-black"></i></div>
-                            <div class="color-square" data-color="turquoise"><i class="fa-solid fa-square-full square-full-turquoise"></i></div>
-                            <div class="color-square" data-color="beige"><i class="fa-solid fa-square-full square-full-beige"></i></div>
+                            <div class="textColors d-flex gap-2 align-items-center">
+                              <input type="color" id="textColorPicker" value="#ff0000" class="color-circle">
+
+                              <input type="range" id="textAlphaPicker" min="0" max="1" step="0.01" value="1">
+                            </div>
+                        </span>
+                        <span>
+                            font-Weight: <select id="textFontWeight" class="form-select">
+                                <option value="">--</option>
+                                <option value="400">Regular</option>
+                                <option value="700">Bold</option>
+                            </select>
                         </span>
                         <span class="font">
                             Font: <select class="form-select" name="textFont" id="fontSelect">
                                 <option value="">--</option>
                                 <!-- SYSTEM FONTS -->
-                                <option value="Arial" data-source="system">Arial</option>
-                                <option value="Times New Roman" data-source="system">Times New Roman</option>
-                                <option value="Courier New" data-source="system">Courier New</option>
-                                <option value="Georgia" data-source="system">Georgia</option>
-                                <option value="Verdana" data-source="system">Verdana</option>
-                                <option value="Helvetica" data-source="system">Helvetica</option>
-
+                                <option class="arial" value="Arial" data-source="system">Arial</option>
+                                <option class="tnr" value="Times New Roman" data-source="system">Times New Roman</option>
+                                <option class="cn" value="Courier New" data-source="system">Courier New</option>
+                                <option class="georgia" value="Georgia" data-source="system">Georgia</option>
+                                <option class="verdana" value="Verdana" data-source="system">Verdana</option>
+                                <option class="helvetica" value="Helvetica" data-source="system">Helvetica</option>
                                 <!-- GOOGLE FONTS -->
-                                <option value="Poppins" data-source="google">Poppins</option>
-                                <option value="Montserrat" data-source="google">Montserrat</option>
-                                <option value="Roboto" data-source="google">Roboto</option>
-                                <option value="Barriecito" data-source="google">Barriecito</option>
-                                <option value="Playwrite CU Guides" data-source="google">Playwrite Cuba Guides</option>
-                                <option value="Jersey 10" data-source="google">Jersey 10</option>
+                                <option class="poppins" value="Poppins" data-source="google">Poppins</option>
+                                <option class="montserrat" value="Montserrat" data-source="google">Montserrat</option>
+                                <option class="roboto" value="Roboto" data-source="google">Roboto</option>
+                                <option class="barriecito" value="Barriecito" data-source="google">Barriecito</option>
+                                <option class="pcg" value="Playwrite CU Guides" data-source="google">Playwrite Cuba Guides</option>
+                                <option class="jersey-10" value="Jersey 10" data-source="google">Jersey 10</option>
+                                <option class="ballet" value="Ballet" data-source="google">Ballet</option>
+                                <option class="italianno" value="Italianno" data-source="google">Italianno</option>
                             </select>
                         </span>
                     </div>

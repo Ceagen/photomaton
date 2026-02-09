@@ -212,7 +212,6 @@ def update_template():
     # INSERT NEW
     for layer in data.get('newLayers', []):
         image_data = layer['image']
-        print(f"image data : {image_data}")
         if ',' in image_data:
             _, image_data = image_data.split(',', 1)
 
