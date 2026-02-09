@@ -723,6 +723,7 @@ function linkImageControls(img, layerData = null) {
             id: DESIGN_ID,
             name: document.getElementById('nom').value,
             format: currentTemplate,
+            nbposes: document.getElementById('nbposes').value,
             background: backgroundData
           },
           existingLayers: imageControls

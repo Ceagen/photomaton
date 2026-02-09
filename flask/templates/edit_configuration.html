@@ -17,13 +17,6 @@
               <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
             </div>
 
-            <!-- Nombre de poses -->
-            <div class="mb-3">
-              <label for="nbPOSES" class="form-label">Nbre Poses</label>
-              <input class="form-control" id="nbPOSES" type="text" name="nbPOSES" value="{{ config['nbPOSES'] }}" required>
-              <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
-            </div>
-
             <!-- Date Début -->
             <div class="mb-3">
               <label for="dtDebut" class="form-label">Date Début</label>
@@ -105,10 +98,11 @@
                   <td>{{design['Format']}}</td>
                   <td>{{design['nbposes']}}</td>
                   <td>
-                    <div class="btn-group btn-group-sm">
+                    <div class="btn-group btn-group-sm" align="center">
                         <a class="icons" href="#" onclick="delete_alert({{design['ID']}})">
                           <i class="fas fa-trash-alt"></i>
                         </a>
+                        &nbsp;&nbsp;
                         <a class="icons" href="{{url_for('templates.edit_Template', design_id = design['ID'], config_id = config_id)}}">
                           <i class="fas fa-pen"></i>
                         </a>
