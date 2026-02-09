@@ -22,7 +22,7 @@ assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base'
 UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base', 'Uploads'))
 ALLOWED_EXTENSIONS = {'jpg', 'jpeg'}
 #Option pour activer les opérations relatives à l'appareil photo
-CAMERA = False
+CAMERA = True
 
 if CAMERA:
     from camera_controller import CameraController
@@ -416,11 +416,12 @@ def changePrinterStatus():
     return jsonify({"success": True})
 
 #### <CAMERA ####
-"""@app.route('/get_camera_settings')
-@admin_required
-def get_camera_settings():
-    settings = camera_controller.get_camera_settings()
-    return jsonify(settings)
+if CAMERA:
+    @app.route('/get_camera_settings')
+    @admin_required
+    def get_camera_settings():
+        settings = camera_controller.get_camera_settings()
+        return jsonify(settings)
 
     @app.route('/set_camera_setting', methods=['POST'])
     @admin_required
@@ -436,36 +437,34 @@ def get_camera_settings():
         if result.get('success'):
             result['url'] = url_for('uploaded_file', filename=result['filename'])
         return jsonify(result)
-    ### CAMERA ###
-    
-@app.route('/start_photomaton', methods=['POST'])
-@admin_required
-def start_photomaton():
-    #Créer le fichier start.txt pour démarrer le photomaton
-    try:
-        # Chemin vers le fichier start.txt
-        start_file_path = os.path.join(base_path, 'start.txt')
-        with open(start_file_path, 'w') as f:
-            pass  # Fichier créé vide
-        # Vérifier que le fichier a été créé
-        if os.path.exists(start_file_path):
-            return jsonify({
-                'success': True, 
-                'message': f'Photomaton démarré - fichier créé: {start_file_path}'
-            })
-        else:
-            return jsonify({
-                'success': True, 
-                'error': 'Go!'
-            })
-            
-    except Exception as e:
-        return jsonify({
-            'success': False, 
-            'error': f'Erreur: {str(e)}'
-        })"""
 
-#### CAMERA/> ####
+    @app.route('/start_photomaton', methods=['POST'])
+    @admin_required
+    def start_photomaton():
+        #Créer le fichier start.txt pour démarrer le photomaton
+        try:
+            # Chemin vers le fichier start.txt
+            start_file_path = os.path.join(base_path, 'start.txt')
+            with open(start_file_path, 'w') as f:
+                pass  # Fichier créé vide
+            # Vérifier que le fichier a été créé
+            if os.path.exists(start_file_path):
+                return jsonify({
+                    'success': True, 
+                    'message': f'Photomaton démarré - fichier créé: {start_file_path}'
+                })
+            else:
+                return jsonify({
+                    'success': True, 
+                    'error': 'Go!'
+                })
+                
+        except Exception as e:
+            return jsonify({
+                'success': False, 
+                'error': f'Erreur: {str(e)}'
+            })
+    #### CAMERA/> ####
 
 if __name__ == "__main__":
     app.run(debug=True)
