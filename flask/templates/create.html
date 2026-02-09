@@ -15,17 +15,6 @@
                     <input type="text" class="form-control" id="NomConfig" name="NomConfig" required>
                     <div class="invalid-feedback">Please provide a configuration name.</div>
                 </div>
-                <!-- Nombre de poses -->
-                <div class="mb-3">
-                    <label for="nbPOSES" class="form-label">Nombre de poses</label>
-                    <select class="form-select" id="nbPOSES" name="nbPOSES"required>
-                      <option value="1" {% if config['nbPOSES'] == 1 %}selected{% endif %}>1</option>
-                      <option value="2" {% if config['nbPOSES'] == 2 %}selected{% endif %}>2</option>
-                      <option value="3" {% if config['nbPOSES'] == 3 %}selected{% endif %}>3</option>
-                      <option value="4" {% if config['nbPOSES'] == 4 %}selected{% endif %}>4</option>
-                    </select>
-                    <div class="invalid-feedback">Please enter the number of poses.</div>
-                </div>
                 <!-- Bkp Path -->
                 <div class="mb-3">
                     <label for="BkpPath" class="form-label">Bkp Path</label>

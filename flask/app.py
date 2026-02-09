@@ -295,7 +295,7 @@ def edit_configuration(config_id):
             
         # It's a form submission
         form = request.form
-        action = updateConfig(form.get('checkBdefault'),form.get('Bkpimg'), form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'], config_id)
+        action = updateConfig(form.get('checkBdefault'),form.get('Bkpimg'), form['BkpPath'], form['dtDebut'], form['dtFin'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'], config_id)
         if action:
             action()
         if form.get('checkBdefault') == '1':
