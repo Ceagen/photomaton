@@ -286,7 +286,7 @@ def printer(photo_id):
 def add():
     if request.method == 'POST':
         form = request.form
-        succes = insertConfig(form.get('checkBdefault'), form.get('Bkpimg'), form['BkpPath'], form['nbPOSES'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'])
+        succes = insertConfig(form.get('checkBdefault'), form.get('Bkpimg'), form['BkpPath'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'])
         if succes:
             succes()
         return redirect(url_for('index'))
@@ -299,7 +299,7 @@ def edit_configuration(config_id):
             
         # It's a form submission
         form = request.form
-        action = update(form.get('checkBdefault'),form.get('Bkpimg'), form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'], config_id)
+        action = update(form.get('checkBdefault'),form.get('Bkpimg'), form['BkpPath'], form['dtDebut'], form['dtFin'],form.get('IA'), form.get('bChoixDesign'), form['NomConfig'], config_id)
         if action:
             action()
         if form.get('checkBdefault') == '1':
@@ -315,7 +315,7 @@ def edit_configuration(config_id):
 def addDesign(config_id):
     if request.method == "POST":
         form = request.form
-        insertIntoDesign(form['nomDesign'],form['format'],form['background'],config_id)
+        insertIntoDesign(form['nomDesign'],form['format'],form['background'],form['nbposes'],config_id)
         return redirect(url_for('edit_configuration', config_id = config_id))
     return render_template('createDesign.html', name = name, config_id = config_id)
 

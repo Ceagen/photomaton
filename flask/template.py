@@ -103,6 +103,7 @@ def saveTemplate():
     config_id = data['config_id']
     background = data.get('background')
     layers = data.get('layers', [])
+    nbposes = data.get('nbposes')
 
     usedFormat = get_design_linked_with_config(config_id)
     
@@ -114,7 +115,7 @@ def saveTemplate():
 
     # ---- CREATE DESIGN ----
     # insertIntoDesign returns the actual ID
-    design_id = insertIntoDesign(name, format_, None, config_id)
+    design_id = insertIntoDesign(name, format_, None, nbposes, config_id)
 
     # ---- SAVE BACKGROUND ----
     if background:

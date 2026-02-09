@@ -225,6 +225,14 @@ document.addEventListener('DOMContentLoaded', ()=>{
           { left: 20, top: 1225, width: 1700, height: 1150 }, // Slot 3
           { left: 1810, top: 1225, width: 1700, height: 1150 } // Slot 4
       ]
+      ,
+
+      "10x15PaysageNB": [
+          { left: 20, top: 20, width: 1700, height: 1150 },   // Slot 1
+          { left: 1810, top: 20, width: 1700, height: 1150 }, // Slot 2
+          { left: 20, top: 1225, width: 1700, height: 1150 }, // Slot 3
+          { left: 1810, top: 1225, width: 1700, height: 1150 } // Slot 4
+      ]
   };
 
   // Canvas "logical" size (before CSS scaling)
