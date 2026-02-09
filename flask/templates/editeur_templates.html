@@ -20,7 +20,7 @@
                     {% endfor %}
                     </select>
                 </span>
-                <span><h5>Nombre poses:</h5><input type="text" id="nbposes" name="nbposes" class="form-control" placeholder="Nombre poses" required min="1" max="4"></span>
+                <span><h5>Nombre poses:</h5><input type="number" id="nbposes" name="nbposes" class="form-control" placeholder="Nombre poses" required min="1" max="4"></span>
                 <span><h5>Background:</h5><button type="button" class="btn btn-outline-primary selectPhotoButton w-100">Sélectionner une photo</button></span>
             </div>
         {% else %}
@@ -37,7 +37,7 @@
 
                     <input type="hidden" name="format" value="{{ design_format }}">
                 </span>
-                <span><h5>Nombre poses:</h5><input type="text" id="nbposes" name="nbposes" class="form-control" placeholder="Nombre poses" value="{{design_nbposes}}" required></span>
+                <span><h5>Nombre poses:</h5><input type="number" id="nbposes" name="nbposes" class="form-control" placeholder="Nombre poses" value="{{design_nbposes}}" required min="1" max="4"></span>
                 <span><h5>Background:</h5><button type="button" class="btn btn-outline-primary selectPhotoButton w-100">Sélectionner une photo</button></span>
             </div>
         {% endif %} 
