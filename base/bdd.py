@@ -210,8 +210,11 @@ def loadConfig(JSON, NOM_BOOTH):
     row = cursor.fetchone()
     if row is None:
         ID_BOOTH = initConfig(JSON, NOM_BOOTH)
-        
-    refreshConfig(config, None)
+        config.format = JSON["format"]
+    else:
+        config.format = row[2]
+    print("config.format=" + config.format)    
+    refreshConfig(config, config.format)
        
     return config
 
