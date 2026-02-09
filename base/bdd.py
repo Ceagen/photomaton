@@ -337,6 +337,7 @@ def refreshConfig(config: Config, FORMAT):
                 "FROM FORMAT, SLOT " \
                 "WHERE FORMAT.ID = SLOT.ID_FORMAT AND FORMAT.NOM = ? "
                 "ORDER BY SLOT.NUM_POSE ", (config.format,))
+
     for row in cursor:
         config.format_rotate = bool(row[0])
         config.slot_photos[row[1]] = {
@@ -344,7 +345,8 @@ def refreshConfig(config: Config, FORMAT):
             "posY": row[3],
             "width": row[4],
             "height": row[5],
-            "num_pose": row[6]
+            "num_pose": row[6],
+            "rotate": row[0]
         }
 
     #chargement des prompts
