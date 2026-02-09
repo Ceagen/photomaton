@@ -197,7 +197,7 @@ def capture(camera, capture_uuid):
         logging.error(f"Erreur initialisation caméra: {e}")
         return
     
-    for image_index in range(CONFIG.photo_count):
+    for image_index in range(CONFIG.nbposes):
         logging.info("Shot " + str(image_index))
         filename = str(image_index) + ".jpg"
         target = os.path.join(CAPTURE_PATH, filename)
@@ -446,8 +446,8 @@ def capture_to_montage(capture_uuid):
     PROCESS_FILE_MASK = Image.open(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
         
     logging.info("FORMAT=" + str(FORMAT))
-    logging.info("CONFIG.photo_count=" + str(CONFIG.photo_count))
-    for i in range(CONFIG.photo_count):
+    logging.info("CONFIG.nbposes=" + str(CONFIG.nbposes))
+    for i in range(CONFIG.nbposes):
         # Récupère l'image normale
         img_path = Path(CAPTURE_PATH, f"{i}.jpg")
         img = Image.open(img_path)

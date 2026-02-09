@@ -323,12 +323,12 @@ def refreshConfig(config: Config, FORMAT):
             config.IDDESIGN = row[0]
             config.background = row[2]
             config.format = row[1]
+            config.nbposes = row[7]
         config.layers[row[3]] = {
             "img": row[4],
             "x": row[5],
             "y": row[6],
-            "format": row[1],
-            "nbposes": row[7]
+            "format": row[1]
         }
 
     # Chargement du infos format et du positionnement des photos.
