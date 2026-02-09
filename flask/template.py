@@ -49,9 +49,11 @@ def editeurTemplate(config_id):
     
     #on parcours les noms du format
     used_format_names = {u['FORMAT'] for u in usedFormat}
+    nbposes = {u['NBPOSES'] for u in usedFormat}
+    print("nbposes:", nbposes)
 
     server_images = os.listdir(UPLOAD_FOLDER) if os.path.exists(UPLOAD_FOLDER) else []
-    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,name=name,mode="create",Return="config", formats = format,used_format_names=used_format_names)
+    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,name=name,nbposes=nbposes,mode="create",Return="config", formats = format,used_format_names=used_format_names)
 
 @templates_bp.route('/<int:config_id>/editeur_templates/<int:design_id>', methods=['GET', 'POST'])
 def edit_Template(config_id, design_id):
@@ -88,6 +90,7 @@ def edit_Template(config_id, design_id):
             form['nom'],
             form['format'],
             background_blob if background_changed else None,
+            form['nbposes'],
             design_id
         )
 
@@ -114,7 +117,7 @@ def edit_Template(config_id, design_id):
             "image_name": layer['ImageNom'],
         })
 
-    return render_template("editeur_templates.html",mode="edit",design_id=design_id,design_name=design['NomDesign'],design_format=design['Format'],layers=layers_payload, name=name,background=background_b64, Return="config",config_id=config_id)
+    return render_template("editeur_templates.html",mode="edit",design_id=design_id,design_nbposes=design['NBPOSES'],design_name=design['NomDesign'],design_format=design['Format'],layers=layers_payload, name=name,background=background_b64, Return="config",config_id=config_id)
 
 @templates_bp.route('/saveTemplate', methods=['POST'])
 def saveTemplate():
@@ -125,6 +128,7 @@ def saveTemplate():
     config_id = data['config_id']
     background = data.get('background')
     layers = data.get('layers', [])
+    nbposes = data.get('nbposes')
 
     usedFormat = get_design_linked_with_config(config_id)
     
@@ -136,7 +140,7 @@ def saveTemplate():
 
     # ---- CREATE DESIGN ----
     # insertIntoDesign returns the actual ID
-    design_id = insertIntoDesign(name, format_, None, config_id)
+    design_id = insertIntoDesign(name, format_, None, nbposes, config_id)
 
     # ---- SAVE BACKGROUND ----
     if background:

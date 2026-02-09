@@ -13,7 +13,6 @@ class Config:
         self.bkpimg = False
         self.bkp_path = ""
         self.background = ""
-        self.photo_count = 4
         self.photo_pause = 5
         self.print = True
         self.ledstrip = False
@@ -112,7 +111,6 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
                 BkpPath BOOL,
                 dtDebut DATETIME DEFAULT CURRENT_TIMESTAMP,
                 dtFin DATETIME DEFAULT CURRENT_TIMESTAMP,
-                nbPOSES INT,
                 ID_PHOTOMATON INT,
                 IA BOOL DEFAULT 0,
                 bChoixDesign BOOL DEFAULT 0,
@@ -127,6 +125,7 @@ def initBDD(ID):#nous pemert d'appeler la fonction crée table de deux manière 
                 Format VARCHAR(10),
                 Background BLOB,
                 ID_CONFIG INT,
+                NBPOSES INT DEFAULT 4,
                 FOREIGN KEY (ID_CONFIG) REFERENCES CONFIGURATION(ID)
             );
             """)
@@ -235,8 +234,8 @@ def initConfig(CONFIG, NOM_BOOTH):
         cursor.execute("SELECT * FROM CONFIGURATION")
         row = cursor.fetchone()
         if row is None:
-            cursor.execute("INSERT INTO CONFIGURATION (NomConfig, bDefault, Prix, Bkpimg, BkpPath, nbPOSES, IA, ID_PHOTOMATON, bChoixDesign) VALUES (?,?, ?, ?, ?, ?, ?, ?, ?)",
-                ("Default",1, CONFIG["price"], CONFIG["bkpimg"], CONFIG["bkp_path"], CONFIG["photo_count"], CONFIG["ia"], ID_BOOTH, CONFIG["bChoixDesign"]))
+            cursor.execute("INSERT INTO CONFIGURATION (NomConfig, bDefault, Prix, Bkpimg, BkpPath, IA, ID_PHOTOMATON, bChoixDesign) VALUES (?,?,?, ?, ?, ?, ?, ?)",
+                ("Default",1, CONFIG["price"], CONFIG["bkpimg"], CONFIG["bkp_path"], CONFIG["ia"], ID_BOOTH, CONFIG["bChoixDesign"]))
             IDCONFIG = cursor.lastrowid
         else:
             IDCONFIG = row[0]
@@ -246,8 +245,8 @@ def initConfig(CONFIG, NOM_BOOTH):
         row = cursor.fetchone()
         if row is None:
             #création design
-            cursor.execute("INSERT INTO DESIGN (NomDesign, Format,  ID_CONFIG) VALUES (?,?,?)",
-                    (format, format, IDCONFIG))
+            cursor.execute("INSERT INTO DESIGN (NomDesign, Format,  ID_CONFIG, NBPOSES) VALUES (?,?,?,?)",
+                    (format, format, IDCONFIG, 4))
             IDDESIGN = cursor.lastrowid
         else:
             IDDESIGN = row[0]
@@ -287,7 +286,7 @@ def refreshConfig(config: Config, FORMAT):
     config.dateMAJ =  datetime.datetime.strptime(row[12], "%Y-%m-%d %H:%M:%S")
 
     #chargement des données de config par défaut depuis la bdd
-    cursor.execute("SELECT ID_CONFIG, Prix, Bkpimg, BkpPath, nbPOSES, IA, bChoixDesign, DtDebut, DtFin, bDefault " \
+    cursor.execute("SELECT ID_CONFIG, Prix, Bkpimg, BkpPath, IA, bChoixDesign, DtDebut, DtFin, bDefault " \
     "FROM CONFIGURATION, DESIGN, LAYER " \
     "WHERE CONFIGURATION.ID = DESIGN.ID_CONFIG " \
     "AND DESIGN.ID = LAYER.ID_DESIGN " \
@@ -296,12 +295,13 @@ def refreshConfig(config: Config, FORMAT):
     activeRow = None
     currentDate = datetime.datetime.now()
     for row in cursor:
-        if row[9] == 1:  # Vérifie si c'est la config par défaut
+        if row[8] == 1:  # Vérifie si c'est la config par défaut
             activeRow = row
         else:
-            dtDebut = datetime.datetime.strptime(row[7], "%Y-%m-%d %H:%M:%S")
-            dtFin = datetime.datetime.strptime(row[8], "%Y-%m-%d %H:%M:%S")
+            dtDebut = datetime.datetime.strptime(row[6], "%Y-%m-%d %H:%M:%S")
+            dtFin = datetime.datetime.strptime(row[7], "%Y-%m-%d %H:%M:%S")
             if dtDebut <= currentDate <= dtFin:
+                print("config date active trouvée")
                 activeRow = row
                 break
 
@@ -309,12 +309,11 @@ def refreshConfig(config: Config, FORMAT):
     config.price = activeRow[1]
     config.bkpimg = bool(activeRow[2])
     config.bkp_path = activeRow[3]
-    config.photo_count = activeRow[4]
-    config.ia = bool(activeRow[5])
-    config.bChoixDesign = bool(activeRow[6])
+    config.ia = bool(activeRow[4])
+    config.bChoixDesign = bool(activeRow[5])
 
     #chargement des designs et layers correspondants à la config active
-    cursor.execute("SELECT DESIGN.ID, DESIGN.Format, DESIGN.Background, LAYER.ID, LAYER.image, LAYER.PosX, LAYER.PosY " \
+    cursor.execute("SELECT DESIGN.ID, DESIGN.Format, DESIGN.Background, LAYER.ID, LAYER.image, LAYER.PosX, LAYER.PosY, DESIGN.NBPOSES " \
                    "FROM DESIGN, LAYER " \
                    "WHERE DESIGN.ID = LAYER.ID_DESIGN AND DESIGN.ID_CONFIG = ? ", (IDCONF,))
 
@@ -324,6 +323,7 @@ def refreshConfig(config: Config, FORMAT):
             config.IDDESIGN = row[0]
             config.background = row[2]
             config.format = row[1]
+            config.nbposes = row[7]
         config.layers[row[3]] = {
             "img": row[4],
             "x": row[5],
@@ -336,6 +336,7 @@ def refreshConfig(config: Config, FORMAT):
                 "FROM FORMAT, SLOT " \
                 "WHERE FORMAT.ID = SLOT.ID_FORMAT AND FORMAT.NOM = ? "
                 "ORDER BY SLOT.NUM_POSE ", (config.format,))
+
     for row in cursor:
         config.format_rotate = bool(row[0])
         config.slot_photos[row[1]] = {
@@ -343,7 +344,8 @@ def refreshConfig(config: Config, FORMAT):
             "posY": row[3],
             "width": row[4],
             "height": row[5],
-            "num_pose": row[6]
+            "num_pose": row[6],
+            "rotate": row[0]
         }
 
     #chargement des prompts
@@ -458,9 +460,9 @@ def updateConfig(a, b, c, d, e, f, g, h, i, ID):
         cursor.execute("""
             UPDATE CONFIGURATION
             SET bDefault = ?, Bkpimg = ?, BkpPath = ?, dtDebut = ?, dtFin = ?,
-                nbPOSES = ?, IA = ?, bChoixDesign = ?, NomConfig = ?
+                IA = ?, bChoixDesign = ?, NomConfig = ?
             WHERE ID = ?;
-        """, (a, b, c, d, e, f, g, h, i, ID))
+        """, (a, b, c, d, e, f, g, h, ID))
         conn.commit()
         update_dateMAJ()
     except Exception as e:
@@ -469,14 +471,14 @@ def updateConfig(a, b, c, d, e, f, g, h, i, ID):
     finally:
         conn.close()
 
-def insertConfig(a, b, c, d, e, f,g):
+def insertConfig(a, b, c, d, e, f):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute("""
-            INSERT INTO CONFIGURATION (bDefault,Bkpimg,BkpPath,nbPOSES,IA,bChoixDesign,NomConfig)
-            VALUES (?,?,?,?,?,?,?);
-        """, (a, b, c, d, e, f,g,))
+            INSERT INTO CONFIGURATION (bDefault,Bkpimg,BkpPath,IA,bChoixDesign,NomConfig)
+            VALUES (?,?,?,?,?,?);
+        """, (a, b, c, d, e, f))
         conn.commit()
         update_dateMAJ()
     except Exception as e:
@@ -578,14 +580,13 @@ def insert_config(data):
     c = conn.cursor()
     
     query = """
-        INSERT INTO CONFIGURATION (bDefault, Bkpimg, BkpPath, nbPOSES, IA, bChoixDesign, NomConfig)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO CONFIGURATION (bDefault, Bkpimg, BkpPath, IA, bChoixDesign, NomConfig)
+        VALUES (?, ?, ?, ?, ?, ?)
     """
     values = (
         0,  # Temporary value for bDefault
         data['Bkpimg'],
         data['BkpPath'],
-        data['nbPOSES'],
         data['IA'],
         data['bChoixDesign'],
         data['NomConfig']
@@ -664,22 +665,22 @@ def update_layer(image, posX, posY, layer_id, design_id):
         conn.close()
 
 
-def updateDesign(nomDesign, format, background, id):
+def updateDesign(nomDesign, format, background, nbposes,id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         if background is not None:
             cursor.execute("""
                 UPDATE DESIGN
-                SET NomDesign = ?, Format = ?, Background = ?
+                SET NomDesign = ?, Format = ?, Background = ?, NBPOSES = ?
                 WHERE ID = ?
-            """, (nomDesign, format, background, id))
+            """, (nomDesign, format, background, nbposes, id))
         else:
             cursor.execute("""
                 UPDATE DESIGN
-                SET NomDesign = ?, Format = ?
+                SET NomDesign = ?, Format = ?, NBPOSES = ?
                 WHERE ID = ?
-            """, (nomDesign, format, id))
+            """, (nomDesign, format, nbposes, id))
 
         conn.commit()
         update_dateMAJ()
@@ -732,14 +733,14 @@ def delLayer(id):
     finally:
         conn.close()
 
-def insertIntoDesign(nomDesign,format,background,id):
+def insertIntoDesign(nomDesign,format,background,nbposes,id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute("""
-            INSERT INTO DESIGN (NomDesign,Format,Background,ID_CONFIG)
-            VALUES(?,?,?,?)
-        """, (nomDesign,format,background,id))
+            INSERT INTO DESIGN (NomDesign,Format,Background,NBPOSES,ID_CONFIG)
+            VALUES(?,?,?,?,?)
+        """, (nomDesign,format,background,nbposes, id))
         conn.commit()
         update_dateMAJ()
         return cursor.lastrowid
@@ -915,7 +916,7 @@ def update_dateMAJ():
     try:
         cursor.execute("""
             UPDATE PHOTOMATON
-            SET DATE_MAJ = CURRENT_TIMESTAMP""")
+            SET DATE_MAJ = datetime(current_timestamp, 'localtime')""")
         conn.commit()
     except Exception as e:
         conn.rollback()
@@ -929,7 +930,17 @@ def get_dateMAJ():
     try:
         cursor.execute("SELECT DATE_MAJ FROM PHOTOMATON")
         row = cursor.fetchone()
+
+        # Dans le cas ou une configuration dois être activée dans le 
+        # créneau de temps actuel alors on renvoi la date actuelle pour forcer un refresh de la config.
+        cursor.execute("SELECT * FROM CONFIGURATION WHERE DtDebut >= CURRENT_TIMESTAMP AND DtFin <= CURRENT_TIMESTAMP AND bDefault = 0")
+        row2 = cursor.fetchone()
+        if row2 is not None:
+            print("dateMAJ = datetime.datetime.now()")
+            return datetime.datetime.now()
+        
         return datetime.datetime.strptime(row[0], "%Y-%m-%d %H:%M:%S")
+    
     except Exception as e:
         print(f"Il y a eu une erreur: {e}")
     finally:

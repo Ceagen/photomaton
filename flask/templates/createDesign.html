@@ -32,6 +32,12 @@
                                 <input type="text" class="form-control" id="background" name="background" required>
                                 <div class="invalid-feedback">veillez renseigner le background du Design(dois finir par .jpg .png selon le format du fichier).</div>
                             </div>
+                            <!-- Nbre poses -->
+                            <div class="mb-3">
+                            <label for="NbPoses" class="form-label">Nombre de poses</label>
+                            <input class="form-control" id="NbPoses" type="number" name="NbPoses" value="{{design['NbPoses']}}" required>
+                            <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
+                            </div>
                         </div>
                     </div>
                 </div>

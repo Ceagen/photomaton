@@ -30,6 +30,12 @@
           <input class="form-control" id="Format" type="text" name="Format" value="{{design['Format']}}" required>
           <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
         </div>
+        <!-- Nbre poses -->
+        <div class="mb-3">
+          <label for="NbPoses" class="form-label">Nombre de poses</label>
+          <input class="form-control" id="NbPoses" type="number" name="NbPoses" value="{{design['NbPoses']}}" required min="1" max="4">
+          <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
+        </div>
       </div>
     </div>
 

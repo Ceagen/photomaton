@@ -22,10 +22,10 @@ assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base'
 UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base', 'Uploads'))
 ALLOWED_EXTENSIONS = {'jpg', 'jpeg'}
 #Option pour activer les opérations relatives à l'appareil photo
-CAMERA = False
+CAMERA = True
 
-if CAMERA:
-    from camera_controller import CameraController
+#if CAMERA:
+#    from camera_controller import CameraController
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 sys.path.append(base_path)
@@ -282,7 +282,7 @@ def printer(photo_id):
 def add():
     if request.method == 'POST':
         form = request.form
-        succes = insertConfig(form.get('checkBdefault'), form.get('Bkpimg'), form['BkpPath'], form['nbPOSES'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'])
+        succes = insertConfig(form.get('checkBdefault'), form.get('Bkpimg'), form['BkpPath'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'])
         if succes:
             succes()
         return redirect(url_for('index'))
@@ -311,7 +311,7 @@ def edit_configuration(config_id):
 def addDesign(config_id):
     if request.method == "POST":
         form = request.form
-        insertIntoDesign(form['nomDesign'],form['format'],form['background'],config_id)
+        insertIntoDesign(form['nomDesign'],form['format'],form['background'],form['nbposes'],config_id)
         return redirect(url_for('edit_configuration', config_id = config_id))
     return render_template('createDesign.html', name = name, config_id = config_id)
 
@@ -420,11 +420,12 @@ def changeIndexFormat():
     return jsonify({"succes": True})
 
 #### <CAMERA ####
-"""@app.route('/get_camera_settings')
-@admin_required
-def get_camera_settings():
-    settings = camera_controller.get_camera_settings()
-    return jsonify(settings)
+"""if CAMERA:
+    @app.route('/get_camera_settings')
+    @admin_required
+    def get_camera_settings():
+        settings = camera_controller.get_camera_settings()
+        return jsonify(settings)
 
     @app.route('/set_camera_setting', methods=['POST'])
     @admin_required
@@ -440,36 +441,34 @@ def get_camera_settings():
         if result.get('success'):
             result['url'] = url_for('uploaded_file', filename=result['filename'])
         return jsonify(result)
-    ### CAMERA ###
-    
-@app.route('/start_photomaton', methods=['POST'])
-@admin_required
-def start_photomaton():
-    #Créer le fichier start.txt pour démarrer le photomaton
-    try:
-        # Chemin vers le fichier start.txt
-        start_file_path = os.path.join(base_path, 'start.txt')
-        with open(start_file_path, 'w') as f:
-            pass  # Fichier créé vide
-        # Vérifier que le fichier a été créé
-        if os.path.exists(start_file_path):
-            return jsonify({
-                'success': True, 
-                'message': f'Photomaton démarré - fichier créé: {start_file_path}'
-            })
-        else:
-            return jsonify({
-                'success': True, 
-                'error': 'Go!'
-            })
-            
-    except Exception as e:
-        return jsonify({
-            'success': False, 
-            'error': f'Erreur: {str(e)}'
-        })"""
 
-#### CAMERA/> ####
+    @app.route('/start_photomaton', methods=['POST'])
+    @admin_required
+    def start_photomaton():
+        #Créer le fichier start.txt pour démarrer le photomaton
+        try:
+            # Chemin vers le fichier start.txt
+            start_file_path = os.path.join(base_path, 'start.txt')
+            with open(start_file_path, 'w') as f:
+                pass  # Fichier créé vide
+            # Vérifier que le fichier a été créé
+            if os.path.exists(start_file_path):
+                return jsonify({
+                    'success': True, 
+                    'message': f'Photomaton démarré - fichier créé: {start_file_path}'
+                })
+            else:
+                return jsonify({
+                    'success': True, 
+                    'error': 'Go!'
+                })
+                
+        except Exception as e:
+            return jsonify({
+                'success': False, 
+                'error': f'Erreur: {str(e)}'
+            })"""
+    #### CAMERA/> ####
 
 if __name__ == "__main__":
     app.run(debug=True)

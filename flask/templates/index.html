@@ -32,6 +32,9 @@
 
                         <dt class="col-sm-6">Imprimante activée:</dt>
                         <dd class="col-sm-6"><input class="form-check-input checkboxImprimante" type="checkbox" role="switch" value="1" id="flexCheckDefault" {% if photomatons['bPRINT'] == 1 %}checked{% endif %}></dd>
+                        
+                        <dt class="col-sm-6">Derniére MAJ:</dt>
+                        <dd class="col-sm-6">{{photomatons['date_MAJ']}}</dd>
                     </dl>
                 </div>
             </div>
@@ -195,7 +198,6 @@
                             <th>path backup</th>
                             <th>Date Debut</th>
                             <th>Date fin</th>
-                            <th>Nombres de poses</th>
                             <th>IA Activée</th>
                             <th>Choix format</th>
                             <th>Actions</th>
@@ -218,7 +220,6 @@
                             <td>{{configs['BkpPath']}}</td>
                             <td>{{configs['dtDebut']}}</td>
                             <td>{{configs['dtFin']}}</td>
-                            <td>{{configs['nbPOSES']}}</td>
                             <td>
                                 <div class="mb-3 form-check form-switch">
                                     <input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault" {% if configs['IA'] == 1 %}checked{% endif %} disabled>
