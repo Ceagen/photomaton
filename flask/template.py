@@ -117,7 +117,7 @@ def edit_Template(config_id, design_id):
             "image_name": layer['ImageNom'],
         })
 
-    return render_template("editeur_templates.html",mode="edit",design_id=design_id,design_nbposes=design['NBPOSES'],design_name=design['NomDesign'],design_format=design['Format'],layers=layers_payload, name=name,background=background_b64, Return="config",config_id=config_id)
+    return render_template("editeur_templates.html",mode="edit",design_id=design_id,nbposes=design['NBPOSES'],design_name=design['NomDesign'],design_format=design['Format'],layers=layers_payload, name=name,background=background_b64, Return="config",config_id=config_id)
 
 @templates_bp.route('/saveTemplate', methods=['POST'])
 def saveTemplate():

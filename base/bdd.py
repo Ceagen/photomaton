@@ -913,6 +913,7 @@ def updatePrinterStatus(newStatus):
     try:
         cursor.execute("UPDATE PHOTOMATON set bPRINT = ? WHERE ID = ?", (newStatus,id,))
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         print(f"Il y a eu une érreur: {e}")
         conn.rollback()
@@ -999,6 +1000,7 @@ def updateFormatPageIndex(newFormat):
     try:
         cursor.execute("UPDATE PHOTOMATON set FormatDefaut = ?", (newFormat,))
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         conn.rollback()
         print(f"Il y a eu une erreur: {e}")

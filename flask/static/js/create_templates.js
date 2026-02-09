@@ -776,6 +776,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   }
 
   let bg = selectedBackgroundImage || null;
+  const nbPoses = document.getElementById('nbposes')?.value || null;
 
   fetch(`/saveTemplate`, {
     method: 'POST',
@@ -785,6 +786,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
       format: currentTemplate,
       config_id: CONFIG_ID,
       background: bg,
+      nbposes: nbPoses,
       layers: layers
     })
   })
