@@ -21,10 +21,10 @@ assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base'
 UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base', 'Uploads'))
 ALLOWED_EXTENSIONS = {'jpg', 'jpeg'}
 #Option pour activer les opérations relatives à l'appareil photo
-CAMERA = False
+CAMERA = True
 
 if CAMERA:
-    from camera_controller import CameraController
+    from camera_controller import camera_controller
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 sys.path.append(base_path)
