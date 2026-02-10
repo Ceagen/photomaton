@@ -24,8 +24,8 @@ ALLOWED_EXTENSIONS = {'jpg', 'jpeg'}
 #Option pour activer les opérations relatives à l'appareil photo
 CAMERA = True
 
-#if CAMERA:
-#    from camera_controller import CameraController
+if CAMERA:
+    from camera_controller import CameraController
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 sys.path.append(base_path)
@@ -109,7 +109,7 @@ def login():
     return render_template('login.html')
 
 @app.route('/Inscription', methods=['GET', 'POST'])
-#@admin_required
+@admin_required
 def register():
     # 1. Vérification de sécurité (Admin obligatoire)
     if 'admin' not in (session.get('role') or '').lower():    
@@ -159,7 +159,7 @@ def logout():
     return redirect(url_for('login'))
     
 @app.route('/')
-#@admin_required
+@admin_required
 def index():
     # 1. On récupère les données et on s'assure que ce sont des listes (même vides)
     try:
@@ -316,7 +316,7 @@ def addDesign(config_id):
     return render_template('createDesign.html', name = name, config_id = config_id)
 
 @app.route('/<int:config_id>/delete')
-#@admin_required
+@admin_required
 def delete(config_id):
     design_id = get_design_Id_linked_with_config(config_id)
 
@@ -326,7 +326,7 @@ def delete(config_id):
     return redirect(url_for('index'))
 
 @app.route('/delete_design/<int:designs_id>', methods=['POST'])
-#@admin_required
+@admin_required
 def deleteDesign(designs_id):
     delDesign(designs_id)
     delLayerAssocieADesign(designs_id)
@@ -339,7 +339,7 @@ def allowed_file(filename):
 
 
 @app.route('/admin/delete_user/<int:user_id>')
-#@admin_required
+@admin_required
 def delete_user(user_id):
     """Supprime un utilisateur spécifique."""
     # SÉCURITÉ : Empêcher de supprimer son propre compte

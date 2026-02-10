@@ -89,6 +89,6 @@ cursor = conn.cursor()
 
 login = "SONO Nana"
 plain_pwd = "1234"
-hashed_pwd = generate_password_hash(plain_pwd)
+hashed_pwd = generate_password_hash(plain_pwd, method='pbkdf2:sha256')
 cursor.execute("INSERT INTO USER (Login, Mdp, role) VALUES (?, ?, ?)", (login, hashed_pwd,'admin',))
 conn.commit()
