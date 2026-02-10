@@ -434,7 +434,6 @@ def photomaton():
     try:
         photomaton = cursor.execute("SELECT * FROM PHOTOMATON").fetchone()
         ID_BOOTH = photomaton[0]
-        print(ID_BOOTH)
         return photomaton
     except Exception as e:
         conn.rollback()
@@ -487,7 +486,6 @@ def updateConfig(a, b, c, d, e, f, g, h,i, ID):
 
 def insertConfig(bDefault, Bkpimg, c, dtDebut, dtFin, bIA, bChoixDesign, h, i):
     global ID_BOOTH
-    print(ID_BOOTH)
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
@@ -934,7 +932,6 @@ def get_dateMAJ():
         cursor.execute("SELECT * FROM CONFIGURATION WHERE DtDebut >= CURRENT_TIMESTAMP AND DtFin <= CURRENT_TIMESTAMP AND bDefault = 0")
         row2 = cursor.fetchone()
         if row2 is not None:
-            print("dateMAJ = datetime.datetime.now()")
             return datetime.datetime.now()
         
         return datetime.datetime.strptime(row[0], "%Y-%m-%d %H:%M:%S")

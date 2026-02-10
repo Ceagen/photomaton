@@ -493,7 +493,6 @@ def capture_to_montage(capture_uuid):
 
     # Gestion des layers
     for key,layer in CONFIG.layers.items():
-        print(layer["x"], layer["y"])
         bytesIO = BytesIO(layer["img"])
         img = Image.open(bytesIO)
         x = layer["x"] - (img.width // 2)
