@@ -211,8 +211,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
           // Slot rectangle
           const rect = new fabric.Rect({
-            left: slot.left + 40,
-            top: slot.top + 40,
+            left: slot.left + 5,
+            top: slot.top + 2,
             width: slot.width,
             height: slot.height,
             fill: "white",
@@ -243,8 +243,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
               // CENTER the image inside the slot
               img.set({
-                left: slot.left + slot.width / 2 + 40,
-                top: slot.top + slot.height / 2 + 40,
+                left: slot.left + slot.width / 2 + 5,
+                top: slot.top + slot.height / 2 + 2,
                 originX: "center",
                 originY: "center",
                 selectable: false,
@@ -255,8 +255,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
               // Clip exactly to slot
               img.clipPath = new fabric.Rect({
-                left: slot.left + 40,
-                top: slot.top + 40,
+                left: slot.left + 5,
+                top: slot.top + 2,
                 width: slot.width,
                 height: slot.height,
                 selectable: false,
@@ -595,8 +595,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
       top: 250,
       fontSize: 200,
       fill: 'beige',
-      originX: 'left',
-      originY: 'top',
+      originX: 'center',
+      originY: 'center',
       objectId: uid(),
       selectable: true,
       hasControls: true,
@@ -740,7 +740,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   }
 
   if (MODE === "edit") {
-    // 🔥 RESET EDITOR STATE
+    //RESET EDITOR STATE
     //canvas.clear();
     imageControls.length = 0;
 
@@ -800,6 +800,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     });
   }
 
+  const nbposes = document.getElementById('nbposes').value
   const editTemplate = document.getElementById('editTemplate')
   editTemplate.addEventListener('click', async () => {
 
@@ -824,6 +825,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     const designPayload = {
       id: DESIGN_ID,
       name: document.getElementById('nom').value,
+      nbposes: nbposes,
       format: currentTemplate
     };
   
@@ -831,7 +833,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
       designPayload.background = backgroundData;
     }
   
-    // 🔹 EXISTING IMAGE LAYERS (unchanged)
+    //EXISTING IMAGE LAYERS (unchanged)
     const existingLayers = imageControls
       .filter(ctrl =>
         ctrl.layerId != null &&
@@ -845,14 +847,14 @@ document.addEventListener('DOMContentLoaded', ()=>{
         posY: Number(ctrl.y.value) || 0
       }));
     
-    // 🔹 NEW LAYERS (IMAGES + TEXT FLATTENED)
+    // NEW LAYERS (IMAGES + TEXT FLATTENED)
     const newLayers = [];
     
     for (const obj of canvas.getObjects()) {
     
       if (!obj || obj.isSlotElement || obj.isSlotImage) continue;
     
-      // ✅ NEW IMAGE
+      //NEW IMAGE
       if (
         obj.type === 'image' &&
         obj.layerId == null &&
@@ -866,7 +868,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
         });
       }
     
-      // 🔥 TEXT → IMAGE (THIS IS THE FIX)
+      //TEXT → IMAGE (THIS IS THE FIX)
       if (obj.isLayerText === true) {
         const imgData = await textToImage(obj);
       
@@ -919,32 +921,37 @@ document.addEventListener('DOMContentLoaded', ()=>{
   function textToImage(obj) {
     return new Promise(resolve => {
       obj.clone(clone => {
-        clone.set({
-          left: 0,
-          top: 0,
-          originX: 'left',
-          originY: 'top',
+
+        // Make sure Fabric updates transform data
+        clone.setCoords();
+
+        // TRUE bounding box (includes rotation, scale, etc.)
+        const bounds = clone.getBoundingRect(true, true);
+
+        const tempCanvas = new fabric.StaticCanvas(null, {
+          width: Math.ceil(bounds.width),
+          height: Math.ceil(bounds.height),
           objectCaching: false
         });
 
-        const tempCanvas = new fabric.StaticCanvas(null, {
-          width: clone.getScaledWidth(),
-          height: clone.getScaledHeight()
-        });
-
+        // IMPORTANT: keep center logic
         clone.set({
-          left: tempCanvas.width / 2,
-          top: tempCanvas.height / 2,
+          left: (bounds.width / 2)+2,
+          top: (bounds.height / 2)+2,
           originX: 'center',
-          originY: 'center'
+          originY: 'center',
+          objectCaching: false
         });
 
         tempCanvas.add(clone);
         tempCanvas.renderAll();
 
-        const dataURL = tempCanvas.toDataURL({ format: 'png' });
-        tempCanvas.dispose();
+        const dataURL = tempCanvas.toDataURL({
+          format: 'png',
+          multiplier: 1
+        });
 
+        tempCanvas.dispose();
         resolve(dataURL);
       });
     });

@@ -31,6 +31,15 @@ def api_template_slots(format_name):
 
     payload = []
     for s in slots:
+        img = s["IMG"]
+
+        if not img:
+            print("⚠️ EMPTY IMG for slot ID:", s.get("ID"))
+            continue
+        if isinstance(img, str):
+            print("⚠️ IMG IS STRING for slot ID:", s.get("ID"))
+            img = img.encode("latin1")
+
         payload.append({
             "left": s["POSX"],
             "top": s["POSY"],
@@ -101,6 +110,7 @@ def edit_Template(config_id, design_id):
     # ---------- GET ----------
     layers = get_layers(design_id)
     design = getDesignById(design_id, config_id)
+    format = get_format()
 
     layers_payload = []
 
@@ -117,7 +127,7 @@ def edit_Template(config_id, design_id):
             "image_name": layer['ImageNom'],
         })
 
-    return render_template("editeur_templates.html",mode="edit",design_id=design_id,design_nbposes=design['NBPOSES'],design_name=design['NomDesign'],design_format=design['Format'],layers=layers_payload, name=name,background=background_b64, Return="config",config_id=config_id)
+    return render_template("editeur_templates.html",mode="edit",design_id=design_id,design_nbposes=design['NBPOSES'],design_name=design['NomDesign'],design_format=design['Format'],layers=layers_payload, name=name,background=background_b64, Return="config",config_id=config_id, formats=format)
 
 @templates_bp.route('/saveTemplate', methods=['POST'])
 def saveTemplate():

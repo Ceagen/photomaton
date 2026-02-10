@@ -609,8 +609,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
       fontSize: 200,
       objectId: uid(),
       fill: 'beige',
-      originX: 'left',
-      originY: 'top',
+      originX: 'center',
+      originY: 'center',
       selectable: true,
       hasControls: true,
       lockScalingFlip: true,
@@ -776,6 +776,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   }
 
   let bg = selectedBackgroundImage || null;
+  const nbposes = document.getElementById('nbposes').value
 
   fetch(`/saveTemplate`, {
     method: 'POST',
@@ -785,6 +786,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
       format: currentTemplate,
       config_id: CONFIG_ID,
       background: bg,
+      nbposes: nbposes,
       layers: layers
     })
   })
@@ -803,36 +805,41 @@ document.addEventListener('DOMContentLoaded', ()=>{
   function textToImage(obj) {
     return new Promise(resolve => {
       obj.clone(clone => {
-        clone.set({
-          left: 0,
-          top: 0,
-          originX: 'left',
-          originY: 'top',
-          objectCaching: false,
-        });
+
+        // Make sure Fabric updates transform data
+        clone.setCoords();
+
+        // TRUE bounding box (includes rotation, scale, etc.)
+        const bounds = clone.getBoundingRect(true, true);
 
         const tempCanvas = new fabric.StaticCanvas(null, {
-          width: clone.getScaledWidth(),
-          height: clone.getScaledHeight()
+          width: Math.ceil(bounds.width),
+          height: Math.ceil(bounds.height),
+          objectCaching: false
         });
 
+        // IMPORTANT: keep center logic
         clone.set({
-          left: tempCanvas.width / 2,
-          top: tempCanvas.height / 2,
+          left: (bounds.width / 2)+2,
+          top: (bounds.height / 2)+2,
           originX: 'center',
-          originY: 'center'
+          originY: 'center',
+          objectCaching: false
         });
 
         tempCanvas.add(clone);
         tempCanvas.renderAll();
 
-        const dataURL = tempCanvas.toDataURL({ format: 'png' });
-        tempCanvas.dispose();
+        const dataURL = tempCanvas.toDataURL({
+          format: 'png',
+          multiplier: 1
+        });
 
+        tempCanvas.dispose();
         resolve(dataURL);
       });
     });
-  }
+  } 
 
   //va nous permettre d'assigner un id au layers ajouté dans la canvas
   function uid() {

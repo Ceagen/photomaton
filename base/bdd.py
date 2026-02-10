@@ -743,13 +743,13 @@ def insertIntoDesign(nomDesign,format,background,nbposes,id):
         cursor.execute("""
             INSERT INTO DESIGN (NomDesign,Format,Background,NBPOSES,ID_CONFIG)
             VALUES(?,?,?,?,?)
-        """, (nomDesign,format,background,nbposes, id))
+        """, (nomDesign,format,background,nbposes, id,))
         conn.commit()
         update_dateMAJ()
         return cursor.lastrowid
     except Exception as e:
         conn.rollback()
-        print(f"Il y a eu une erreur : {e}")
+        print(f"Il y a eu une erreur (insertIntoDesign) : {e}")
         return None
     finally:
         conn.close()
@@ -762,7 +762,7 @@ def getConfigId(id):
         row = cursor.fetchone()
         return row[0]
     except Exception as e:
-        print(f"Il Y a eu une erreur: {e}")
+        print(f"Il Y a eu une erreur (insertIntoConfig): {e}")
     finally:
         conn.close()
 
@@ -778,7 +778,7 @@ def insertIntoLayer(image,posX,posY,id,filename):
         update_dateMAJ()
     except Exception as e:
         conn.rollback()
-        print(f"Il y a eu une erreur: {e}")
+        print(f"Il y a eu une erreur (insertIntoLayaer): {e}")
     finally:
         conn.close()
     
@@ -961,7 +961,7 @@ def getTemplateSlots(formatID):
         """, (formatID,))
         return cursor.fetchall()
     except Exception as e:
-        print(f"Il y a eu une erreur: {e}")
+        print(f"Il y a eu une erreur(getTemplateSlots): {e}")
     finally:
         conn.close()
 
@@ -972,7 +972,7 @@ def getFormatIdByName(FormatName):
         cursor.execute("SELECT * FROM FORMAT WHERE NOM = ?", (FormatName,))
         return cursor.fetchone()
     except Exception as e:
-        print(f"Il y a eu une erreur: {e}")
+        print(f"Il y a eu une erreur(getFormatIdByName): {e}")
     finally:
         conn.close()
 
