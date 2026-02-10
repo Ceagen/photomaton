@@ -11,7 +11,6 @@ from pathlib import Path
 import base64
 from PIL import Image
 import io
-#from camera_controller import camera_controller
 from template import templates_bp
 import hashlib
 
@@ -22,7 +21,7 @@ assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base'
 UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base', 'Uploads'))
 ALLOWED_EXTENSIONS = {'jpg', 'jpeg'}
 #Option pour activer les opérations relatives à l'appareil photo
-CAMERA = True
+CAMERA = False
 
 if CAMERA:
     from camera_controller import CameraController
@@ -420,7 +419,7 @@ def changeIndexFormat():
     return jsonify({"succes": True})
 
 #### <CAMERA ####
-"""if CAMERA:
+if CAMERA:
     @app.route('/get_camera_settings')
     @admin_required
     def get_camera_settings():
@@ -467,7 +466,7 @@ def changeIndexFormat():
             return jsonify({
                 'success': False, 
                 'error': f'Erreur: {str(e)}'
-            })"""
+            })
     #### CAMERA/> ####
 
 if __name__ == "__main__":

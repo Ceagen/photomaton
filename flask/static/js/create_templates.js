@@ -257,11 +257,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
             `data:image/png;base64,${slot.image}`,
             img => {
 
-              // Rotation rule stays exactly the same
-              if (formatName === "2xPaysage") {
-                  img.set({ originX: "center", originY: "center" });
-                  img.rotate(slot.rotate);
-              }
+              img.rotate(slot.rotate);
 
               // IMPORTANT: scale AFTER rotation/origin
               const bounds = img.getBoundingRect();

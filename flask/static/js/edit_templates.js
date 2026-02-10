@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
                             originY: 'center',
                             left: cw / 2,
                             top: ch / 2,
-                            isUserLayer: true,
+                            isUserLayer: false,
                             selectable: false,
                             evented: false,
                             isFromDB: false,
@@ -219,7 +219,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
             stroke: "gray",
             strokeWidth: 5,
             selectable: false,
-            isSlotElement: true,
+            isSlotRect: true,
           });
           canvas.add(rect);
 
@@ -228,11 +228,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
             `data:image/png;base64,${slot.image}`,
             img => {
 
-              // Rotation rule stays exactly the same
-              if (formatName === "2xPaysage") {
-                  img.set({ originX: "center", originY: "center" });
-                  img.rotate(slot.rotate);
-              }
+              img.rotate(slot.rotate);
 
               // IMPORTANT: scale AFTER rotation/origin
               const bounds = img.getBoundingRect();
@@ -250,7 +246,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
                 selectable: false,
                 evented: false,
                 isSlotImage: true,
-                isSlotElement: true,
               });
 
               // Clip exactly to slot
@@ -266,7 +261,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
               canvas.add(img);
               setTimeout(normalizeZOrder, 100);
-              canvas.renderAll();
+              canvas.requestRenderAll();
             }, { crossOrigin: 'anonymous' }
           );
         });
@@ -852,7 +847,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     
     for (const obj of canvas.getObjects()) {
     
-      if (!obj || obj.isSlotElement || obj.isSlotImage) continue;
+      if (!obj || obj.isSlotRect || obj.isSlotImage) continue;
     
       //NEW IMAGE
       if (
@@ -897,18 +892,25 @@ document.addEventListener('DOMContentLoaded', ()=>{
   resizeCanvas();
 
   function normalizeZOrder() {
-    const slotElements = canvas.getObjects().filter(o => o.isSlotElement);
-    const userLayers = canvas.getObjects().filter(o => o.isUserLayer);
+  const slotRects  = canvas.getObjects().filter(o => o.isSlotRect);
+  const slotImages = canvas.getObjects().filter(o => o.isSlotImage);
+  const userLayers = canvas.getObjects().filter(o => o.isUserLayer);
 
-    // slots stay above background but below user layers
-    slotElements.forEach(o => canvas.sendToBack(o));
-    slotElements.forEach(o => canvas.bringForward(o));
+  // 1️⃣ slot rectangles at the very bottom
+  slotRects.forEach(o => canvas.sendToBack(o));
 
-    // user layers ALWAYS on top
-    userLayers.forEach(o => canvas.bringToFront(o));
+  // 2️⃣ slot images ABOVE slot rects (but never above user layers)
+  slotImages.forEach(o => {
+    canvas.sendToBack(o);
+    canvas.bringToFront(o)
+  });
 
-    canvas.requestRenderAll();
-  }
+  // 3️⃣ user layers ALWAYS on top (DB + new)
+  userLayers.forEach(o => canvas.bringToFront(o));
+
+  canvas.requestRenderAll();
+}
+
 
   function populateInputs(controlGroup, img, layerData) {
     console.log('populateInputs:', layerData);

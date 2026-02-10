@@ -508,7 +508,7 @@ input[type="file"] {
 }
 
 table .btn-group.actionHolder {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(2, 30px);
     width: 35%;
 }
