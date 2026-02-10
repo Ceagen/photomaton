@@ -9,7 +9,8 @@ document.addEventListener('DOMContentLoaded', function() {
             //disable the inputs
             dtDebutBtn.readOnly = true
             dtFinBtn.readOnly = true
-
+            dtFinBtn.value = ""
+            dtDebutBtn.value = ""
             //set the require to false
             dtDebutBtn.removeAttribute('required')
             dtFinBtn.removeAttribute('required')

@@ -608,7 +608,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
       top: 250,
       fontSize: 200,
       objectId: uid(),
-      fill: 'beige',
+      fill: 'black',
       originX: 'center',
       originY: 'center',
       selectable: true,
