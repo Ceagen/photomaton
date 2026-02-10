@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion des prompts{% endblock %}
+
+{% block body %}
+
+<div class="container mt-4">
+
+    <h3 class="mb-4">Gestion des prompts</h3>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover text-center align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Nom</th>
+                    <th>Pose associée</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for prompt in prompts %}
+                <tr>
+
+                    <td>
+                        {{ prompt.name }}
+                    </td>
+
+                    <td>
+                        <form
+                            id="form-pose-{{ prompt.ID }}"
+                            method="POST"
+                            action="{{ url_for('enregistrer_pose', prompt_id=prompt.ID) }}"
+                        >
+                            <select
+                                name="pose_id"
+                                class="form-select"
+                                onchange="enregistrerPoseRapide(this, {{ prompt.ID }})"
+                            >
+                                <option value="0" {% if poses[prompt.ID] == 0 %}selected{% endif %}>
+                                    — Sélectionner —
+                                </option>
+                                <option value="1" {% if poses[prompt.ID] == 1 %}selected{% endif %}>Pose 1</option>
+                                <option value="2" {% if poses[prompt.ID] == 2 %}selected{% endif %}>Pose 2</option>
+                                <option value="3" {% if poses[prompt.ID] == 3 %}selected{% endif %}>Pose 3</option>
+                                <option value="4" {% if poses[prompt.ID] == 4 %}selected{% endif %}>Pose 4</option>
+                            </select>
+                        </form>
+                    </td>
+
+                    <td>
+                        <a
+                            href="{{ url_for('modifier_prompt', prompt_id=prompt.ID) }}"
+                            class="btn btn-dark"
+                        >
+                            Modifier
+                        </a>
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/pormpt.js') }}"></script>
+
+{% endblock %}

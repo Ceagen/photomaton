@@ -1,4 +1,3 @@
-import cups
 from pathlib import Path
 from PIL import Image
 from tempfile import mktemp
@@ -6,6 +5,13 @@ import sys
 import os
 import logging
 import re
+
+
+try:
+    import cups
+except ImportError:
+    cups = None
+
 
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 sys.path.append(base_path)

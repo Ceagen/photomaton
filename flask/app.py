@@ -1,12 +1,18 @@
-from flask import Flask,render_template,url_for,redirect,send_file,request,redirect,jsonify,session, flash,send_from_directory,current_app
 import os
+import sys
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+
+
+from flask import Flask,render_template,url_for,redirect,send_file,request,redirect,jsonify,session, flash,send_from_directory,current_app
+
 import sqlite3
 from werkzeug.exceptions import abort
 from werkzeug.security import generate_password_hash, check_password_hash
 import subprocess
 import platform
 from functools import wraps
-import sys
 from pathlib import Path
 import base64
 from PIL import Image
@@ -14,6 +20,9 @@ import io
 #from camera_controller import camera_controller
 from template import templates_bp
 import hashlib
+from base.ia import save_ia_image
+from werkzeug.utils import secure_filename
+
 
 os.environ['OPENSSL_CONF'] = '/dev/null'
 
@@ -25,7 +34,6 @@ ALLOWED_EXTENSIONS = {'jpg', 'jpeg'}
 CAMERA = False
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-sys.path.append(base_path)
 
 from printer import print_image
 from bdd import *
@@ -105,50 +113,6 @@ def login():
 
     return render_template('login.html')
 
-@app.route('/Inscription', methods=['GET', 'POST'])
-#@admin_required
-def register():
-    # 1. Vérification de sécurité (Admin obligatoire)
-    if 'admin' not in (session.get('role') or '').lower():    
-        flash("Accès refusé. Seul l'administrateur peut créer des comptes.", "danger")
-        return redirect(url_for('index'))
-
-    if request.method == 'POST':
-        username = request.form.get('username')
-        pwd = request.form.get('password')
-        selected_permissions = request.form.getlist('permissions[]')
-        
-        # 2. Validation des champs
-        if not username or not pwd:
-            flash("L'identifiant et le mot de passe sont obligatoires.", "warning")
-            return render_template('register.html', name=name)
-            
-        if not selected_permissions:
-            flash("Veuillez attribuer au moins un droit.", "warning")
-            return render_template('register.html', name=name)
-
-        # 3. Vérification d'existence (Évite les doublons)
-        if getLogin(username):
-            flash(f"L'utilisateur '{username}' existe déjà.", 'danger')
-            return render_template('register.html', name=name)
-
-        # 4. HACHAGE OBLIGATOIRE (Comme demandé)
-        # On transforme le mot de passe clair en hash ici même
-        hashed_pwd = generate_password_hash(pwd)
-
-        # 5. Préparation des droits ("lecture,edition")
-        role_string = ",".join(selected_permissions)
-
-        # 6. Envoi vers bdd.py
-        # On passe 'hashed_pwd' car le travail est déjà fait !
-        if register_user(username, hashed_pwd, role_string):
-            flash(f"Compte '{username}' créé avec succès !", 'success')
-            return redirect(url_for('liste_utilisateurs'))
-        else:
-            flash('Erreur technique lors de la création.', 'danger')
-                
-    return render_template('register.html', name=name)
-
 @app.route('/logout')
 def logout():
     session.clear()
@@ -165,7 +129,7 @@ def index():
         config = all_configuration() or []
     except Exception as e:
         print(f"Erreur lors de la récupération des données : {e}")
-        photomatons, photo, config = [], [], []
+        photomatons, raw_photos, config = [], [], []
 
 
     processed_photos = []
@@ -192,6 +156,9 @@ def index():
 
     pm_data = photomatons if photomatons else {'Nom': 'Non configuré', 'nbPhotoLeft': 0}
 
+    print("RAW_PHOTOS =", raw_photos)
+
+
     return render_template('index.html', 
                            photo=processed_photos,
                            photomatons = photomatons,
@@ -199,9 +166,47 @@ def index():
                            config=config, 
                            name=name)
 
-@app.route('/admin/utilisateurs')
+@app.route('/admin/utilisateurs',  methods=['GET','POST'])
 @admin_required
 def liste_utilisateurs():
+
+    if request.method== 'POST':
+        username= request.form.get('username')
+        pwd = request.form.get('password')
+        roles =request.form.get('roles')
+        confirmer_mdp =request.form.get('confirmer_mdp')
+
+
+
+        if pwd!=confirmer_mdp:
+            flash("les deux mot de passe ne sont pas identique")
+            return redirect(url_for('liste_utilisateurs'))
+
+
+        if not username or not pwd:
+            flash("c'est champt sont obligatoire","warning")
+            return redirect(url_for('liste_utilisateurs'))
+        
+        if not roles:
+            flash("veuillez choisir au moin un droit")
+            return redirect(url_for('liste_utilisateurs'))
+        
+        if getLogin(username):
+            flash(f"le nom que vous avez choisi {username} existe deja")
+            return redirect(url_for('liste_utilisateurs'))
+        
+        hashed_pwd = generate_password_hash(pwd)
+        role_string=",".join(roles)
+
+
+        if register_user(username, hashed_pwd , role_string):
+            flash('Compre crée avec succès')
+        else:
+            flash("erreur dans la création de votre compte","danger")
+        
+        return redirect(url_for('liste_utilisateurs'))
+
+
     """Affiche la liste de tous les utilisateurs (pour l'admin)."""
     # Appel de la fonction all_users que tu as ajoutée dans bdd.py
     utilisateurs = all_users()
@@ -270,6 +275,9 @@ def serve_image(photo_id, folder_name, filename):
     directory = os.path.join(base_path, 'captures', folder_name)
     return send_from_directory(directory, filename)
 
+
+
+
 @app.route('/printer/<int:photo_id>', methods = ['GET','POST'])
 @admin_required
 def printer(photo_id):
@@ -277,6 +285,8 @@ def printer(photo_id):
     Format = get_format(photo_id)
     printer = print_image(repertoire,Format)
     return "Printing started", 200
+
+
 
 @app.route('/add', methods=['GET', 'POST'])
 @admin_required
@@ -434,6 +444,7 @@ if CAMERA:
         if result.get('success'):
             result['url'] = url_for('uploaded_file', filename=result['filename'])
         return jsonify(result)
+    
 
     @app.route('/start_photomaton', methods=['POST'])
     @admin_required
@@ -461,8 +472,212 @@ if CAMERA:
                 'success': False, 
                 'error': f'Erreur: {str(e)}'
             })
+        
 
-    ### CAMERA ###
+
+
+
+
+@app.route('/prompt')
+def prompt():
+
+    db_path = os.path.join(base_path, "booth.db")
+
+    connexion = sqlite3.connect(db_path)
+    connexion.row_factory = sqlite3.Row
+    curseur = connexion.cursor()
+
+    curseur.execute("SELECT * FROM PROMPT")
+    prompts = curseur.fetchall()
+
+    connexion.close()
+
+    # MAINTENANT seulement on peut créer poses
+    poses = {
+        p["ID"]: int(session.get(f"pose_prompt_{p['ID']}", 0))
+        for p in prompts
+    }
+
+    return render_template(
+        "prompt.html",
+        prompts=prompts,
+        poses=poses
+    )
+
+
+
+
+@app.route('/prompt/<int:prompt_id>/edit', methods=['GET', 'POST'])
+def modifier_prompt(prompt_id):
+
+    db_path= os.path.join(base_path , "booth.db")
+    connexion= sqlite3.connect(db_path)
+    connexion.row_factory = sqlite3.Row
+
+    curseur = connexion.cursor()
+
+
+
+    if request.method =="POST":
+
+        positive = request.form.get("positive")
+        negative = request.form.get("negative")
+
+
+        curseur.execute(""" UPDATE PROMPT SET positive = :pos, negative=:neg WHERE ID=:id""" , {
+            "pos":positive,
+            "neg": negative,
+            "id":prompt_id
+
+        })
+
+
+        connexion.commit()
+        connexion.close()
+
+
+        return redirect(url_for('prompt'))
+    
+
+
+
+
+
+
+    #sinon on fait juste un affichage normal si il ne soumet pas de modification
+
+    curseur.execute("SELECT * FROM PROMPT WHERE ID=:id", {"id":prompt_id})
+
+    prompt= curseur.fetchone()
+
+
+    ##liste de suggestion des positive
+
+    curseur.execute("""SELECT DISTINCT positive FROM PROMPT
+    WHERE positive IS NOT NULL AND positive!='' """)
+
+    rows_positive=curseur.fetchall()
+
+    positive_suggestion =[row["positive"] for row in rows_positive]
+               
+
+
+    #liste de suggestion des negative
+
+    curseur.execute("""SELECT DISTINCT negative FROM PROMPT WHERE
+                    negative IS NOT NULL AND negative!='' """)
+
+
+    rows_negative=curseur.fetchall()
+
+    negative_suggestion= [row["negative"] for row in rows_negative]
+
+
+
+
+
+    connexion.close()
+    return render_template("modifier_prompt.html", prompt=prompt , positive_suggestion=positive_suggestion , negative_suggestion=negative_suggestion)
+
+
+@app.route('/prompt/<int:prompt_id>/test', methods=['GET','POST'])
+def utiliser_prompt(prompt_id):
+    db_path = os.path.join(base_path, "booth.db")
+    connexion = sqlite3.connect(db_path)
+    connexion.row_factory = sqlite3.Row
+    curseur = connexion.cursor()
+
+    # SAUVEGARDE : Si on vient du formulaire de modification, on enregistre d'abord
+    if request.method == "POST":
+        positive = request.form.get("positive")
+        negative = request.form.get("negative")
+        # On met à jour la BDD avec les textes saisis dans le textarea
+        curseur.execute("UPDATE PROMPT SET positive = ?, negative = ? WHERE ID = ?", 
+                       (positive, negative, prompt_id))
+        connexion.commit()
+
+    # On récupère le prompt mis à jour
+    curseur.execute("SELECT * FROM PROMPT WHERE ID = ?", (prompt_id,))
+    prompt = curseur.fetchone()
+    connexion.close()
+
+    if not prompt:
+        flash("Prompt introuvable", "danger")
+        return redirect(url_for('prompt'))
+    
+    # Vérification de la pose en session
+    pose_id = session.get(f"pose_prompt_{prompt_id}")
+
+    if not pose_id or pose_id == 0:
+        flash("Erreur : Vous devez choisir une pose dans la liste avant de tester.", "warning")
+        return redirect(url_for('modifier_prompt', prompt_id=prompt_id))
+
+    # Préparation de l'image
+    nom_image = secure_filename(f"{prompt['name']}.ia.jpg")
+
+    analyse = {
+        "positive_longeur": len(prompt["positive"] or ""),
+        "negative_longeur": len(prompt["negative"] or ""),
+        "est_positive": bool((prompt["positive"] or "").strip()),
+        "est_negative": bool((prompt["negative"] or "").strip()),
+        "status": "Prêt pour l'utilisation IA" if prompt["positive"] else "Prompt incomplet"
+    }
+
+    prompt_instruction = {
+        "name": prompt["name"],
+        "positive": prompt["positive"],
+        "negative": prompt["negative"]
+    }
+
+    # Génération de l'image
+    try:
+        save_ia_image(
+            capture_path=os.path.join(base_path, "ia_images"),
+            index=pose_id,
+            prompt=prompt_instruction,
+            filename=nom_image
+        )
+    except Exception as e:
+        flash(f"Erreur lors de la génération IA : {str(e)}", "danger")
+
+    return render_template(
+        "prompt_test.html",
+        prompt=prompt,
+        analyse=analyse,
+        nom_image=nom_image
+    )
+
+
+
+
+@app.route("/ia/<path:nom_image>")
+def image_ia(nom_image):
+    return send_from_directory(
+        os.path.join(base_path, "ia_images"),
+        nom_image
+    )
+
+
+
+
+
+
+
+
+@app.route('/prompt/<int:prompt_id>/pose', methods=['POST'])
+def enregistrer_pose(prompt_id):
+    pose_id = request.form.get("pose_id", type=int)
+
+    if pose_id is None:
+        return jsonify({"success": False, "error": "Pose invalide"}), 400
+
+    # On enregistre en session
+    session[f"pose_prompt_{prompt_id}"] = pose_id
+
+    # On renvoie une réponse JSON (pas de redirection)
+    return jsonify({"success": True})
+
+
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=True)
