@@ -892,25 +892,24 @@ document.addEventListener('DOMContentLoaded', ()=>{
   resizeCanvas();
 
   function normalizeZOrder() {
-  const slotRects  = canvas.getObjects().filter(o => o.isSlotRect);
-  const slotImages = canvas.getObjects().filter(o => o.isSlotImage);
-  const userLayers = canvas.getObjects().filter(o => o.isUserLayer);
-
-  // 1️⃣ slot rectangles at the very bottom
-  slotRects.forEach(o => canvas.sendToBack(o));
-
-  // 2️⃣ slot images ABOVE slot rects (but never above user layers)
-  slotImages.forEach(o => {
-    canvas.sendToBack(o);
-    canvas.bringToFront(o)
-  });
-
-  // 3️⃣ user layers ALWAYS on top (DB + new)
-  userLayers.forEach(o => canvas.bringToFront(o));
-
-  canvas.requestRenderAll();
-}
-
+    const slotRects  = canvas.getObjects().filter(o => o.isSlotRect);
+    const slotImages = canvas.getObjects().filter(o => o.isSlotImage);
+    const userLayers = canvas.getObjects().filter(o => o.isUserLayer);
+    
+    //slot rectangles at the very bottom
+    slotRects.forEach(o => canvas.sendToBack(o));
+    
+    //slot images ABOVE slot rects (but never above user layers)
+    slotImages.forEach(o => {
+      canvas.sendToBack(o);
+      canvas.bringToFront(o)
+    });
+  
+    // user layers ALWAYS on top (DB + new)
+    userLayers.forEach(o => canvas.bringToFront(o));
+  
+    canvas.requestRenderAll();
+  }
 
   function populateInputs(controlGroup, img, layerData) {
     console.log('populateInputs:', layerData);

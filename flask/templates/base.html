@@ -67,7 +67,7 @@
                     <hr>
                     {# Le bouton Créer un compte apparaît seulement pour l'admin #}
                     {% if session.get('role') == 'admin' %}
-                        <a href="{{ url_for('register') }}" class="btn btn-success w-100 mb-2">
+                        <a href="{{ url_for('liste_utilisateurs') }}" class="btn btn-success w-100 mb-2">
                             <i class="fa-solid fa-user-plus"></i> Créer un compte
                         </a>
                         <a href="{{ url_for('liste_utilisateurs') }}" class="list-group-item list-group-item-action">

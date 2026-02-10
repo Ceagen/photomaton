@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Modification du prompt{% endblock %}
+
+{% block body %}
+
+<div class="container mt-4">
+
+    <h3 class="mb-4">Modifier le prompt : {{ prompt.name }}</h3>
+
+    <form method="POST" class="card p-4 shadow-sm">
+
+        <!-- Prompt positif -->
+        <div class="mb-3">
+            <label for="selectionpositive" class="form-label fw-bold">
+                Instruction positive
+            </label>
+
+            <select
+                name="positive_select"
+                id="selectionpositive"
+                class="form-select mb-2"
+                style="max-height: 160px; overflow-y: auto;"
+            >
+                <option value="">Sélectionner une suggestion</option>
+
+                {% for p in positive_suggestion %}
+                    <option value="{{ p }}">
+                        {{ p[:80] }}{% if p|length > 80 %}…{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <textarea
+                id="textareapositive"
+                name="positive"
+                class="form-control"
+                rows="4"
+            >{{ prompt.positive }}</textarea>
+        </div>
+
+        <!-- Prompt négatif -->
+        <div class="mb-3">
+            <label for="textareanegative" class="form-label fw-bold">
+                Instruction négative
+            </label>
+
+            <textarea
+                id="textareanegative"
+                name="negative"
+                class="form-control mb-2"
+                rows="4"
+            >{{ prompt.negative }}</textarea>
+
+            <select
+                name="negative_select"
+                id="selectionnegative"
+                class="form-select"
+                style="max-height: 160px; overflow-y: auto;"
+            >
+                <option value="">Sélectionner une suggestion</option>
+
+                {% for p in negative_suggestion %}
+                    <option value="{{ p }}">
+                        {{ p }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Choix de la pose -->
+        
+
+        <!-- Actions -->
+        <div class="d-flex justify-content-between align-items-center">
+
+            <a href="{{ url_for('prompt') }}" class="btn btn-outline-secondary">
+                Retour
+            </a>
+
+            <button type="submit" class="btn btn-success">
+                Enregistrer
+            </button>
+
+            <button
+                type="submit"
+                formaction="{{ url_for('utiliser_prompt', prompt_id=prompt.ID) }}"
+                formmethod="post"
+                class="btn btn-dark"
+            >
+                Tester
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/modifier_prompt.js') }}"></script>
+
+{% endblock %}

@@ -203,6 +203,7 @@
     <script>
         const MODE = "{{ mode }}";
         const DESIGN_ID = document.getElementById('designID').value
+        const CONFIG_ID = {{config_id}}
         {% if background %}
             const BACKGROUND_BASE64 = "data:image/png;base64,{{background}}";
         {% else %}
