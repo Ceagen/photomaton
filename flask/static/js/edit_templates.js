@@ -589,7 +589,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
       left: 700,
       top: 250,
       fontSize: 200,
-      fill: 'beige',
+      fill: 'black',
       originX: 'center',
       originY: 'center',
       objectId: uid(),

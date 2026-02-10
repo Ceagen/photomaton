@@ -24,20 +24,20 @@
 }
 
 /*control du text dans le canvas*/
-.textControlsContainer{
+/*.textControlsContainer{
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-}
+}*/
 .textControlsContainerStyle{
     padding-right: 20%;
 }
 .btnAjoutText{
     padding-left: 50%;
 }
-.textControls{
+/*.textControls{
     display: grid;
     grid-template-columns: repeat(2, 250px);
-}
+}*/
 /* Firefox */
 .color-circle::-moz-color-swatch {
   border-radius: 50%;
