@@ -1,4 +1,5 @@
 from ast import arg
+from turtle import position
 import gphoto2 as gp
 #import cv2
 import os
@@ -195,8 +196,8 @@ def capture(camera, capture_uuid):
     except Exception as e:
         logging.error(f"Erreur initialisation caméra: {e}")
         return
-    
-    for image_index in range(CONFIG.photo_count):
+
+    for image_index in range(CONFIG.nbposes):
         logging.info("Shot " + str(image_index))
         filename = str(image_index) + ".jpg"
         target = os.path.join(CAPTURE_PATH, filename)
@@ -444,20 +445,17 @@ def capture_to_montage(capture_uuid):
     PROCESS_FILE_BACKGROUND = Image.open(img_bytes_io)
     PROCESS_FILE_MASK = Image.open(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
         
-    logging.info("FORMAT=" + str(FORMAT))
-
-    for i in range(CONFIG.photo_count):
+    for i in range(CONFIG.nbposes):
         # Récupère l'image normale
         img_path = Path(CAPTURE_PATH, f"{i}.jpg")
         img = Image.open(img_path)
 
         # Essaie de récupérer l'image traitée par IA ou crée une version en niveau de gris
-        if not FORMAT == "10x15Paysage":
-            try:
-                img_ia = Image.open(Path(CAPTURE_PATH, f"{i}.ia.jpg"))
-            except FileNotFoundError:
-                img_ia = img.convert("L")
-            images_ia.append(img_ia)
+        try:
+            img_ia = Image.open(Path(CAPTURE_PATH, f"{i}.ia.jpg"))
+        except FileNotFoundError:
+            img_ia = img.convert("L")
+        images_ia.append(img_ia)
 
         if FORMAT == "10x15PaysageNB":
             img = img.convert("L")
@@ -470,39 +468,40 @@ def capture_to_montage(capture_uuid):
             img.save(Path(CONFIG.bkp_path, f"{capture_uuid}_{idx+1}.jpg"), quality=95)
             img_ia.save(Path(CONFIG.bkp_path, f"{capture_uuid}_{idx+1}NB.jpg"), quality=95)
 
-    # check si rotation nécessaire
-    if CONFIG.format_rotate != 0:
-        images = [img.rotate(CONFIG.format_rotate, expand=True) for img in images]
-        images_ia = [img.rotate(CONFIG.format_rotate, expand=True) for img in images_ia]
-        mask = mask.rotate(CONFIG.format_rotate, expand=True)
-
     # positionnement des images suivant leur positionnement (slot) correspondant au format
     i = 0
     for img, img_ia in zip(images, images_ia):
+
         # Récup des slots correspondants au numéro de pose
         tmpSlot = []
         for key, slot in CONFIG.slot_photos.items():
             if int(slot['num_pose']) == i:
                 tmpSlot.append(slot)
+        
+        # rotation du mask une seule fois.
+        if i == 0:
+            mask = mask.rotate(-int(tmpSlot[0]['rotate']), expand=True)
 
+        img = img.rotate(-int(tmpSlot[0]['rotate']), expand=True, resample=Image.BICUBIC) 
         PROCESS_FILE_BACKGROUND.paste(img, (tmpSlot[0]['posX'], tmpSlot[0]['posY']), mask)
         # si pose noir et blanc ou IA pour le format en cours.
         if len(tmpSlot) > 1:
+            img_ia = img_ia.rotate(-int(tmpSlot[1]['rotate']), expand=True)
             PROCESS_FILE_BACKGROUND.paste(img_ia, (tmpSlot[1]['posX'], tmpSlot[1]['posY']), mask)
 
         i = i+1
 
-
     # Gestion des layers
-    layers = CONFIG.layers
-    filtered_layers = [layer for layer in layers.values() if layer["format"] == FORMAT]
-    for layer in filtered_layers:
-        img_bytes_io = BytesIO(layer["img"])
-        img = Image.open(img_bytes_io)
-        PROCESS_FILE_BACKGROUND.paste(img, (layer["x"], layer["y"]), img)
+    for key,layer in CONFIG.layers.items():
+        bytesIO = BytesIO(layer["img"])
+        img = Image.open(bytesIO)
+        x = layer["x"] - (img.width // 2)
+        y = layer["y"] - (img.height // 2)
+        PROCESS_FILE_BACKGROUND.paste(img, (x, y), img)
         img.close()
 
     # Enregistrement
+    if PROCESS_FILE_BACKGROUND.mode in ("RGBA", "P"): PROCESS_FILE_BACKGROUND = PROCESS_FILE_BACKGROUND.convert("RGB")
     PROCESS_FILE_BACKGROUND.save(Path(CAPTURE_PATH, "print.jpg"), quality=95)
     if CONFIG.bkpimg:
         PROCESS_FILE_BACKGROUND.save(Path(CONFIG.bkp_path, f"{capture_uuid}_print.jpg"), quality=95)
@@ -795,6 +794,9 @@ def initPhotobooth():
     GPIO.setup(AUX_PIN, GPIO.OUT)
     GPIO.output(AUX_PIN, False)
     
+    GPIO.add_event_detect(COIN_PIN, GPIO.FALLING, callback=coin_interrupt)
+    GPIO.add_event_detect(START_PIN, GPIO.RISING, callback=start_interrupt)
+    GPIO.add_event_detect(CB_PIN, GPIO.RISING, callback=CB_interrupt)
     
     #7 segment
     logging.info("initSegment")
@@ -863,9 +865,10 @@ def applyConfig():
     try:
         background_bytes_io = BytesIO(CONFIG.background)
         PROCESS_FILE_BACKGROUND = Image.open(background_bytes_io)
-    except FileNotFoundError:
+    except Exception as e:
+        logging.error(f"Erreur lors du chargement de l'image de fond : {e}")
         PROCESS_FILE_BACKGROUND = Image.new("RGB", (3700, 2500), color="white")
-        CONFIG.background = BytesIO(PROCESS_FILE_BACKGROUND)
+        CONFIG.background = PROCESS_FILE_BACKGROUND
     finally:
         PROCESS_FILE_BACKGROUND.close()
     
@@ -945,9 +948,7 @@ def applyConfig():
     else:
         TM1637.show(" " + str(CONFIG.price), colon=True)
         
-    GPIO.add_event_detect(COIN_PIN, GPIO.FALLING, callback=coin_interrupt)
-    GPIO.add_event_detect(START_PIN, GPIO.RISING, callback=start_interrupt)
-    GPIO.add_event_detect(CB_PIN, GPIO.RISING, callback=CB_interrupt)
+    
 
     #re init led matrix
     CURR_LED_MATRIX = ""
@@ -983,13 +984,15 @@ def main():
 
             #refresh config toutes les 30 secondes
             if currTime - lastRefreshConfig >= 30:
+                lastRefreshConfig = currTime
                 dateBDD = bdd.get_dateMAJ()
-                # si modif de confi détectée
-                if(dateBDD > CONFIG.dateMAJ):
-                    print("refresh config")
-                    CONFIG = bdd.refreshConfig(CONFIG)
+                idConfig = bdd.getCurrentIDConfig()
+                # si modif de config détectée ou config en cours à activer
+                if dateBDD > CONFIG.dateMAJ or idConfig != CONFIG.idconfig:
+                    logging.info("Refresh config from BDD")
+                    CONFIG = bdd.refreshConfig(CONFIG, FORMAT)
                     applyConfig()
-                    lastRefreshConfig = currTime
+                    
 
             if lastNbPieces != NBPIECES:
                 #logging.info(NBPIECES)
@@ -1079,6 +1082,15 @@ def main():
                 try:
                     capture(camera, capture_uuid)
                     startIA = time.time()
+                    if IA:
+                        showImg("ia.png")
+                        logging.info("Process:" + str(threading.active_count()))
+                        logging.info("wait for IA")
+                        # time.sleep(30)
+                        while threading.active_count() > 6:
+                            time.sleep(1) 
+                            logging.info("Process:" + str(threading.active_count()))
+
                     output = capture_to_montage(capture_uuid)
 
                     if CONFIG.print:

@@ -20,6 +20,37 @@ templates_bp = Blueprint(
     __name__
 )
 
+@templates_bp.route('/api/template-slots/<format_name>')
+def api_template_slots(format_name):
+    format_row = getFormatIdByName(format_name)
+    if not format_row:
+        return jsonify([])
+
+    format_id = format_row['ID']
+    slots = getTemplateSlots(format_id)
+
+    payload = []
+    for s in slots:
+        img = s["IMG"]
+
+        if not img:
+            print("⚠️ EMPTY IMG for slot ID:", s.get("ID"))
+            continue
+        if isinstance(img, str):
+            print("⚠️ IMG IS STRING for slot ID:", s.get("ID"))
+            img = img.encode("latin1")
+
+        payload.append({
+            "left": s["POSX"],
+            "top": s["POSY"],
+            "width": s["WIDTH"],
+            "height": s["HEIGHT"],
+            "image": base64.b64encode(s["IMG"]).decode("utf-8"),
+            "rotate": s["ROTATE"]
+        })
+
+    return jsonify(payload)
+
 @templates_bp.route('/<int:config_id>/editeur_templates', methods=['GET', 'POST'])
 def editeurTemplate(config_id):
     format = get_format()
@@ -27,9 +58,11 @@ def editeurTemplate(config_id):
     
     #on parcours les noms du format
     used_format_names = {u['FORMAT'] for u in usedFormat}
+    nbposes = {u['NBPOSES'] for u in usedFormat}
+    print("nbposes:", nbposes)
 
     server_images = os.listdir(UPLOAD_FOLDER) if os.path.exists(UPLOAD_FOLDER) else []
-    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,name=name,mode="create",Return="config", formats = format,used_format_names=used_format_names)
+    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,name=name,nbposes=nbposes,mode="create",Return="config", formats = format,used_format_names=used_format_names)
 
 @templates_bp.route('/<int:config_id>/editeur_templates/<int:design_id>', methods=['GET', 'POST'])
 def edit_Template(config_id, design_id):
@@ -66,6 +99,7 @@ def edit_Template(config_id, design_id):
             form['nom'],
             form['format'],
             background_blob if background_changed else None,
+            form['nbposes'],
             design_id
         )
 
@@ -76,6 +110,7 @@ def edit_Template(config_id, design_id):
     # ---------- GET ----------
     layers = get_layers(design_id)
     design = getDesignById(design_id, config_id)
+    format = get_format()
 
     layers_payload = []
 
@@ -92,7 +127,7 @@ def edit_Template(config_id, design_id):
             "image_name": layer['ImageNom'],
         })
 
-    return render_template("editeur_templates.html",mode="edit",design_id=design_id,design_name=design['NomDesign'],design_format=design['Format'],layers=layers_payload, name=name,background=background_b64, Return="config",config_id=config_id)
+    return render_template("editeur_templates.html",mode="edit",design_id=design_id,design_nbposes=design['NBPOSES'],design_name=design['NomDesign'],design_format=design['Format'],layers=layers_payload, name=name,background=background_b64, Return="config",config_id=config_id, formats=format)
 
 @templates_bp.route('/saveTemplate', methods=['POST'])
 def saveTemplate():
@@ -103,6 +138,7 @@ def saveTemplate():
     config_id = data['config_id']
     background = data.get('background')
     layers = data.get('layers', [])
+    nbposes = data.get('nbposes')
 
     usedFormat = get_design_linked_with_config(config_id)
     
@@ -114,7 +150,7 @@ def saveTemplate():
 
     # ---- CREATE DESIGN ----
     # insertIntoDesign returns the actual ID
-    design_id = insertIntoDesign(name, format_, None, config_id)
+    design_id = insertIntoDesign(name, format_, None, nbposes, config_id)
 
     # ---- SAVE BACKGROUND ----
     if background:
@@ -160,17 +196,17 @@ def update_template():
     design_id = data['design']['id']
     existing_layers = data.get("existingLayers",[])
 
-    background_data = design.get('background')
+    if 'background' in design:
+        background_data = design['background']
 
-    if background_data is None:
-        # 🔥 Explicit removal
-        updateDesignBackground(design_id, None)
+        if background_data is None:
+            # Explicit removal
+            updateDesignBackground(design_id, None)
 
-    elif isinstance(background_data, str) and ',' in background_data:
-        # 🔥 New background
-        _, encoded = background_data.split(',', 1)
-        bg_binary = base64.b64decode(encoded)
-        updateDesignBackground(design_id, bg_binary)
+        elif isinstance(background_data, str) and ',' in background_data:
+            _, encoded = background_data.split(',', 1)
+            bg_binary = base64.b64decode(encoded)
+            updateDesignBackground(design_id, bg_binary)
 
     for layer in existing_layers:
         image_data_url = layer.get('image')
@@ -190,7 +226,6 @@ def update_template():
     # INSERT NEW
     for layer in data.get('newLayers', []):
         image_data = layer['image']
-        print(f"image data : {image_data}")
         if ',' in image_data:
             _, image_data = image_data.split(',', 1)
 

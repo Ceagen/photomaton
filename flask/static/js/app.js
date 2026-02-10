@@ -58,6 +58,40 @@ document.addEventListener('DOMContentLoaded', () => {
         })
         }
     })
+
+    const formatDefautIndex = document.getElementById('formatDefautIndex')
+    formatDefautIndex.addEventListener('change', () => {
+        fetch('/changeIndexFormat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                newDefautIndex: formatDefautIndex.value
+            })
+        })
+    })
+
+    const secretWord = 'gales';
+    let typedChars = [];
+    const maxLength = secretWord.length;
+    document.addEventListener('keydown', function(event) {
+        // Only listen to letter keys (ignore Shift, Ctrl, etc.)
+        if (event.key.length === 1) {
+            typedChars.push(event.key.toLowerCase());
+            // Keep only the last N characters (length of secret word)
+            if (typedChars.length > maxLength) {
+                typedChars.shift();
+            }
+            // Check if the last N characters match the secret word
+            if (typedChars.join('') === secretWord) {
+                document.getElementById('output').textContent = 'Easter egg activated!';
+                doSomething();
+                typedChars = []; // Reset
+            }
+        }
+    });
+    function doSomething() {
+        window.location.href = 'https://www.minutepapillons.org/'
+    }
 });
 
 function printImage(photoId, filename) {

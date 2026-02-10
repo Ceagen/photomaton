@@ -7,7 +7,7 @@
     <div class="parent w-100 p-4 bg-white rounded" style="max-width: 900px;">
       <form method="post" id="formEdit_config" class="row g-3 needs-validation" novalidate>
         <div class="row">
-          <p>Configuration</p>
+          <p>Modification configuration</p>
           <!-- Left Column -->
           <div class="col-md-6">
             <!-- Nom Config -->
@@ -17,34 +17,35 @@
               <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
             </div>
 
-            <!-- Nombre de poses -->
-            <div class="mb-3">
-              <label for="nbPOSES" class="form-label">Nbre Poses</label>
-              <input class="form-control" id="nbPOSES" type="text" name="nbPOSES" value="{{ config['nbPOSES'] }}" required>
-              <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
-            </div>
-
             <!-- Date Début -->
             <div class="mb-3">
               <label for="dtDebut" class="form-label">Date Début</label>
-              <input class="form-control" id="dtDebut" type="datetime-local" name="dtDebut" value="{{ config['dtDebut'] }}" required>
+              <input class="form-control" id="dtDebutEdit" type="datetime-local" name="dtDebut" value="{{ config['dtDebut'] }}" required {% if config['bDefault'] == 1 %}readonly{% endif %}>
               <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
             </div>
 
           <!-- Date Fin -->
             <div class="mb-3">
               <label for="dtFin" class="form-label">Date Fin</label>
-              <input class="form-control" id="dtFin" type="datetime-local" name="dtFin" value="{{ config['dtFin'] }}" required>
+              <input class="form-control" id="dtFinEdit" type="datetime-local" name="dtFin" value="{{ config['dtFin'] }}" required {% if config['bDefault'] == 1 %}readonly{% endif %}>
               <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
             </div>
+
+            <!-- Prix -->
+            <div class="mb-3">
+                <label for="Prix" class="form-label">Prix</label>
+                <input type="number" class="form-control" id="Prix" name="Prix" value="{{ config['Prix'] }}" required min="0">
+                <div class="invalid-feedback">Please provide a price.</div>
+            </div>
           </div>
+          
 
           <!-- Right Column -->
           <div class="col-md-6">
             
             <!-- bDefault -->
             <div class="mb-3 form-check form-switch">
-              <input class="form-check-input" type="checkbox" role="switch" name="checkBdefault" value="1" id="flexCheckDefault" {% if config['bDefault'] == 1 %}checked{% endif %}>
+              <input class="form-check-input" type="checkbox" role="switch" name="checkBdefault" value="1" id="flexCheckDefaultEdit" {% if config['bDefault'] == 1 %}checked{% endif %}>
               <label class="form-check-label" for="flexCheckDefault">Par défaut</label>
             </div>
 
@@ -70,16 +71,15 @@
             <div class="mb-3">
               <label for="BkpPath" class="form-label">Path backup</label>
               <input class="form-control" id="BkpPath" type="text" name="BkpPath" value="{{ config['BkpPath'] }}" >
-              <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
             </div>
           </div>
         </div>
         <!-- Submit Button -->
         <div class="col-12 mt-4">
-          <button class="btn" type="submit" onclick="save()">Modifier</button>
+          <button class="btn" type="submit" onclick="save()">Enregistrer</button>
         </div>
-      </form>
-        <!-- Designs Table -->
+        </form>
+          <!-- Designs Table -->
         <div class="mt-4">
           <div class="card-header bg-light d-flex justify-content-between align-items-center">
             <!--h5 class="card-title mb-0">Designs Associés</h5>
@@ -95,6 +95,7 @@
               <tr>
                 <th>NomDesign</th>
                 <th>Format</th>
+                <th>Nombre de poses</th>
               </tr>
             </thead>
             <tbody>
@@ -102,14 +103,15 @@
                 <tr>
                   <td>{{design['NomDesign']}}</td>
                   <td>{{design['Format']}}</td>
+                  <td>{{design['nbposes']}}</td>
                   <td>
-                    <div class="btn-group btn-group-sm">
-                        <a class="icons" href="#" onclick="delete_alert({{design['ID']}})">
-                          <i class="fas fa-trash-alt"></i>
-                        </a>
-                        <a class="icons" href="{{url_for('templates.edit_Template', design_id = design['ID'], config_id = config_id)}}">
-                          <i class="fas fa-pen"></i>
-                        </a>
+                    <div class="btn-group btn-group-sm actionHolder">
+                      <a class="icons" href="{{url_for('templates.edit_Template', design_id = design['ID'], config_id = config_id)}}">
+                        <i class="fas fa-pen"></i>
+                      </a>
+                      <a class="icons" href="#" onclick="delete_alert({{design['ID']}})">
+                        <i class="fas fa-trash-alt"></i>
+                      </a>
                     </div>
                   </td>
                 </tr>

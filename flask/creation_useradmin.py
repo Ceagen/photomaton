@@ -5,9 +5,9 @@ from werkzeug.security import generate_password_hash
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 sys.path.append(base_path)
 
-from flask.Nobdd import get_db_connection
+import bdd as bdd
 
-conn = get_db_connection()
+conn = bdd.get_db_connection()
 
 cursor = conn.cursor()
 
@@ -77,18 +77,18 @@ cursor = conn.cursor()
 #    """
 #    )
 
-cursor.execute("""
-        CREATE TABLE IF NOT EXISTS USER(
-        ID INTEGER PRIMARY KEY AUTOINCREMENT,
-        Login varchar(50),
-        Mdp varchar(150),
-        Role TEXT DEFAULT 'user'
-        )
-    """
-)
+#cursor.execute("""
+#        CREATE TABLE IF NOT EXISTS USER(
+#        ID INTEGER PRIMARY KEY AUTOINCREMENT,
+#        Login varchar(50),
+#        Mdp varchar(150),
+#        Role TEXT DEFAULT 'user'
+#        )
+#    """
+#)
 
 login = "SONO Nana"
 plain_pwd = "1234"
-hashed_pwd = generate_password_hash(plain_pwd)
+hashed_pwd = generate_password_hash(plain_pwd, method='pbkdf2:sha256')
 cursor.execute("INSERT INTO USER (Login, Mdp, role) VALUES (?, ?, ?)", (login, hashed_pwd,'admin',))
 conn.commit()
