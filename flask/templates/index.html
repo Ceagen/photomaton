@@ -176,7 +176,7 @@
             <h5 class="card-title mb-0">Configurations</h5>
              {% if 'admin' in session.get('permissions',[]) %}
             <a class="btn btn-sm btn-primary" href="{{url_for('add')}}">
-                <i class="fas fa-plus-square me-1"></i> Add
+                <i class="fas fa-plus-square me-1"></i> Créer
             </a>
 
 
@@ -194,10 +194,9 @@
                         <tr>
                             <th>Nom</th>
                             <th>Par défaut</th>
-                            <th>backup image ?</th>
-                            <th>path backup</th>
                             <th>Date Debut</th>
                             <th>Date fin</th>
+                            <th>Prix</th>
                             <th>IA Activée</th>
                             <th>Choix format</th>
                             <th>Actions</th>
@@ -212,14 +211,9 @@
                                     <input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault"  {% if configs['bDefault'] == 1 %}checked{% endif %} disabled>
                                 </div>
                             </td>
-                            <td>
-                                <div class="mb-3 form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" value="1" id="BkpimgSwitch" {% if configs['Bkpimg'] == 1 %}checked{% endif %} disabled>
-                                </div>
-                            </td>
-                            <td>{{configs['BkpPath']}}</td>
                             <td>{{configs['dtDebut']}}</td>
                             <td>{{configs['dtFin']}}</td>
+                            <td>{{configs['Prix']}}</td>
                             <td>
                                 <div class="mb-3 form-check form-switch">
                                     <input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault" {% if configs['IA'] == 1 %}checked{% endif %} disabled>
@@ -230,24 +224,18 @@
                                     <input class="form-check-input" type="checkbox" role="switch" value="1" id="flexCheckDefault" {% if configs['bChoixDesign'] == 1 %}checked{% endif %} disabled>
                                 </div>
                             </td>
-                            
                             <td>
-                                <div class="btn-group btn-group-sm actionHolder">
+                                <div class="btn-group btn-group-sm actionHolder d-flex align-items-center gap-3">
                                 {% if 'admin' in session.get('permissions',[]) or 'edition' in session.get('permissions',[]) %}
                                     <a class="icons" href="{{url_for('edit_configuration', config_id=configs['ID'])}}">
                                         <i class="fas fa-pen"></i>
                                     </a>
-
                                 {% else %}
                                     <button class ="btn btn-secondary" disabled>
                                         <i class ="fas fa-lock me-2"></i>Bouton verouillé
                                     </button>
                                 {% endif %}
-
-                                &nbsp;
-
                                 {% if 'admin' in session.get('permissions',[]) or 'suppression' in session.get('permissions',[]) %}
-
                                     {% if configs['bDefault'] != 1 %}
                                         <a class="icons" href="{{url_for('delete', config_id = configs['ID'])}}" onclick="return delete_alert()">
                                             <i class="fas fa-trash-alt"></i>

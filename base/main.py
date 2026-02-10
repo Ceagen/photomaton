@@ -493,6 +493,7 @@ def capture_to_montage(capture_uuid):
 
     # Gestion des layers
     for layer in CONFIG.layers:
+        print(layer["img"])
         img = Image.open(BytesIO(layer["img"]))
         x = layer["x"] - (img.width // 2)
         y = layer["y"] - (img.height // 2)
@@ -985,11 +986,12 @@ def main():
             if currTime - lastRefreshConfig >= 30:
                 lastRefreshConfig = currTime
                 dateBDD = bdd.get_dateMAJ()
+                bChangeConfig
                 # si modif de confi détectée
-                if(dateBDD > CONFIG.dateMAJ):
-                    logging.info("Refresh config from BDD")
-                    CONFIG = bdd.refreshConfig(CONFIG, FORMAT)
-                    applyConfig()
+                if dateBDD > CONFIG.dateMAJ:
+                    #logging.info("Refresh config from BDD")
+                CONFIG = bdd.refreshConfig(CONFIG, FORMAT)
+                applyConfig()
                     
 
             if lastNbPieces != NBPIECES:

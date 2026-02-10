@@ -282,7 +282,7 @@ def printer(photo_id):
 def add():
     if request.method == 'POST':
         form = request.form
-        succes = insertConfig(form.get('checkBdefault'), form.get('Bkpimg'), form['BkpPath'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'])
+        succes = insertConfig(form.get('checkBdefault'), form.get('Bkpimg'), form['BkpPath'], form['dtDebut'], form['dtFin'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'], form['Prix'])
         if succes:
             succes()
         return redirect(url_for('index'))
@@ -295,7 +295,7 @@ def edit_configuration(config_id):
             
         # It's a form submission
         form = request.form
-        action = updateConfig(form.get('checkBdefault'),form.get('Bkpimg'), form['BkpPath'], form['dtDebut'], form['dtFin'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'], config_id)
+        action = updateConfig(form.get('checkBdefault'),form.get('Bkpimg'), form['BkpPath'], form['dtDebut'], form['dtFin'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'], form['Prix'], config_id)
         if action:
             action()
         if form.get('checkBdefault') == '1':
