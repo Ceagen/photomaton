@@ -240,8 +240,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
           // Slot rectangle
           const rect = new fabric.Rect({
-            left: slot.left + 40,
-            top: slot.top + 40,
+            left: slot.left + 5,
+            top: slot.top + 2,
             width: slot.width,
             height: slot.height,
             fill: "white",
@@ -272,8 +272,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
               // CENTER the image inside the slot
               img.set({
-                left: slot.left + slot.width / 2 + 40,
-                top: slot.top + slot.height / 2 + 40,
+                left: slot.left + slot.width / 2 + 5,
+                top: slot.top + slot.height / 2 + 2,
                 originX: "center",
                 originY: "center",
                 selectable: false,
@@ -284,8 +284,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
               // Clip exactly to slot
               img.clipPath = new fabric.Rect({
-                left: slot.left + 40,
-                top: slot.top + 40,
+                left: slot.left + 5,
+                top: slot.top + 2,
                 width: slot.width,
                 height: slot.height,
                 selectable: false,
