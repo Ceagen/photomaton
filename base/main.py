@@ -196,7 +196,7 @@ def capture(camera, capture_uuid):
     except Exception as e:
         logging.error(f"Erreur initialisation caméra: {e}")
         return
-    
+
     for image_index in range(CONFIG.nbposes):
         logging.info("Shot " + str(image_index))
         filename = str(image_index) + ".jpg"
@@ -445,8 +445,6 @@ def capture_to_montage(capture_uuid):
     PROCESS_FILE_BACKGROUND = Image.open(img_bytes_io)
     PROCESS_FILE_MASK = Image.open(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
         
-    logging.info("FORMAT=" + str(FORMAT))
-    logging.info("CONFIG.nbposes=" + str(CONFIG.nbposes))
     for i in range(CONFIG.nbposes):
         # Récupère l'image normale
         img_path = Path(CAPTURE_PATH, f"{i}.jpg")
@@ -470,17 +468,10 @@ def capture_to_montage(capture_uuid):
             img.save(Path(CONFIG.bkp_path, f"{capture_uuid}_{idx+1}.jpg"), quality=95)
             img_ia.save(Path(CONFIG.bkp_path, f"{capture_uuid}_{idx+1}NB.jpg"), quality=95)
 
-    # check si rotation nécessaire
-    if CONFIG.format_rotate != 0:
-        images = [img.rotate(CONFIG.format_rotate, expand=True) for img in images]
-        images_ia = [img.rotate(CONFIG.format_rotate, expand=True) for img in images_ia]
-        mask = mask.rotate(CONFIG.format_rotate, expand=True)
-
     # positionnement des images suivant leur positionnement (slot) correspondant au format
     i = 0
-    print(images)
     for img, img_ia in zip(images, images_ia):
-        print("positionnement image ", i)
+
         # Récup des slots correspondants au numéro de pose
         tmpSlot = []
         for key, slot in CONFIG.slot_photos.items():
@@ -489,24 +480,20 @@ def capture_to_montage(capture_uuid):
         
         # rotation du mask une seule fois.
         if i == 0:
-            mask = mask.rotate(tmpSlot[0]['rotate'], expand=True)
+            mask = mask.rotate(-int(tmpSlot[0]['rotate']), expand=True)
 
-        img = img.rotate(tmpSlot[0]['rotate'], expand=True) 
+        img = img.rotate(-int(tmpSlot[0]['rotate']), expand=True, resample=Image.BICUBIC) 
         PROCESS_FILE_BACKGROUND.paste(img, (tmpSlot[0]['posX'], tmpSlot[0]['posY']), mask)
         # si pose noir et blanc ou IA pour le format en cours.
         if len(tmpSlot) > 1:
-            img_ia = img_ia.rotate(tmpSlot[1]['rotate'], expand=True)
+            img_ia = img_ia.rotate(-int(tmpSlot[1]['rotate']), expand=True)
             PROCESS_FILE_BACKGROUND.paste(img_ia, (tmpSlot[1]['posX'], tmpSlot[1]['posY']), mask)
 
         i = i+1
 
-
     # Gestion des layers
-    layers = CONFIG.layers
-    filtered_layers = [layer for layer in layers.values() if layer["format"] == FORMAT]
-    for layer in filtered_layers:
-        img_bytes_io = BytesIO(layer["img"])
-        img = Image.open(img_bytes_io)
+    for layer in CONFIG.layers:
+        img = Image.open(BytesIO(layer["img"]))
         x = layer["x"] - (img.width // 2)
         y = layer["y"] - (img.height // 2)
         PROCESS_FILE_BACKGROUND.paste(img, (x, y), img)
@@ -877,9 +864,10 @@ def applyConfig():
     try:
         background_bytes_io = BytesIO(CONFIG.background)
         PROCESS_FILE_BACKGROUND = Image.open(background_bytes_io)
-    except FileNotFoundError:
+    except Exception as e:
+        logging.error(f"Erreur lors du chargement de l'image de fond : {e}")
         PROCESS_FILE_BACKGROUND = Image.new("RGB", (3700, 2500), color="white")
-        CONFIG.background = BytesIO(PROCESS_FILE_BACKGROUND)
+        CONFIG.background = PROCESS_FILE_BACKGROUND
     finally:
         PROCESS_FILE_BACKGROUND.close()
     
@@ -1092,6 +1080,15 @@ def main():
                 try:
                     capture(camera, capture_uuid)
                     startIA = time.time()
+                    if IA:
+                        showImg("ia.png")
+                        logging.info("Process:" + str(threading.active_count()))
+                        logging.info("wait for IA")
+                        # time.sleep(30)
+                        while threading.active_count() > 6:
+                            time.sleep(1) 
+                            logging.info("Process:" + str(threading.active_count()))
+
                     output = capture_to_montage(capture_uuid)
 
                     if CONFIG.print:

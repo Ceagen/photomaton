@@ -12,7 +12,7 @@ class Config:
         self.format = "2xPortrait"
         self.bkpimg = False
         self.bkp_path = ""
-        self.background = ""
+        self.background = None
         self.photo_pause = 5
         self.print = True
         self.ledstrip = False
@@ -30,6 +30,7 @@ class Config:
         self.slot_photos = {}
         self.dateMAJ = None
         self.IDDESIGN = None # ID du design pour la session photo courante.
+        self.nbposes = 4
         
 
 #recupération de la directory absolue de la base
@@ -213,7 +214,7 @@ def loadConfig(JSON, NOM_BOOTH):
         config.format = JSON["format"]
     else:
         config.format = row[2]
-    print("config.format=" + config.format)   
+
     refreshConfig(config, config.format)
        
     return config
@@ -315,23 +316,28 @@ def refreshConfig(config: Config, FORMAT):
     config.ia = bool(activeRow[4])
     config.bChoixDesign = bool(activeRow[5])
 
-    #chargement des designs et layers correspondants à la config active
-    cursor.execute("SELECT DESIGN.ID, DESIGN.Format, DESIGN.Background, LAYER.ID, LAYER.image, LAYER.PosX, LAYER.PosY, DESIGN.NBPOSES " \
-                   "FROM DESIGN, LAYER " \
-                   "WHERE DESIGN.ID = LAYER.ID_DESIGN AND DESIGN.ID_CONFIG = ? ", (IDCONF,))
-
-    config.layers = {}
+    #chargement du design
+    cursor.execute("SELECT DESIGN.ID, DESIGN.Format, DESIGN.Background, DESIGN.NBPOSES " \
+                   "FROM DESIGN " \
+                   "WHERE DESIGN.ID_CONFIG = ? ", (IDCONF,))
     for row in cursor:
         if config.format == row[1]:  # Vérifie si le format correspond à la config
             config.IDDESIGN = row[0]
             config.background = row[2]
             config.format = row[1]
-            config.nbposes = row[7]
-        config.layers[row[3]] = {
-            "img": row[4],
-            "x": row[5],
-            "y": row[6],
-            "format": row[1]
+            config.nbposes = row[3]
+
+    #chargement des layers
+    cursor.execute("SELECT LAYER.ID, LAYER.image, LAYER.PosX, LAYER.PosY " \
+                   "FROM LAYER " \
+                   "WHERE LAYER.ID_DESIGN = ? ", (config.IDDESIGN,))
+
+    config.layers = {}
+    for row in cursor:
+        config.layers[row[0]] = {
+            "img": row[1],
+            "x": row[2],
+            "y": row[3]
         }
 
     # Chargement du infos format et du positionnement des photos.
@@ -456,7 +462,7 @@ def get_all_configuration_from_id(configuration_id):
     finally:
         conn.close()
 
-def updateConfig(a, b, c, d, e, f, g, h, i, ID):
+def updateConfig(a, b, c, d, e, f, g, h, ID):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
@@ -907,6 +913,7 @@ def updatePrinterStatus(newStatus):
     try:
         cursor.execute("UPDATE PHOTOMATON set bPRINT = ? WHERE ID = ?", (newStatus,id,))
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         print(f"Il y a eu une érreur: {e}")
         conn.rollback()
@@ -993,6 +1000,7 @@ def updateFormatPageIndex(newFormat):
     try:
         cursor.execute("UPDATE PHOTOMATON set FormatDefaut = ?", (newFormat,))
         conn.commit()
+        update_dateMAJ()
     except Exception as e:
         conn.rollback()
         print(f"Il y a eu une erreur: {e}")
