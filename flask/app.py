@@ -140,27 +140,17 @@ def index():
         # On transforme l'objet SQL en dictionnaire pour pouvoir ajouter des clés
         photo_dict = dict(p)
         
-        # On extrait le nom du dossier à partir du chemin enregistré en BDD
-        # (Si ta colonne s'appelle 'Repertoire', on utilise p['Repertoire'])
-        raw_path = p['Repertoire'] or ""
-
-        if not raw_path:
-            continue
-        
-        folder_name = os.path.basename(raw_path.strip().rstrip('/\\'))
+        folder_name = os.path.basename(p['Repertoire'] .strip().rstrip('/\\'))
         directory = os.path.join(base_path, 'captures', folder_name)
 
         # FILTER HERE
         if not os.path.isdir(directory):
-            continue  # skip this photo entirely
+            break
 
         photo_dict['folder_name'] = folder_name
         processed_photos.append(photo_dict)
 
     pm_data = photomatons if photomatons else {'Nom': 'Non configuré', 'nbPhotoLeft': 0}
-
-    print("RAW_PHOTOS =", raw_photos)
-
 
     return render_template('index.html', 
                            photo=processed_photos,
