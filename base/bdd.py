@@ -4,10 +4,12 @@ import datetime
 import os
 
 #Globals
-IDBOOTH = 0
+global ID_BOOTH
+ID_BOOTH = 0
 
 class Config:
     def __init__(self):
+        self.idconfig = 0
         self.price = 0
         self.format = "2xPortrait"
         self.bkpimg = False
@@ -309,7 +311,7 @@ def refreshConfig(config: Config, FORMAT):
                 activeRow = row
                 break
 
-    IDCONF = activeRow[0]
+    config.idconfig = activeRow[0]
     config.price = activeRow[1]
     config.bkpimg = bool(activeRow[2])
     config.bkp_path = activeRow[3]
@@ -319,7 +321,7 @@ def refreshConfig(config: Config, FORMAT):
     #chargement du design
     cursor.execute("SELECT DESIGN.ID, DESIGN.Format, DESIGN.Background, DESIGN.NBPOSES " \
                    "FROM DESIGN " \
-                   "WHERE DESIGN.ID_CONFIG = ? ", (IDCONF,))
+                   "WHERE DESIGN.ID_CONFIG = ? ", (config.idconfig,))
     for row in cursor:
         if config.format == row[1]:  # Vérifie si le format correspond à la config
             config.IDDESIGN = row[0]
@@ -426,10 +428,12 @@ def all_photo():
         conn.close()
 
 def photomaton():
+    global ID_BOOTH
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         photomaton = cursor.execute("SELECT * FROM PHOTOMATON").fetchone()
+        ID_BOOTH = photomaton[0]
         return photomaton
     except Exception as e:
         conn.rollback()
@@ -462,16 +466,16 @@ def get_all_configuration_from_id(configuration_id):
     finally:
         conn.close()
 
-def updateConfig(a, b, c, d, e, f, g, h, ID):
+def updateConfig(a, b, c, d, e, f, g, h,i, ID):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
         cursor.execute("""
             UPDATE CONFIGURATION
-            SET bDefault = ?, Bkpimg = ?, BkpPath = ?, dtDebut = ?, dtFin = ?,
-                IA = ?, bChoixDesign = ?, NomConfig = ?
+            SET bDefault = ?, Bkpimg = ?, BkpPath = ?, dtDebut = strftime('%Y-%m-%d %H:%M:%S',?), dtFin = strftime('%Y-%m-%d %H:%M:%S',?),
+                IA = ?, bChoixDesign = ?, NomConfig = ?, Prix= ?
             WHERE ID = ?;
-        """, (a, b, c, d, e, f, g, h, ID))
+        """, (a, b, c, d, e, f, g, h, i, ID))
         conn.commit()
         update_dateMAJ()
     except Exception as e:
@@ -480,14 +484,24 @@ def updateConfig(a, b, c, d, e, f, g, h, ID):
     finally:
         conn.close()
 
-def insertConfig(a, b, c, d, e, f):
+def insertConfig(bDefault, Bkpimg, c, dtDebut, dtFin, bIA, bChoixDesign, h, i):
+    global ID_BOOTH
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
+        if bIA is None:
+            bIA = 0
+        if bChoixDesign is None:
+            bChoixDesign = 0
+        if bDefault is None:
+            bDefault = 0
+        if Bkpimg is None:
+            Bkpimg = 0
+            
         cursor.execute("""
-            INSERT INTO CONFIGURATION (bDefault,Bkpimg,BkpPath,IA,bChoixDesign,NomConfig)
-            VALUES (?,?,?,?,?,?);
-        """, (a, b, c, d, e, f))
+            INSERT INTO CONFIGURATION (bDefault,Bkpimg,BkpPath,dtDebut,dtFin,IA,bChoixDesign,NomConfig,Prix, ID_PHOTOMATON)
+            VALUES (?,?,?,strftime('%Y-%m-%d %H:%M:%S',?),strftime('%Y-%m-%d %H:%M:%S',?),?,?,?,?,?);
+        """, (bDefault, Bkpimg, c, dtDebut, dtFin, bIA, bChoixDesign, h, i, ID_BOOTH))
         conn.commit()
         update_dateMAJ()
     except Exception as e:
@@ -579,34 +593,6 @@ def update_bdefault(id):
         print(f"There was an error: {e}")
     finally:
         conn.close()
-
-
-def insert_config(data):
-    """
-    Inserts a new configuration and returns the inserted row ID.
-    """
-    conn = get_db_connection()
-    c = conn.cursor()
-    
-    query = """
-        INSERT INTO CONFIGURATION (bDefault, Bkpimg, BkpPath, IA, bChoixDesign, NomConfig)
-        VALUES (?, ?, ?, ?, ?, ?)
-    """
-    values = (
-        0,  # Temporary value for bDefault
-        data['Bkpimg'],
-        data['BkpPath'],
-        data['IA'],
-        data['bChoixDesign'],
-        data['NomConfig']
-    )
-
-    c.execute(query, values)
-    new_id = c.lastrowid
-    conn.commit()
-    conn.close()
-    update_dateMAJ()
-    return new_id
 
 
 def reset_all_bdefault_except(config_id):
@@ -946,7 +932,6 @@ def get_dateMAJ():
         cursor.execute("SELECT * FROM CONFIGURATION WHERE DtDebut >= CURRENT_TIMESTAMP AND DtFin <= CURRENT_TIMESTAMP AND bDefault = 0")
         row2 = cursor.fetchone()
         if row2 is not None:
-            print("dateMAJ = datetime.datetime.now()")
             return datetime.datetime.now()
         
         return datetime.datetime.strptime(row[0], "%Y-%m-%d %H:%M:%S")
@@ -1006,3 +991,30 @@ def updateFormatPageIndex(newFormat):
         print(f"Il y a eu une erreur: {e}")
     finally:
         conn.close
+
+def getCurrentIDConfig():
+    global ID_BOOTH
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        #chargement des données de config par défaut depuis la bdd
+        cursor.execute("SELECT ID, DtDebut, DtFin, bDefault " \
+        "FROM CONFIGURATION WHERE ID_PHOTOMATON = ?", (ID_BOOTH,))
+
+        activeRow = None
+        currentDate = datetime.datetime.now()
+        for row in cursor:
+            if row[3] == 1:  # Vérifie si c'est la config par défaut
+                activeRow = row
+            else:
+                dtDebut = datetime.datetime.strptime(row[1], "%Y-%m-%d %H:%M:%S")
+                dtFin = datetime.datetime.strptime(row[2], "%Y-%m-%d %H:%M:%S")
+                if dtDebut <= currentDate <= dtFin:
+                    activeRow = row
+                    break
+
+        return activeRow[0]
+    except Exception as e:
+        print(f"Il y a eu une erreur: {e}")
+    finally:
+        conn.close()

@@ -5,7 +5,7 @@
 {% block body %}
 <div class="container mt-4">
     <form method="post" class="row g-3 needs-validation" novalidate>
-        <h5 class="mb-0">Add Configuration</h5>
+        <h5 class="mb-0">Création configuration</h5>
         <div class="row">
             <!-- Left Column -->
             <div class="col-md-6">
@@ -15,11 +15,24 @@
                     <input type="text" class="form-control" id="NomConfig" name="NomConfig" required>
                     <div class="invalid-feedback">Please provide a configuration name.</div>
                 </div>
-                <!-- Bkp Path -->
+                <!-- Date Début -->
                 <div class="mb-3">
-                    <label for="BkpPath" class="form-label">Bkp Path</label>
-                    <input type="text" class="form-control" id="BkpPath" name="BkpPath" required>
-                    <div class="invalid-feedback">Please provide a backup path.</div>
+                <label for="dtDebut" class="form-label">Date Début</label>
+                <input class="form-control" id="dtDebutEdit" type="datetime-local" name="dtDebut" value="{{ config['dtDebut'] }}" required {% if config['bDefault'] == 1 %}readonly{% endif %}>
+                <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
+                </div>
+
+            <!-- Date Fin -->
+                <div class="mb-3">
+                <label for="dtFin" class="form-label">Date Fin</label>
+                <input class="form-control" id="dtFinEdit" type="datetime-local" name="dtFin" value="{{ config['dtFin'] }}" required {% if config['bDefault'] == 1 %}readonly{% endif %}>
+                <div class="invalid-feedback">Veuillez renseigner ce champ.</div>
+                </div>
+                <!-- Prix -->
+                <div class="mb-3">
+                    <label for="Prix" class="form-label">Prix</label>
+                    <input type="number" class="form-control" id="Prix" name="Prix" value="0"required>
+                    <div class="invalid-feedback">Please provide a price.</div>
                 </div>
             </div>
             <!-- Right Column -->
@@ -44,11 +57,17 @@
                     <input class="form-check-input" type="checkbox" role="switch" id="BkpimgSwitch" name="Bkpimg" value="1">
                     <label class="form-check-label" for="BkpimgSwitch">Bkpimg</label>
                 </div>
+                <!-- Bkp Path -->
+                <div class="mb-3">
+                    <label for="BkpPath" class="form-label">Bkp Path</label>
+                    <input type="text" class="form-control" id="BkpPath" name="BkpPath" required>
+                    <div class="invalid-feedback">Please provide a backup path.</div>
+                </div>
             </div>
         </div>
         <div class="col-12 mt-4">
-            <button type="submit" class="btn">
-                <i class="fas fa-plus-circle me-1"></i> Ajouter la config
+            <button type="submit" class="btn"><
+                Créer
             </button>
         </div>
     </form>
