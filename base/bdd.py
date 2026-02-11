@@ -1018,3 +1018,14 @@ def getCurrentIDConfig():
         print(f"Il y a eu une erreur: {e}")
     finally:
         conn.close()
+
+def getAllPrompts():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT * FROM PROMPT")
+        return cursor.fetchall()
+    except Exception as e:
+        print(f"Il y a eu une erreur (getAllPrompts): {e}")
+    finally:
+        conn.close()

@@ -469,15 +469,7 @@ if CAMERA:
 
 @app.route('/prompt')
 def prompt():
-
-    db_path = os.path.join(base_path, "booth.db")
-
-    connexion = sqlite3.connect(db_path)
-    connexion.row_factory = sqlite3.Row
-    curseur = connexion.cursor()
-
-    curseur.execute("SELECT * FROM PROMPT")
-    prompts = curseur.fetchall()
+    prompts = getAllPrompts()
 
     connexion.close()
 
