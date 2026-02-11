@@ -313,6 +313,7 @@ def refreshConfig(config: Config, FORMAT):
 
     config.idconfig = activeRow[0]
     config.price = activeRow[1]
+    print(config.price)
     config.bkpimg = bool(activeRow[2])
     config.bkp_path = activeRow[3]
     config.ia = bool(activeRow[4])
@@ -466,7 +467,7 @@ def get_all_configuration_from_id(configuration_id):
     finally:
         conn.close()
 
-def updateConfig(a, b, c, d, e, f, g, h,i, ID):
+def updateConfig(bDefault, Bkpimg, BkpPath, dtDebut, dtFin, IA, bChoixDesign, NomConfig,Prix, ID):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
@@ -475,7 +476,7 @@ def updateConfig(a, b, c, d, e, f, g, h,i, ID):
             SET bDefault = ?, Bkpimg = ?, BkpPath = ?, dtDebut = strftime('%Y-%m-%d %H:%M:%S',?), dtFin = strftime('%Y-%m-%d %H:%M:%S',?),
                 IA = ?, bChoixDesign = ?, NomConfig = ?, Prix= ?
             WHERE ID = ?;
-        """, (a, b, c, d, e, f, g, h, i, ID))
+        """, (bDefault, Bkpimg, BkpPath, dtDebut, dtFin, IA, bChoixDesign, NomConfig, Prix, ID))
         conn.commit()
         update_dateMAJ()
     except Exception as e:
