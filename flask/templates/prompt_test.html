@@ -18,40 +18,22 @@
             <p><strong>État du prompt :</strong> {{ analyse.status }}</p>
         </div>
     </div>
-
        
     {% if nom_image %}
-<div class="card mt-4">
-    <div class="card-header bg-light">
-        Résultat de la génération
-    </div>
-    <div class="card-body text-center">
-        <img 
-            src="{{ url_for('image_ia', nom_image=nom_image) }}" 
-            alt="Résultat IA"
-            class="img-fluid rounded shadow"
-            style="max-height: 350px;"
-        >
-    </div>
-</div>
-{% endif %}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        <div class="card mt-4">
+            <div class="card-header bg-light">
+                Résultat de la génération
+            </div>
+            <div class="card-body text-center">
+                <img 
+                    src="{{ url_for('image_ia', nom_image=nom_image) }}" 
+                    alt="Résultat IA"
+                    class="img-fluid rounded shadow"
+                    style="max-height: 350px;"
+                >
+            </div>
+        </div>
+    {% endif %}
 
     <div class="card mb-3">
         <div class="card-header bg-light">
@@ -80,14 +62,6 @@
         </div>
     </div>
 
-
-    
- 
-
-
-
-
-
     <div class="card mb-3">
         <div class="card-header bg-light">
             Analyse automatique du contenu
@@ -113,11 +87,6 @@
             </ul>
         </div>
     </div>
-
-    
-
-
-    
 
     <div class="text-end">
         <a href="{{ url_for('prompt') }}" class="btn btn-secondary">
