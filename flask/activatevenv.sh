@@ -1,1 +1,1 @@
-source /home/minutepapillons/photomaiton/flask/venv/bin/activate
+source /home/minutepapillons/photomaiton/flask/myvenv/bin/activate
