@@ -18,10 +18,17 @@ from base.ia import save_ia_image
 from werkzeug.utils import secure_filename
 import logging
 
+
 logging.basicConfig(level=logging.DEBUG)
 
 log = logging.getLogger('werkzeug')
 log.setLevel(logging.DEBUG)
+#output sur console
+console = logging.StreamHandler()
+console.setLevel(logging.DEBUG)
+format=logging.Formatter("%(asctime)s %(levelname)s %(message)s")
+console.setFormatter(format)
+logging.getLogger("").addHandler(console)
 
 os.environ['OPENSSL_CONF'] = '/dev/null'
 
@@ -30,7 +37,7 @@ assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base'
 UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base', 'Uploads'))
 ALLOWED_EXTENSIONS = {'jpg', 'jpeg'}
 #Option pour activer les opérations relatives à l'appareil photo
-CAMERA = False
+CAMERA = True
 
 if CAMERA:
     from camera_controller import camera_controller
@@ -140,19 +147,12 @@ def index():
         # On transforme l'objet SQL en dictionnaire pour pouvoir ajouter des clés
         photo_dict = dict(p)
         
-        # On extrait le nom du dossier à partir du chemin enregistré en BDD
-        # (Si ta colonne s'appelle 'Repertoire', on utilise p['Repertoire'])
-        raw_path = p['Repertoire'] or ""
-
-        if not raw_path:
-            continue
-        
-        folder_name = os.path.basename(raw_path.strip().rstrip('/\\'))
+        folder_name = os.path.basename(p['Repertoire'] .strip().rstrip('/\\'))
         directory = os.path.join(base_path, 'captures', folder_name)
 
         # FILTER HERE
         if not os.path.isdir(directory):
-            continue  # skip this photo entirely
+            break
 
         photo_dict['folder_name'] = folder_name
         processed_photos.append(photo_dict)

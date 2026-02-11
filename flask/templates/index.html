@@ -35,13 +35,16 @@
                         
                         <dt class="col-sm-6">Derniére MAJ:</dt>
                         <dd class="col-sm-6">{{photomatons['date_MAJ']}}</dd>
+                        {% if 'admin' in session.get('permissions',[]) %}
+                            <a href ="/prompt" class="btn btn-primary btn-lg me-auto">Prompts</a>
+                        {% endif %}
                     </dl>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Bouton Start en haut de page -->
+    <!-- TODO: Move css.Bouton Start en haut de page -->
      <style>
     #startButton {
         font-weight: 600;
@@ -49,37 +52,27 @@
         font-size: 1.1em;
     }
     </style>
+
     <div class="row mb-3 gx-0">
         <div class="col-12 px-0">
-            <div class="d-flex justify-content-between
-             align-items-center">
+            <div class="d-flex justify-content-between align-items-center">
     {% if 'admin' in session.get('permissions',[]) %}
-                <a href ="/prompt"
-                    class="btn btn-primary btn-lg me-auto">
-                    GERER LES PROMPTS
-                </a>
-
-
                 
-        
                 <button id="startButton" class="btn btn-success ms-auto">
                     <i class="fas fa-play me-2"></i>Lancer photos
                 </button>
-            
-
     {% else %}
                 <button class ="btn btn-secondary" disabled>
                     <i class ="fas fa-lock me-2"></i>Bouton verouillé
                 </button>
 
     {% endif %}
-            
                 <div id="startStatus" class="ms-3"></div>
             </div>
         </div>
     </div>
 
-    <!-- Config APN -->
+    <!--TODO: dans css Config APN -->
     <style>
     .capture-preview img {
         transition: transform 0.3s ease;
@@ -100,14 +93,6 @@
                 </div>
                 <div class="card-body">
                     <div class="row">
-                        <!-- Mode d'exposition -->
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Mode d'exposition</label>
-                            <select class="form-select camera-setting" data-setting="exposureprogram">
-                                <option value="">Chargement...</option>
-                            </select>
-                        </div>
-                        
                         <!-- Ouverture -->
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Ouverture (f/)</label>
