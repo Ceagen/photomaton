@@ -508,9 +508,6 @@ input[type="file"] {
     color: #a71d2a;
 }
 
-
-
-
 /* LE DESGIN POUR LE LOGIN ICI */
 .login-body {
             background: #f8f9fa;
@@ -786,20 +783,6 @@ input[type="file"] {
 }
 @keyframes pulse-status { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* LE STYLE POUR L'INDEX EST ICI */
  
         /* 1. Variables et Setup */
@@ -915,3 +898,10 @@ input[type="file"] {
             animation: fadeInUp 0.6s ease-out backwards;
         }
    
+table .btn-group.actionHolder {
+    display: flex;
+    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(2, 30px);
+    width: 35%;
+}

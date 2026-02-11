@@ -1,12 +1,7 @@
 import os
 import sys
-
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-
-
-
 from flask import Flask,render_template,url_for,redirect,send_file,request,redirect,jsonify,session, flash,send_from_directory,current_app
-
 import sqlite3
 from werkzeug.exceptions import abort
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -17,12 +12,16 @@ from pathlib import Path
 import base64
 from PIL import Image
 import io
-#from camera_controller import camera_controller
 from template import templates_bp
 import hashlib
 from base.ia import save_ia_image
 from werkzeug.utils import secure_filename
+import logging
 
+logging.basicConfig(level=logging.DEBUG)
+
+log = logging.getLogger('werkzeug')
+log.setLevel(logging.DEBUG)
 
 os.environ['OPENSSL_CONF'] = '/dev/null'
 
@@ -31,7 +30,7 @@ assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base'
 UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base', 'Uploads'))
 ALLOWED_EXTENSIONS = {'jpg', 'jpeg'}
 #Option pour activer les opérations relatives à l'appareil photo
-CAMERA = True
+CAMERA = False
 
 if CAMERA:
     from camera_controller import camera_controller
@@ -130,6 +129,7 @@ def index():
         photomatons = photomaton() or []
         raw_photos = all_photo() or []
         config = all_configuration() or []
+        formats = getAllFormat() or []
     except Exception as e:
         print(f"Erreur lors de la récupération des données : {e}")
         photomatons, raw_photos, config = [], [], []
@@ -159,15 +159,7 @@ def index():
 
     pm_data = photomatons if photomatons else {'Nom': 'Non configuré', 'nbPhotoLeft': 0}
 
-    print("RAW_PHOTOS =", raw_photos)
-
-
-    return render_template('index.html', 
-                           photo=processed_photos,
-                           photomatons = photomatons,
-                           photomaton=pm_data,
-                           config=config, 
-                           name=name)
+    return render_template('index.html', photo=processed_photos,photomatons = photomatons,photomaton=pm_data,config=config, name=name, formats=formats)
 
 @app.route('/admin/utilisateurs',  methods=['GET','POST'])
 @admin_required
@@ -178,8 +170,6 @@ def liste_utilisateurs():
         pwd = request.form.get('password')
         roles =request.form.get('roles')
         confirmer_mdp =request.form.get('confirmer_mdp')
-
-
 
         if pwd!=confirmer_mdp:
             flash("les deux mot de passe ne sont pas identique")
@@ -278,9 +268,6 @@ def serve_image(photo_id, folder_name, filename):
     directory = os.path.join(base_path, 'captures', folder_name)
     return send_from_directory(directory, filename)
 
-
-
-
 @app.route('/printer/<int:photo_id>', methods = ['GET','POST'])
 @admin_required
 def printer(photo_id):
@@ -288,8 +275,6 @@ def printer(photo_id):
     Format = get_format(photo_id)
     printer = print_image(repertoire,Format)
     return "Printing started", 200
-
-
 
 @app.route('/add', methods=['GET', 'POST'])
 @admin_required
@@ -350,7 +335,6 @@ def deleteDesign(designs_id):
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
-
 
 @app.route('/admin/delete_user/<int:user_id>')
 #@admin_required
@@ -425,6 +409,14 @@ def changePrinterStatus():
 
     return jsonify({"success": True})
 
+@app.route('/changeIndexFormat', methods=['POST'])
+def changeIndexFormat():
+    data = request.get_json(silent=True)
+
+    updateFormatPageIndex(data['newDefautIndex'])
+
+    return jsonify({"succes": True})
+
 #### <CAMERA ####
 if CAMERA:
     @app.route('/get_camera_settings')
@@ -447,7 +439,6 @@ if CAMERA:
         if result.get('success'):
             result['url'] = url_for('uploaded_file', filename=result['filename'])
         return jsonify(result)
-    
 
     @app.route('/start_photomaton', methods=['POST'])
     @admin_required
@@ -475,11 +466,6 @@ if CAMERA:
                 'success': False, 
                 'error': f'Erreur: {str(e)}'
             })
-        
-
-
-
-
 
 @app.route('/prompt')
 def prompt():
@@ -507,9 +493,6 @@ def prompt():
         poses=poses
     )
 
-
-
-
 @app.route('/prompt/<int:prompt_id>/edit', methods=['GET', 'POST'])
 def modifier_prompt(prompt_id):
 
@@ -518,8 +501,6 @@ def modifier_prompt(prompt_id):
     connexion.row_factory = sqlite3.Row
 
     curseur = connexion.cursor()
-
-
 
     if request.method =="POST":
 
@@ -534,25 +515,17 @@ def modifier_prompt(prompt_id):
 
         })
 
-
         connexion.commit()
         connexion.close()
 
-
         return redirect(url_for('prompt'))
     
-
-
-
-
-
 
     #sinon on fait juste un affichage normal si il ne soumet pas de modification
 
     curseur.execute("SELECT * FROM PROMPT WHERE ID=:id", {"id":prompt_id})
 
     prompt= curseur.fetchone()
-
 
     ##liste de suggestion des positive
 
@@ -563,21 +536,14 @@ def modifier_prompt(prompt_id):
 
     positive_suggestion =[row["positive"] for row in rows_positive]
                
-
-
     #liste de suggestion des negative
 
     curseur.execute("""SELECT DISTINCT negative FROM PROMPT WHERE
                     negative IS NOT NULL AND negative!='' """)
 
-
     rows_negative=curseur.fetchall()
 
     negative_suggestion= [row["negative"] for row in rows_negative]
-
-
-
-
 
     connexion.close()
     return render_template("modifier_prompt.html", prompt=prompt , positive_suggestion=positive_suggestion , negative_suggestion=negative_suggestion)
@@ -585,9 +551,7 @@ def modifier_prompt(prompt_id):
 
 @app.route('/prompt/<int:prompt_id>/test', methods=['GET','POST'])
 def utiliser_prompt(prompt_id):
-    db_path = os.path.join(base_path, "booth.db")
-    connexion = sqlite3.connect(db_path)
-    connexion.row_factory = sqlite3.Row
+    connexion = get_db_connection()
     curseur = connexion.cursor()
 
     # SAUVEGARDE : Si on vient du formulaire de modification, on enregistre d'abord
@@ -650,22 +614,12 @@ def utiliser_prompt(prompt_id):
         nom_image=nom_image
     )
 
-
-
-
 @app.route("/ia/<path:nom_image>")
 def image_ia(nom_image):
     return send_from_directory(
         os.path.join(base_path, "ia_images"),
         nom_image
     )
-
-
-
-
-
-
-
 
 @app.route('/prompt/<int:prompt_id>/pose', methods=['POST'])
 def enregistrer_pose(prompt_id):
@@ -680,7 +634,5 @@ def enregistrer_pose(prompt_id):
     # On renvoie une réponse JSON (pas de redirection)
     return jsonify({"success": True})
 
-
-
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(debug=True)
