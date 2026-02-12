@@ -313,6 +313,7 @@ def refreshConfig(config: Config, FORMAT):
 
     config.idconfig = activeRow[0]
     config.price = activeRow[1]
+    print(config.price)
     config.bkpimg = bool(activeRow[2])
     config.bkp_path = activeRow[3]
     config.ia = bool(activeRow[4])

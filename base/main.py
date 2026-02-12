@@ -657,16 +657,16 @@ def process_mdb_events():
 def coin_interrupt(channel):
     global COINS, COINS_MULTI, START, WAITFORSTART, TM1637, NBPIECES, MODE_PAIEMENT
 
-    COINS = COINS - COINS_MULTI
-    NBPIECES = NBPIECES +1
-    if COINS <= 0 and not WAITFORSTART:
+    #COINS = COINS - COINS_MULTI
+    #NBPIECES = NBPIECES +1
+    #if COINS <= 0 and not WAITFORSTART:
         #GPIO.remove_event_detect(COIN_PIN)
         #GPIO.remove_event_detect(CB_PIN)
-        WAITFORSTART = True
-        COINS = 0
-        MODE_PAIEMENT = "ESPECES"
-        logging.info("COINS")
-        logging.info(NBPIECES)
+        #WAITFORSTART = True
+        #COINS = 0
+        #MODE_PAIEMENT = "ESPECES"
+        #logging.info("COINS")
+        #logging.info(NBPIECES)
         #GPIO.add_event_detect(START_PIN, GPIO.RISING, callback=start_interrupt)
     
         
@@ -1020,7 +1020,7 @@ def main():
             if WAITFORSTART and not START:
                 if CONFIG.keypad:
                     checkKeypad()
-                if CONFIG.ia:
+                if CONFIG.lcd:
                     refreshFormatScreen()
 
             # refresh strips
