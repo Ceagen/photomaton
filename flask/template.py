@@ -188,10 +188,11 @@ def saveTemplate():
 
 @templates_bp.route('/update_template', methods=['GET','POST'])
 def update_template():
-    data = request.get_json(silent=True)
-    design = data.get('design', {})
+    data = request.get_json()
     if not data:
         return jsonify(error="Invalid JSON"), 400
+    
+    design = data.get('design', {})
 
     design_id = data['design']['id']
     existing_layers = data.get("existingLayers",[])

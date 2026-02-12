@@ -466,7 +466,7 @@ def get_all_configuration_from_id(configuration_id):
     finally:
         conn.close()
 
-def updateConfig(a, b, c, d, e, f, g, h,i, ID):
+def updateConfig(bDefault, Bkpimg, BkpPath, dtDebut, dtFin, IA, bChoixDesign, NomConfig,Prix, ID):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
@@ -475,7 +475,7 @@ def updateConfig(a, b, c, d, e, f, g, h,i, ID):
             SET bDefault = ?, Bkpimg = ?, BkpPath = ?, dtDebut = strftime('%Y-%m-%d %H:%M:%S',?), dtFin = strftime('%Y-%m-%d %H:%M:%S',?),
                 IA = ?, bChoixDesign = ?, NomConfig = ?, Prix= ?
             WHERE ID = ?;
-        """, (a, b, c, d, e, f, g, h, i, ID))
+        """, (bDefault, Bkpimg, BkpPath, dtDebut, dtFin, IA, bChoixDesign, NomConfig, Prix, ID))
         conn.commit()
         update_dateMAJ()
     except Exception as e:
@@ -1027,5 +1027,55 @@ def getAllPrompts():
         return cursor.fetchall()
     except Exception as e:
         print(f"Il y a eu une erreur (getAllPrompts): {e}")
+    finally:
+        conn.close()
+
+def updatePrompt(positive,negative,prompt_id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(""" UPDATE PROMPT SET positive = :pos, negative=:neg WHERE ID=:id""" , {
+            "pos":positive,
+            "neg": negative,
+            "id":prompt_id})
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        print(f"Il y a eu une erreur (updatePrompt): {e}")
+    finally:
+        conn.close()
+
+def getPromptFromId(prompt_id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT * FROM PROMPT WHERE ID=:id", {"id":prompt_id})
+        return cursor.fetchone()
+    except Exception as e:
+        print(f"Il y a eu une erreur (getPromptFromId): {e}")
+    finally:
+        conn.close()
+
+def getPromptPositiveNotNull():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""SELECT DISTINCT positive FROM PROMPT
+        WHERE positive IS NOT NULL AND positive!='' """)
+        return cursor.fetchall()
+    except Exception as e:
+        print(f"Il y a eu une erreur (getPromptPositiveNotNull): {e}")
+    finally:
+        conn.close()
+
+def getPromptNegativeNotNull():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""SELECT DISTINCT negative FROM PROMPT WHERE
+        negative IS NOT NULL AND negative!='' """)
+        return cursor.fetchall()
+    except Exception as e:
+        print(f"Il y a eu une erreur (getPromptNegativeNotNull): {e}")
     finally:
         conn.close()

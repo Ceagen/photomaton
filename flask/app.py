@@ -37,7 +37,7 @@ assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base'
 UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base', 'Uploads'))
 ALLOWED_EXTENSIONS = {'jpg', 'jpeg'}
 #Option pour activer les opérations relatives à l'appareil photo
-CAMERA = True
+CAMERA = False
 
 if CAMERA:
     from camera_controller import camera_controller
@@ -294,7 +294,7 @@ def edit_configuration(config_id):
             
         # It's a form submission
         form = request.form
-        action = update(form.get('checkBdefault'),form.get('Bkpimg'), form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'], config_id)
+        action = updateConfig(form.get('checkBdefault'),form.get('Bkpimg'), form['BkpPath'], form['dtDebut'], form['dtFin'], form['nbPOSES'], form.get('IA'), form.get('bChoixDesign'), form['NomConfig'], config_id)
         if action:
             action()
         if form.get('checkBdefault') == '1':
@@ -471,8 +471,6 @@ if CAMERA:
 def prompt():
     prompts = getAllPrompts()
 
-    connexion.close()
-
     # MAINTENANT seulement on peut créer poses
     poses = {
         p["ID"]: int(session.get(f"pose_prompt_{p['ID']}", 0))
@@ -482,83 +480,47 @@ def prompt():
     return render_template(
         "prompt.html",
         prompts=prompts,
-        poses=poses
+        poses=poses,
+        name = name
     )
 
 @app.route('/prompt/<int:prompt_id>/edit', methods=['GET', 'POST'])
 def modifier_prompt(prompt_id):
-
-    db_path= os.path.join(base_path , "booth.db")
-    connexion= sqlite3.connect(db_path)
-    connexion.row_factory = sqlite3.Row
-
-    curseur = connexion.cursor()
-
     if request.method =="POST":
 
         positive = request.form.get("positive")
         negative = request.form.get("negative")
 
-
-        curseur.execute(""" UPDATE PROMPT SET positive = :pos, negative=:neg WHERE ID=:id""" , {
-            "pos":positive,
-            "neg": negative,
-            "id":prompt_id
-
-        })
-
-        connexion.commit()
-        connexion.close()
+        updatePrompt(positive,negative,prompt_id)
 
         return redirect(url_for('prompt'))
     
-
     #sinon on fait juste un affichage normal si il ne soumet pas de modification
-
-    curseur.execute("SELECT * FROM PROMPT WHERE ID=:id", {"id":prompt_id})
-
-    prompt= curseur.fetchone()
+    prompt= getPromptFromId(prompt_id)
 
     ##liste de suggestion des positive
-
-    curseur.execute("""SELECT DISTINCT positive FROM PROMPT
-    WHERE positive IS NOT NULL AND positive!='' """)
-
-    rows_positive=curseur.fetchall()
+    rows_positive = getPromptPositiveNotNull()
 
     positive_suggestion =[row["positive"] for row in rows_positive]
                
     #liste de suggestion des negative
-
-    curseur.execute("""SELECT DISTINCT negative FROM PROMPT WHERE
-                    negative IS NOT NULL AND negative!='' """)
-
-    rows_negative=curseur.fetchall()
+    rows_negative = getPromptNegativeNotNull()
 
     negative_suggestion= [row["negative"] for row in rows_negative]
-
-    connexion.close()
-    return render_template("modifier_prompt.html", prompt=prompt , positive_suggestion=positive_suggestion , negative_suggestion=negative_suggestion)
+    return render_template("modifier_prompt.html", prompt=prompt , positive_suggestion=positive_suggestion , negative_suggestion=negative_suggestion, name = name)
 
 
 @app.route('/prompt/<int:prompt_id>/test', methods=['GET','POST'])
 def utiliser_prompt(prompt_id):
-    connexion = get_db_connection()
-    curseur = connexion.cursor()
-
     # SAUVEGARDE : Si on vient du formulaire de modification, on enregistre d'abord
     if request.method == "POST":
         positive = request.form.get("positive")
         negative = request.form.get("negative")
         # On met à jour la BDD avec les textes saisis dans le textarea
-        curseur.execute("UPDATE PROMPT SET positive = ?, negative = ? WHERE ID = ?", 
-                       (positive, negative, prompt_id))
-        connexion.commit()
+        updatePrompt(positive,negative,prompt_id)
 
     # On récupère le prompt mis à jour
-    curseur.execute("SELECT * FROM PROMPT WHERE ID = ?", (prompt_id,))
-    prompt = curseur.fetchone()
-    connexion.close()
+    prompt = getPromptFromId(prompt_id)
 
     if not prompt:
         flash("Prompt introuvable", "danger")
@@ -603,7 +565,8 @@ def utiliser_prompt(prompt_id):
         "prompt_test.html",
         prompt=prompt,
         analyse=analyse,
-        nom_image=nom_image
+        nom_image=nom_image,
+        name = name
     )
 
 @app.route("/ia/<path:nom_image>")
