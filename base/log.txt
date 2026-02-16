@@ -767,3 +767,297 @@ NameError: name 'connexion' is not defined
 2026-02-12 12:32:35 INFO 127.0.0.1 - - [12/Feb/2026 12:32:35] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
 2026-02-12 12:32:35 INFO 127.0.0.1 - - [12/Feb/2026 12:32:35] "[36mGET /static/js/prompt.js HTTP/1.1[0m" 304 -
 2026-02-12 12:32:35 INFO 127.0.0.1 - - [12/Feb/2026 12:32:35] "[36mGET /static/img/Minute-Papillons-2-150x150.png HTTP/1.1[0m" 304 -
+2026-02-13 10:04:02 DEBUG Starting new HTTP connection (1): uncanny.taild9b38.ts.net:7860
+2026-02-13 10:04:02 DEBUG http://uncanny.taild9b38.ts.net:7860 "GET /sdapi/v1/scripts HTTP/1.1" 200 537
+2026-02-13 10:04:02 INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-02-13 10:04:02 INFO [33mPress CTRL+C to quit[0m
+2026-02-13 10:05:28 INFO 127.0.0.1 - - [13/Feb/2026 10:05:28] "GET /prompt HTTP/1.1" 200 -
+2026-02-13 10:05:31 INFO 127.0.0.1 - - [13/Feb/2026 10:05:31] "[32mGET / HTTP/1.1[0m" 302 -
+2026-02-13 10:05:31 INFO 127.0.0.1 - - [13/Feb/2026 10:05:31] "GET /Authentification HTTP/1.1" 200 -
+2026-02-13 10:05:39 INFO 127.0.0.1 - - [13/Feb/2026 10:05:39] "[32mPOST /Authentification HTTP/1.1[0m" 302 -
+2026-02-13 10:05:39 INFO 127.0.0.1 - - [13/Feb/2026 10:05:39] "GET / HTTP/1.1" 200 -
+2026-02-13 10:05:40 INFO 127.0.0.1 - - [13/Feb/2026 10:05:40] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:05:40 INFO 127.0.0.1 - - [13/Feb/2026 10:05:40] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:05:40 INFO 127.0.0.1 - - [13/Feb/2026 10:05:40] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:05:40 INFO 127.0.0.1 - - [13/Feb/2026 10:05:40] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:05:40 INFO 127.0.0.1 - - [13/Feb/2026 10:05:40] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:05:40 INFO 127.0.0.1 - - [13/Feb/2026 10:05:40] "[33mGET /get_camera_settings HTTP/1.1[0m" 404 -
+2026-02-13 10:05:58 INFO 127.0.0.1 - - [13/Feb/2026 10:05:58] "POST /changeIndexFormat HTTP/1.1" 200 -
+2026-02-13 10:06:00 INFO 127.0.0.1 - - [13/Feb/2026 10:06:00] "GET / HTTP/1.1" 200 -
+2026-02-13 10:06:00 INFO 127.0.0.1 - - [13/Feb/2026 10:06:00] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:06:00 INFO 127.0.0.1 - - [13/Feb/2026 10:06:00] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:06:01 INFO 127.0.0.1 - - [13/Feb/2026 10:06:01] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:06:01 INFO 127.0.0.1 - - [13/Feb/2026 10:06:01] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:06:01 INFO 127.0.0.1 - - [13/Feb/2026 10:06:01] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:06:01 INFO 127.0.0.1 - - [13/Feb/2026 10:06:01] "[33mGET /get_camera_settings HTTP/1.1[0m" 404 -
+2026-02-13 10:06:01 INFO 127.0.0.1 - - [13/Feb/2026 10:06:01] "[36mGET /static/img/Minute-Papillons-2-150x150.png HTTP/1.1[0m" 304 -
+2026-02-13 10:07:04 INFO 127.0.0.1 - - [13/Feb/2026 10:07:04] "GET /add HTTP/1.1" 200 -
+2026-02-13 10:07:04 INFO 127.0.0.1 - - [13/Feb/2026 10:07:04] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:07:04 INFO 127.0.0.1 - - [13/Feb/2026 10:07:04] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:04 INFO 127.0.0.1 - - [13/Feb/2026 10:07:04] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:04 INFO 127.0.0.1 - - [13/Feb/2026 10:07:04] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:04 INFO 127.0.0.1 - - [13/Feb/2026 10:07:04] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:08 INFO 127.0.0.1 - - [13/Feb/2026 10:07:08] "GET / HTTP/1.1" 200 -
+2026-02-13 10:07:08 INFO 127.0.0.1 - - [13/Feb/2026 10:07:08] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:07:08 INFO 127.0.0.1 - - [13/Feb/2026 10:07:08] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:08 INFO 127.0.0.1 - - [13/Feb/2026 10:07:08] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:08 INFO 127.0.0.1 - - [13/Feb/2026 10:07:08] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:08 INFO 127.0.0.1 - - [13/Feb/2026 10:07:08] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:08 INFO 127.0.0.1 - - [13/Feb/2026 10:07:08] "[33mGET /get_camera_settings HTTP/1.1[0m" 404 -
+2026-02-13 10:07:11 INFO 127.0.0.1 - - [13/Feb/2026 10:07:11] "GET /1/edit_configuration HTTP/1.1" 200 -
+2026-02-13 10:07:11 INFO 127.0.0.1 - - [13/Feb/2026 10:07:11] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:07:11 INFO 127.0.0.1 - - [13/Feb/2026 10:07:11] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:11 INFO 127.0.0.1 - - [13/Feb/2026 10:07:11] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:11 INFO 127.0.0.1 - - [13/Feb/2026 10:07:11] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:11 INFO 127.0.0.1 - - [13/Feb/2026 10:07:11] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:15 INFO 127.0.0.1 - - [13/Feb/2026 10:07:15] "GET /1/editeur_templates/126 HTTP/1.1" 200 -
+2026-02-13 10:07:15 INFO 127.0.0.1 - - [13/Feb/2026 10:07:15] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:07:15 INFO 127.0.0.1 - - [13/Feb/2026 10:07:15] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:15 INFO 127.0.0.1 - - [13/Feb/2026 10:07:15] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:15 INFO 127.0.0.1 - - [13/Feb/2026 10:07:15] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:15 INFO 127.0.0.1 - - [13/Feb/2026 10:07:15] "[36mGET /static/css/template.css HTTP/1.1[0m" 304 -
+2026-02-13 10:07:15 INFO 127.0.0.1 - - [13/Feb/2026 10:07:15] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:15 INFO 127.0.0.1 - - [13/Feb/2026 10:07:15] "GET /api/template-slots/Polaroid HTTP/1.1" 200 -
+2026-02-13 10:07:24 INFO 127.0.0.1 - - [13/Feb/2026 10:07:24] "POST /update_template HTTP/1.1" 200 -
+2026-02-13 10:07:24 INFO 127.0.0.1 - - [13/Feb/2026 10:07:24] "[32mPOST /1/editeur_templates/126 HTTP/1.1[0m" 302 -
+2026-02-13 10:07:24 INFO 127.0.0.1 - - [13/Feb/2026 10:07:24] "GET /1/editeur_templates/126 HTTP/1.1" 200 -
+2026-02-13 10:07:24 INFO 127.0.0.1 - - [13/Feb/2026 10:07:24] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:24 INFO 127.0.0.1 - - [13/Feb/2026 10:07:24] "[36mGET /static/css/template.css HTTP/1.1[0m" 304 -
+2026-02-13 10:07:24 INFO 127.0.0.1 - - [13/Feb/2026 10:07:24] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:24 INFO 127.0.0.1 - - [13/Feb/2026 10:07:24] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:07:24 INFO 127.0.0.1 - - [13/Feb/2026 10:07:24] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:24 INFO 127.0.0.1 - - [13/Feb/2026 10:07:24] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:24 INFO 127.0.0.1 - - [13/Feb/2026 10:07:24] "GET /api/template-slots/Polaroid HTTP/1.1" 200 -
+2026-02-13 10:07:27 INFO 127.0.0.1 - - [13/Feb/2026 10:07:27] "GET /1/editeur_templates/126 HTTP/1.1" 200 -
+2026-02-13 10:07:27 INFO 127.0.0.1 - - [13/Feb/2026 10:07:27] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:07:27 INFO 127.0.0.1 - - [13/Feb/2026 10:07:27] "[36mGET /static/css/template.css HTTP/1.1[0m" 304 -
+2026-02-13 10:07:27 INFO 127.0.0.1 - - [13/Feb/2026 10:07:27] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:27 INFO 127.0.0.1 - - [13/Feb/2026 10:07:27] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:27 INFO 127.0.0.1 - - [13/Feb/2026 10:07:27] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:27 INFO 127.0.0.1 - - [13/Feb/2026 10:07:27] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:27 INFO 127.0.0.1 - - [13/Feb/2026 10:07:27] "[36mGET /static/img/Minute-Papillons-2-150x150.png HTTP/1.1[0m" 304 -
+2026-02-13 10:07:27 INFO 127.0.0.1 - - [13/Feb/2026 10:07:27] "GET /api/template-slots/Polaroid HTTP/1.1" 200 -
+2026-02-13 10:07:43 INFO 127.0.0.1 - - [13/Feb/2026 10:07:43] "GET /1/edit_configuration HTTP/1.1" 200 -
+2026-02-13 10:07:43 INFO 127.0.0.1 - - [13/Feb/2026 10:07:43] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:07:43 INFO 127.0.0.1 - - [13/Feb/2026 10:07:43] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:43 INFO 127.0.0.1 - - [13/Feb/2026 10:07:43] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:43 INFO 127.0.0.1 - - [13/Feb/2026 10:07:43] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:43 INFO 127.0.0.1 - - [13/Feb/2026 10:07:43] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:47 INFO 127.0.0.1 - - [13/Feb/2026 10:07:47] "GET /1/editeur_templates HTTP/1.1" 200 -
+2026-02-13 10:07:47 INFO 127.0.0.1 - - [13/Feb/2026 10:07:47] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:07:47 INFO 127.0.0.1 - - [13/Feb/2026 10:07:47] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:47 INFO 127.0.0.1 - - [13/Feb/2026 10:07:47] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:47 INFO 127.0.0.1 - - [13/Feb/2026 10:07:47] "[36mGET /static/js/create_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:47 INFO 127.0.0.1 - - [13/Feb/2026 10:07:47] "[36mGET /static/css/template.css HTTP/1.1[0m" 304 -
+2026-02-13 10:07:47 INFO 127.0.0.1 - - [13/Feb/2026 10:07:47] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:07:48 INFO 127.0.0.1 - - [13/Feb/2026 10:07:48] "GET /api/template-slots/2xPortrait HTTP/1.1" 200 -
+2026-02-13 10:08:00 INFO 127.0.0.1 - - [13/Feb/2026 10:08:00] "GET / HTTP/1.1" 200 -
+2026-02-13 10:08:00 INFO 127.0.0.1 - - [13/Feb/2026 10:08:00] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:08:00 INFO 127.0.0.1 - - [13/Feb/2026 10:08:00] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:08:00 INFO 127.0.0.1 - - [13/Feb/2026 10:08:00] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:08:00 INFO 127.0.0.1 - - [13/Feb/2026 10:08:00] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:08:00 INFO 127.0.0.1 - - [13/Feb/2026 10:08:00] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:08:00 INFO 127.0.0.1 - - [13/Feb/2026 10:08:00] "[33mGET /get_camera_settings HTTP/1.1[0m" 404 -
+2026-02-13 10:11:42 INFO 127.0.0.1 - - [13/Feb/2026 10:11:42] "GET /1/edit_configuration HTTP/1.1" 200 -
+2026-02-13 10:11:42 INFO 127.0.0.1 - - [13/Feb/2026 10:11:42] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:11:42 INFO 127.0.0.1 - - [13/Feb/2026 10:11:42] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:11:42 INFO 127.0.0.1 - - [13/Feb/2026 10:11:42] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:11:42 INFO 127.0.0.1 - - [13/Feb/2026 10:11:42] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:11:42 INFO 127.0.0.1 - - [13/Feb/2026 10:11:42] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:11:45 INFO 127.0.0.1 - - [13/Feb/2026 10:11:45] "GET /1/editeur_templates/94 HTTP/1.1" 200 -
+2026-02-13 10:11:45 INFO 127.0.0.1 - - [13/Feb/2026 10:11:45] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:11:45 INFO 127.0.0.1 - - [13/Feb/2026 10:11:45] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:11:45 INFO 127.0.0.1 - - [13/Feb/2026 10:11:45] "[36mGET /static/css/template.css HTTP/1.1[0m" 304 -
+2026-02-13 10:11:45 INFO 127.0.0.1 - - [13/Feb/2026 10:11:45] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:11:45 INFO 127.0.0.1 - - [13/Feb/2026 10:11:45] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:11:45 INFO 127.0.0.1 - - [13/Feb/2026 10:11:45] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:11:45 INFO 127.0.0.1 - - [13/Feb/2026 10:11:45] "GET /api/template-slots/10x15Paysage HTTP/1.1" 200 -
+2026-02-13 10:15:12 INFO 127.0.0.1 - - [13/Feb/2026 10:15:12] "GET /1/edit_configuration HTTP/1.1" 200 -
+2026-02-13 10:15:12 INFO 127.0.0.1 - - [13/Feb/2026 10:15:12] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:15:12 INFO 127.0.0.1 - - [13/Feb/2026 10:15:12] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:15:12 INFO 127.0.0.1 - - [13/Feb/2026 10:15:12] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:15:12 INFO 127.0.0.1 - - [13/Feb/2026 10:15:12] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:15:12 INFO 127.0.0.1 - - [13/Feb/2026 10:15:12] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:15:19 INFO 127.0.0.1 - - [13/Feb/2026 10:15:19] "GET / HTTP/1.1" 200 -
+2026-02-13 10:15:19 INFO 127.0.0.1 - - [13/Feb/2026 10:15:19] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:15:19 INFO 127.0.0.1 - - [13/Feb/2026 10:15:19] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:15:19 INFO 127.0.0.1 - - [13/Feb/2026 10:15:19] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:15:19 INFO 127.0.0.1 - - [13/Feb/2026 10:15:19] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:15:19 INFO 127.0.0.1 - - [13/Feb/2026 10:15:19] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:15:19 INFO 127.0.0.1 - - [13/Feb/2026 10:15:19] "[33mGET /get_camera_settings HTTP/1.1[0m" 404 -
+2026-02-13 10:18:21 INFO 127.0.0.1 - - [13/Feb/2026 10:18:21] "GET /12/edit_configuration HTTP/1.1" 200 -
+2026-02-13 10:18:21 INFO 127.0.0.1 - - [13/Feb/2026 10:18:21] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:18:21 INFO 127.0.0.1 - - [13/Feb/2026 10:18:21] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:21 INFO 127.0.0.1 - - [13/Feb/2026 10:18:21] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:21 INFO 127.0.0.1 - - [13/Feb/2026 10:18:21] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:21 INFO 127.0.0.1 - - [13/Feb/2026 10:18:21] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:24 INFO 127.0.0.1 - - [13/Feb/2026 10:18:24] "GET /12/editeur_templates/129 HTTP/1.1" 200 -
+2026-02-13 10:18:24 INFO 127.0.0.1 - - [13/Feb/2026 10:18:24] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:18:24 INFO 127.0.0.1 - - [13/Feb/2026 10:18:24] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:24 INFO 127.0.0.1 - - [13/Feb/2026 10:18:24] "[36mGET /static/css/template.css HTTP/1.1[0m" 304 -
+2026-02-13 10:18:24 INFO 127.0.0.1 - - [13/Feb/2026 10:18:24] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:24 INFO 127.0.0.1 - - [13/Feb/2026 10:18:24] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:24 INFO 127.0.0.1 - - [13/Feb/2026 10:18:24] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:25 INFO 127.0.0.1 - - [13/Feb/2026 10:18:25] "GET /api/template-slots/2xPaysage HTTP/1.1" 200 -
+2026-02-13 10:18:31 INFO 127.0.0.1 - - [13/Feb/2026 10:18:31] "GET /12/edit_configuration HTTP/1.1" 200 -
+2026-02-13 10:18:31 INFO 127.0.0.1 - - [13/Feb/2026 10:18:31] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:18:31 INFO 127.0.0.1 - - [13/Feb/2026 10:18:31] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:31 INFO 127.0.0.1 - - [13/Feb/2026 10:18:31] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:31 INFO 127.0.0.1 - - [13/Feb/2026 10:18:31] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:31 INFO 127.0.0.1 - - [13/Feb/2026 10:18:31] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:33 INFO 127.0.0.1 - - [13/Feb/2026 10:18:33] "GET /12/editeur_templates HTTP/1.1" 200 -
+2026-02-13 10:18:33 INFO 127.0.0.1 - - [13/Feb/2026 10:18:33] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:18:33 INFO 127.0.0.1 - - [13/Feb/2026 10:18:33] "[36mGET /static/css/template.css HTTP/1.1[0m" 304 -
+2026-02-13 10:18:33 INFO 127.0.0.1 - - [13/Feb/2026 10:18:33] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:33 INFO 127.0.0.1 - - [13/Feb/2026 10:18:33] "[36mGET /static/js/create_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:33 INFO 127.0.0.1 - - [13/Feb/2026 10:18:33] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:33 INFO 127.0.0.1 - - [13/Feb/2026 10:18:33] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:18:33 INFO 127.0.0.1 - - [13/Feb/2026 10:18:33] "GET /api/template-slots/2xPortrait HTTP/1.1" 200 -
+2026-02-13 10:22:04 INFO 127.0.0.1 - - [13/Feb/2026 10:22:04] "GET /api/template-slots/Polaroid HTTP/1.1" 200 -
+2026-02-13 10:22:11 INFO 127.0.0.1 - - [13/Feb/2026 10:22:11] "GET /api/template-slots/10x15PaysageNB HTTP/1.1" 200 -
+2026-02-13 10:22:18 INFO 127.0.0.1 - - [13/Feb/2026 10:22:18] "GET /api/template-slots/2xPortrait HTTP/1.1" 200 -
+2026-02-13 10:22:23 INFO 127.0.0.1 - - [13/Feb/2026 10:22:23] "GET /api/template-slots/10x15Paysage HTTP/1.1" 200 -
+2026-02-13 10:25:52 INFO 127.0.0.1 - - [13/Feb/2026 10:25:52] "GET /12/editeur_templates HTTP/1.1" 200 -
+2026-02-13 10:25:52 INFO 127.0.0.1 - - [13/Feb/2026 10:25:52] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:25:52 INFO 127.0.0.1 - - [13/Feb/2026 10:25:52] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:25:52 INFO 127.0.0.1 - - [13/Feb/2026 10:25:52] "[36mGET /static/css/template.css HTTP/1.1[0m" 304 -
+2026-02-13 10:25:52 INFO 127.0.0.1 - - [13/Feb/2026 10:25:52] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:25:52 INFO 127.0.0.1 - - [13/Feb/2026 10:25:52] "GET /static/js/create_templates.js HTTP/1.1" 200 -
+2026-02-13 10:25:52 INFO 127.0.0.1 - - [13/Feb/2026 10:25:52] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:25:52 INFO 127.0.0.1 - - [13/Feb/2026 10:25:52] "[36mGET /static/img/Minute-Papillons-2-150x150.png HTTP/1.1[0m" 304 -
+2026-02-13 10:25:52 INFO 127.0.0.1 - - [13/Feb/2026 10:25:52] "GET /api/template-slots/2xPortrait HTTP/1.1" 200 -
+2026-02-13 10:25:55 INFO 127.0.0.1 - - [13/Feb/2026 10:25:55] "GET /api/template-slots/10x15Paysage HTTP/1.1" 200 -
+2026-02-13 10:26:18 INFO 127.0.0.1 - - [13/Feb/2026 10:26:18] "GET /12/editeur_templates HTTP/1.1" 200 -
+2026-02-13 10:26:18 INFO 127.0.0.1 - - [13/Feb/2026 10:26:18] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:26:18 INFO 127.0.0.1 - - [13/Feb/2026 10:26:18] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:26:18 INFO 127.0.0.1 - - [13/Feb/2026 10:26:18] "[36mGET /static/css/template.css HTTP/1.1[0m" 304 -
+2026-02-13 10:26:18 INFO 127.0.0.1 - - [13/Feb/2026 10:26:18] "GET /static/js/create_templates.js HTTP/1.1" 200 -
+2026-02-13 10:26:18 INFO 127.0.0.1 - - [13/Feb/2026 10:26:18] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:26:18 INFO 127.0.0.1 - - [13/Feb/2026 10:26:18] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:26:18 INFO 127.0.0.1 - - [13/Feb/2026 10:26:18] "[36mGET /static/img/Minute-Papillons-2-150x150.png HTTP/1.1[0m" 304 -
+2026-02-13 10:26:18 INFO 127.0.0.1 - - [13/Feb/2026 10:26:18] "GET /api/template-slots/2xPortrait HTTP/1.1" 200 -
+2026-02-13 10:26:21 INFO 127.0.0.1 - - [13/Feb/2026 10:26:21] "GET /api/template-slots/10x15PaysageNB HTTP/1.1" 200 -
+2026-02-13 10:26:27 INFO 127.0.0.1 - - [13/Feb/2026 10:26:27] "GET /api/template-slots/2xPortrait HTTP/1.1" 200 -
+2026-02-13 10:26:43 INFO 127.0.0.1 - - [13/Feb/2026 10:26:43] "GET /api/template-slots/10x15Paysage HTTP/1.1" 200 -
+2026-02-13 10:26:46 INFO 127.0.0.1 - - [13/Feb/2026 10:26:46] "GET /api/template-slots/Polaroid HTTP/1.1" 200 -
+2026-02-13 10:26:49 INFO 127.0.0.1 - - [13/Feb/2026 10:26:49] "GET /api/template-slots/10x15PaysageNB HTTP/1.1" 200 -
+2026-02-13 10:39:29 INFO 127.0.0.1 - - [13/Feb/2026 10:39:29] "GET / HTTP/1.1" 200 -
+2026-02-13 10:39:29 INFO 127.0.0.1 - - [13/Feb/2026 10:39:29] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:39:29 INFO 127.0.0.1 - - [13/Feb/2026 10:39:29] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:39:29 INFO 127.0.0.1 - - [13/Feb/2026 10:39:29] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:39:29 INFO 127.0.0.1 - - [13/Feb/2026 10:39:29] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:39:29 INFO 127.0.0.1 - - [13/Feb/2026 10:39:29] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:39:30 INFO 127.0.0.1 - - [13/Feb/2026 10:39:30] "[33mGET /get_camera_settings HTTP/1.1[0m" 404 -
+2026-02-13 10:39:34 INFO 127.0.0.1 - - [13/Feb/2026 10:39:34] "GET /prompt HTTP/1.1" 200 -
+2026-02-13 10:39:34 INFO 127.0.0.1 - - [13/Feb/2026 10:39:34] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:39:34 INFO 127.0.0.1 - - [13/Feb/2026 10:39:34] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:39:34 INFO 127.0.0.1 - - [13/Feb/2026 10:39:34] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:39:34 INFO 127.0.0.1 - - [13/Feb/2026 10:39:34] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:39:34 INFO 127.0.0.1 - - [13/Feb/2026 10:39:34] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:39:34 INFO 127.0.0.1 - - [13/Feb/2026 10:39:34] "[36mGET /static/js/prompt.js HTTP/1.1[0m" 304 -
+2026-02-13 10:40:03 INFO 127.0.0.1 - - [13/Feb/2026 10:40:03] "GET /1/edit_configuration HTTP/1.1" 200 -
+2026-02-13 10:40:04 INFO 127.0.0.1 - - [13/Feb/2026 10:40:04] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:40:04 INFO 127.0.0.1 - - [13/Feb/2026 10:40:04] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:40:04 INFO 127.0.0.1 - - [13/Feb/2026 10:40:04] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:40:04 INFO 127.0.0.1 - - [13/Feb/2026 10:40:04] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:40:04 INFO 127.0.0.1 - - [13/Feb/2026 10:40:04] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:41:01 INFO 127.0.0.1 - - [13/Feb/2026 10:41:01] "GET / HTTP/1.1" 200 -
+2026-02-13 10:41:01 INFO 127.0.0.1 - - [13/Feb/2026 10:41:01] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:41:01 INFO 127.0.0.1 - - [13/Feb/2026 10:41:01] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:41:01 INFO 127.0.0.1 - - [13/Feb/2026 10:41:01] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:41:01 INFO 127.0.0.1 - - [13/Feb/2026 10:41:01] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:41:01 INFO 127.0.0.1 - - [13/Feb/2026 10:41:01] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 10:41:01 INFO 127.0.0.1 - - [13/Feb/2026 10:41:01] "[33mGET /get_camera_settings HTTP/1.1[0m" 404 -
+2026-02-13 10:41:04 INFO 127.0.0.1 - - [13/Feb/2026 10:41:04] "GET /add HTTP/1.1" 200 -
+2026-02-13 10:41:04 INFO 127.0.0.1 - - [13/Feb/2026 10:41:04] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 10:41:04 INFO 127.0.0.1 - - [13/Feb/2026 10:41:04] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 10:41:04 INFO 127.0.0.1 - - [13/Feb/2026 10:41:04] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 10:41:04 INFO 127.0.0.1 - - [13/Feb/2026 10:41:04] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 10:41:04 INFO 127.0.0.1 - - [13/Feb/2026 10:41:04] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 11:05:34 INFO 127.0.0.1 - - [13/Feb/2026 11:05:34] "GET / HTTP/1.1" 200 -
+2026-02-13 11:05:34 INFO 127.0.0.1 - - [13/Feb/2026 11:05:34] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 11:05:34 INFO 127.0.0.1 - - [13/Feb/2026 11:05:34] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 11:05:34 INFO 127.0.0.1 - - [13/Feb/2026 11:05:34] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 11:05:34 INFO 127.0.0.1 - - [13/Feb/2026 11:05:34] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 11:05:34 INFO 127.0.0.1 - - [13/Feb/2026 11:05:34] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 11:05:35 INFO 127.0.0.1 - - [13/Feb/2026 11:05:35] "[33mGET /get_camera_settings HTTP/1.1[0m" 404 -
+2026-02-13 11:05:57 INFO 127.0.0.1 - - [13/Feb/2026 11:05:57] "GET /prompt HTTP/1.1" 200 -
+2026-02-13 11:05:57 INFO 127.0.0.1 - - [13/Feb/2026 11:05:57] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 11:05:57 INFO 127.0.0.1 - - [13/Feb/2026 11:05:57] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 11:05:57 INFO 127.0.0.1 - - [13/Feb/2026 11:05:57] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 11:05:57 INFO 127.0.0.1 - - [13/Feb/2026 11:05:57] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 11:05:57 INFO 127.0.0.1 - - [13/Feb/2026 11:05:57] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 11:05:57 INFO 127.0.0.1 - - [13/Feb/2026 11:05:57] "[36mGET /static/js/prompt.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:01 INFO 127.0.0.1 - - [13/Feb/2026 11:06:01] "POST /prompt/1/pose HTTP/1.1" 200 -
+2026-02-13 11:06:03 INFO 127.0.0.1 - - [13/Feb/2026 11:06:03] "GET /prompt/1/edit HTTP/1.1" 200 -
+2026-02-13 11:06:03 INFO 127.0.0.1 - - [13/Feb/2026 11:06:03] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 11:06:03 INFO 127.0.0.1 - - [13/Feb/2026 11:06:03] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:03 INFO 127.0.0.1 - - [13/Feb/2026 11:06:03] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:03 INFO 127.0.0.1 - - [13/Feb/2026 11:06:03] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:03 INFO 127.0.0.1 - - [13/Feb/2026 11:06:03] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:03 INFO 127.0.0.1 - - [13/Feb/2026 11:06:03] "[36mGET /static/js/modifier_prompt.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:07 INFO 127.0.0.1 - - [13/Feb/2026 11:06:07] "POST /prompt/1/pose HTTP/1.1" 200 -
+2026-02-13 11:06:10 INFO 127.0.0.1 - - [13/Feb/2026 11:06:10] "POST /prompt/1/pose HTTP/1.1" 200 -
+2026-02-13 11:06:12 INFO 127.0.0.1 - - [13/Feb/2026 11:06:12] "GET /prompt/1/edit HTTP/1.1" 200 -
+2026-02-13 11:06:12 INFO 127.0.0.1 - - [13/Feb/2026 11:06:12] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 11:06:12 INFO 127.0.0.1 - - [13/Feb/2026 11:06:12] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:12 INFO 127.0.0.1 - - [13/Feb/2026 11:06:12] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:12 INFO 127.0.0.1 - - [13/Feb/2026 11:06:12] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:12 INFO 127.0.0.1 - - [13/Feb/2026 11:06:12] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:12 INFO 127.0.0.1 - - [13/Feb/2026 11:06:12] "[36mGET /static/js/modifier_prompt.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:14 ERROR An exception occurred while processing the image:
+2026-02-13 11:06:14 ERROR Traceback (most recent call last):
+  File "C:\Users\User\Documents\Photomaton\base\ia.py", line 37, in save_ia_image
+    with Image.open(source_image_path) as source:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Documents\Photomaton\flask\flask\Lib\site-packages\PIL\Image.py", line 3512, in open
+    fp = builtins.open(filename, "rb")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\User\\Documents\\Photomaton\\base\\ia_images\\4.jpg'
+
+2026-02-13 11:06:14 INFO 127.0.0.1 - - [13/Feb/2026 11:06:14] "POST /prompt/1/test HTTP/1.1" 200 -
+2026-02-13 11:06:14 INFO 127.0.0.1 - - [13/Feb/2026 11:06:14] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 11:06:14 INFO 127.0.0.1 - - [13/Feb/2026 11:06:14] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:14 INFO 127.0.0.1 - - [13/Feb/2026 11:06:14] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:14 INFO 127.0.0.1 - - [13/Feb/2026 11:06:14] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:14 INFO 127.0.0.1 - - [13/Feb/2026 11:06:14] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:14 INFO 127.0.0.1 - - [13/Feb/2026 11:06:14] "[36mGET /ia/Disco_wonderland.ia.jpg HTTP/1.1[0m" 304 -
+2026-02-13 11:06:30 INFO 127.0.0.1 - - [13/Feb/2026 11:06:30] "POST /prompt/1/pose HTTP/1.1" 200 -
+2026-02-13 11:06:45 INFO 127.0.0.1 - - [13/Feb/2026 11:06:45] "POST /prompt/29/pose HTTP/1.1" 200 -
+2026-02-13 11:06:47 INFO 127.0.0.1 - - [13/Feb/2026 11:06:47] "GET /prompt/29/edit HTTP/1.1" 200 -
+2026-02-13 11:06:47 INFO 127.0.0.1 - - [13/Feb/2026 11:06:47] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 11:06:47 INFO 127.0.0.1 - - [13/Feb/2026 11:06:47] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:47 INFO 127.0.0.1 - - [13/Feb/2026 11:06:47] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:47 INFO 127.0.0.1 - - [13/Feb/2026 11:06:47] "[36mGET /static/js/modifier_prompt.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:47 INFO 127.0.0.1 - - [13/Feb/2026 11:06:47] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:47 INFO 127.0.0.1 - - [13/Feb/2026 11:06:47] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 11:06:54 INFO Lancement de la génetation d'image (txt2img)
+2026-02-13 11:06:54 DEBUG Resetting dropped connection: uncanny.taild9b38.ts.net
+2026-02-13 11:08:00 DEBUG http://uncanny.taild9b38.ts.net:7860 "POST /sdapi/v1/txt2img HTTP/1.1" 200 2657562
+2026-02-13 11:08:01 DEBUG STREAM b'IHDR' 16 13
+2026-02-13 11:08:01 DEBUG STREAM b'tEXt' 41 708
+2026-02-13 11:08:01 DEBUG STREAM b'IDAT' 761 65536
+2026-02-13 11:08:01 DEBUG STREAM b'IHDR' 16 13
+2026-02-13 11:08:01 DEBUG STREAM b'IDAT' 41 35056
+2026-02-13 11:08:01 INFO Génération terminer
+2026-02-13 11:08:01 INFO 3: 67.68123602867126 seconds ---
+2026-02-13 11:08:01 INFO Image resized and saved successfully: C:\Users\User\Documents\Photomaton\base\ia_images\Gundam.ia.jpg
+2026-02-13 11:08:01 INFO 127.0.0.1 - - [13/Feb/2026 11:08:01] "POST /prompt/29/test HTTP/1.1" 200 -
+2026-02-13 11:08:01 INFO 127.0.0.1 - - [13/Feb/2026 11:08:01] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 11:08:01 INFO 127.0.0.1 - - [13/Feb/2026 11:08:01] "GET /ia/Gundam.ia.jpg HTTP/1.1" 200 -
+2026-02-13 11:08:01 INFO 127.0.0.1 - - [13/Feb/2026 11:08:01] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 11:08:01 INFO 127.0.0.1 - - [13/Feb/2026 11:08:01] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 11:08:01 INFO 127.0.0.1 - - [13/Feb/2026 11:08:01] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 11:08:01 INFO 127.0.0.1 - - [13/Feb/2026 11:08:01] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 11:08:09 INFO 127.0.0.1 - - [13/Feb/2026 11:08:09] "GET / HTTP/1.1" 200 -
+2026-02-13 11:08:09 INFO 127.0.0.1 - - [13/Feb/2026 11:08:09] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-02-13 11:08:09 INFO 127.0.0.1 - - [13/Feb/2026 11:08:09] "[36mGET /static/js/edit_config.js HTTP/1.1[0m" 304 -
+2026-02-13 11:08:09 INFO 127.0.0.1 - - [13/Feb/2026 11:08:09] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+2026-02-13 11:08:09 INFO 127.0.0.1 - - [13/Feb/2026 11:08:09] "[36mGET /static/js/edit_templates.js HTTP/1.1[0m" 304 -
+2026-02-13 11:08:09 INFO 127.0.0.1 - - [13/Feb/2026 11:08:09] "[36mGET /static/js/camera-control.js HTTP/1.1[0m" 304 -
+2026-02-13 11:08:09 INFO 127.0.0.1 - - [13/Feb/2026 11:08:09] "[33mGET /get_camera_settings HTTP/1.1[0m" 404 -
+2026-02-16 10:07:26 DEBUG Starting new HTTP connection (1): uncanny.taild9b38.ts.net:7860
+2026-02-16 10:07:38 INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-02-16 10:07:38 INFO [33mPress CTRL+C to quit[0m

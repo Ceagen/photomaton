@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   formatSelect.addEventListener("change", (e) => {
 
     const hasContent = canvas.getObjects().some(
-      o => !o.isSlot && !o.isSlotImage
+      o => !o.isSlotElement && !o.isSlotImage
     );
 
     // Ask FIRST

@@ -797,8 +797,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
   const nbposes = document.getElementById('nbposes').value
   const editTemplate = document.getElementById('editTemplate')
-  editTemplate.addEventListener('click', async () => {
-
+  editTemplate.addEventListener('click', async (e) => {
+    e.preventDefault()
     let backgroundData = undefined;
     
     if (backgroundWasTouched) {
