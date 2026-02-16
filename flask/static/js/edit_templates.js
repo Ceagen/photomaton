@@ -1,14 +1,20 @@
 let selectedBackgroundImage = null
 <<<<<<< HEAD
+<<<<<<< HEAD
 let deletedLayerIds = [];
 let controlsInitialized = false;
 let backgroundWasTouched = false;
 =======
 <<<<<<< HEAD
 =======
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
+=======
 const imageControls = [];
 let deletedLayerIds = [];
 >>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
+<<<<<<< HEAD
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
+=======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 document.addEventListener('DOMContentLoaded', ()=>{
   const selectPhotoOption = document.querySelector(".selectPhotoButton")
@@ -252,6 +258,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
 =======
               isSlotElement: true,
 >>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
+<<<<<<< HEAD
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
+=======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
           });
           canvas.add(rect);
@@ -292,6 +301,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
 =======
                   isSlotElement: true,
 >>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
+<<<<<<< HEAD
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
+=======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
               });
 
@@ -325,11 +337,14 @@ document.addEventListener('DOMContentLoaded', ()=>{
 =======
               setTimeout(normalizeZOrder, 100);
 <<<<<<< HEAD
+<<<<<<< HEAD
               canvas.requestRenderAll();
             }, { crossOrigin: 'anonymous' }
           );
         });
 =======
+=======
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 >>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
               canvas.renderAll();
           }, { crossOrigin: 'anonymous' });
@@ -385,7 +400,11 @@ document.addEventListener('DOMContentLoaded', ()=>{
             isFromDB: false,
             layerId: null,
 <<<<<<< HEAD
+<<<<<<< HEAD
             lockRotation: true,
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
 >>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
@@ -407,10 +426,13 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   function linkImageControls(img, layerData = null) {
     let controlGroup;
 =======
 <<<<<<< HEAD
+=======
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
   function linkImageControls(img) {
     let controlGroup;
 
@@ -690,6 +712,9 @@ function linkImageControls(img, layerData = null) {
   imageControls.push(controlGroup);
 }
 >>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
+<<<<<<< HEAD
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
+=======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 
   document.getElementById('delete_image').addEventListener('mouseover', ()=>{
@@ -752,6 +777,7 @@ function linkImageControls(img, layerData = null) {
     canvas.hoverCursor = "default";
   });
 
+<<<<<<< HEAD
 <<<<<<< HEAD
   canvas.on('selection:created', syncControls);
   canvas.on('selection:updated', syncControls);
@@ -903,6 +929,8 @@ function linkImageControls(img, layerData = null) {
   
 =======
 <<<<<<< HEAD
+=======
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
 
@@ -911,6 +939,9 @@ function linkImageControls(img, layerData = null) {
     saveCanvasLayers()
     //e.preventDefault()
   })
+=======
+<<<<<<< HEAD
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
   if (MODE === "edit" && BACKGROUND_BASE64) {
@@ -993,10 +1024,15 @@ function linkImageControls(img, layerData = null) {
           //THIS IS WHAT YOU WERE MISSING
           linkImageControls(img, {
 <<<<<<< HEAD
+<<<<<<< HEAD
             layerId: layer.id,
             x: layer.x,
             y: layer.y,
             img: img,
+=======
+            posX: layer.x,
+            posY: layer.y,
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
             posX: layer.x,
             posY: layer.y,
@@ -1107,6 +1143,9 @@ function linkImageControls(img, layerData = null) {
     };
 
     fetch('/update-template', {
+<<<<<<< HEAD
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
+=======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1158,6 +1197,7 @@ function linkImageControls(img, layerData = null) {
       layerData?.size ?? Math.round(img.scaleX * 100);
   }
 <<<<<<< HEAD
+<<<<<<< HEAD
 
   function textToImage(obj) {
     return new Promise(resolve => {
@@ -1202,6 +1242,9 @@ function linkImageControls(img, layerData = null) {
   function uid() {
     return 'obj_' + Math.random().toString(36).slice(2, 9);
   }
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
 >>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)

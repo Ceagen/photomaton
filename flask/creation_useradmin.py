@@ -6,7 +6,11 @@ base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'
 sys.path.append(base_path)
 
 <<<<<<< HEAD:flask/creation_useradmin.py
+<<<<<<< HEAD:flask/creation_useradmin.py
 import bdd as bdd
+=======
+from bdd import get_db_connection
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs):flask/creation_colonne.py
 =======
 from bdd import get_db_connection
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs):flask/creation_colonne.py
