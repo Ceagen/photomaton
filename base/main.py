@@ -80,7 +80,7 @@ MODE_PAIEMENT = "FREE"  # CB, ESPECES, FREE
 SERVER_ADDR = "uncanny.taild9b38.ts.net"
 SERVER_PORT = 7860
 
-global CURRENT_PATH, PROCESS_FILE_BACKGROUND
+global CURRENT_PATH, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK
 global LOGO1_POS, LOGO2_POS, IA, api, DETECT_FACES
 global ADS1115, A0, A1, A2, A3, FORMAT
 global connNeopixel
@@ -241,8 +241,6 @@ def capture(camera, capture_uuid):
             im1 = processImageVertical(capture_uuid, str(image_index) + ".jpg")
         elif FORMAT == "10x15Paysage" or FORMAT == "10x15PaysageNB":
             im1 = processImage10x15(capture_uuid, str(image_index) + ".jpg")
-        elif FORMAT == "Polaroid":
-            im1 = processPolaroid(capture_uuid, str(image_index) + ".jpg")
             
         if IA:
             logging.info("process ia")
@@ -436,16 +434,6 @@ def processImage10x15(capture_uuid, imgName):
         img.save(Path(CAPTURE_PATH,imgName))
     return img
 
-def processPolaroid(capture_uuid, imgName):
-    CAPTURE_PATH = Path(CAPTURE_FOLDER, str(capture_uuid))
-    crop = (576, 0, 2880, 2304)
-    img = img.crop(crop)
-    with Image.open(Path(CAPTURE_PATH, imgName)) as img:
-        (width, height) = (2200, 2200)
-        img = img.resize((width, height))
-        img.save(Path(CAPTURE_PATH,imgName))
-    return img
-
 
 def capture_to_montage(capture_uuid):
 
@@ -453,13 +441,9 @@ def capture_to_montage(capture_uuid):
     images = []
     images_ia = []
 
-    try:
-        background_bytes_io = BytesIO(CONFIG.background)
-        PROCESS_FILE_BACKGROUND = Image.open(background_bytes_io)
-    except Exception as e:
-        logging.error(f"Erreur lors du chargement de l'image de fond : {e}")
-        PROCESS_FILE_BACKGROUND = Image.new("RGB", (3700, 2500), color="white")
-        CONFIG.background = PROCESS_FILE_BACKGROUND
+    img_bytes_io = BytesIO(CONFIG.background)
+    PROCESS_FILE_BACKGROUND = Image.open(img_bytes_io)
+    PROCESS_FILE_MASK = Image.open(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
         
     for i in range(CONFIG.nbposes):
         # Récupère l'image normale
@@ -477,6 +461,8 @@ def capture_to_montage(capture_uuid):
             img = img.convert("L")
         images.append(img)
 
+    mask = PROCESS_FILE_MASK.resize(images[0].size).convert("L")
+    
     if CONFIG.bkpimg:
         for idx, img_ia in enumerate(images_ia):
             img.save(Path(CONFIG.bkp_path, f"{capture_uuid}_{idx+1}.jpg"), quality=95)
@@ -492,13 +478,16 @@ def capture_to_montage(capture_uuid):
             if int(slot['num_pose']) == i:
                 tmpSlot.append(slot)
         
+        # rotation du mask une seule fois.
+        if i == 0:
+            mask = mask.rotate(-int(tmpSlot[0]['rotate']), expand=True)
 
         img = img.rotate(-int(tmpSlot[0]['rotate']), expand=True, resample=Image.BICUBIC) 
-        PROCESS_FILE_BACKGROUND.paste(img, (tmpSlot[0]['posX'], tmpSlot[0]['posY']))
+        PROCESS_FILE_BACKGROUND.paste(img, (tmpSlot[0]['posX'], tmpSlot[0]['posY']), mask)
         # si pose noir et blanc ou IA pour le format en cours.
         if len(tmpSlot) > 1:
             img_ia = img_ia.rotate(-int(tmpSlot[1]['rotate']), expand=True)
-            PROCESS_FILE_BACKGROUND.paste(img_ia, (tmpSlot[1]['posX'], tmpSlot[1]['posY']))
+            PROCESS_FILE_BACKGROUND.paste(img_ia, (tmpSlot[1]['posX'], tmpSlot[1]['posY']), mask)
 
         i = i+1
 
@@ -518,6 +507,7 @@ def capture_to_montage(capture_uuid):
         PROCESS_FILE_BACKGROUND.save(Path(CONFIG.bkp_path, f"{capture_uuid}_print.jpg"), quality=95)
 
     #Fermeture ressources
+    mask.close()
     PROCESS_FILE_BACKGROUND.close()
 
      
@@ -657,16 +647,16 @@ def process_mdb_events():
 def coin_interrupt(channel):
     global COINS, COINS_MULTI, START, WAITFORSTART, TM1637, NBPIECES, MODE_PAIEMENT
 
-    #COINS = COINS - COINS_MULTI
-    #NBPIECES = NBPIECES +1
-    #if COINS <= 0 and not WAITFORSTART:
+    COINS = COINS - COINS_MULTI
+    NBPIECES = NBPIECES +1
+    if COINS <= 0 and not WAITFORSTART:
         #GPIO.remove_event_detect(COIN_PIN)
         #GPIO.remove_event_detect(CB_PIN)
-        #WAITFORSTART = True
-        #COINS = 0
-        #MODE_PAIEMENT = "ESPECES"
-        #logging.info("COINS")
-        #logging.info(NBPIECES)
+        WAITFORSTART = True
+        COINS = 0
+        MODE_PAIEMENT = "ESPECES"
+        logging.info("COINS")
+        logging.info(NBPIECES)
         #GPIO.add_event_detect(START_PIN, GPIO.RISING, callback=start_interrupt)
     
         
@@ -829,7 +819,7 @@ def initConfig():
     logging.info("initConfig")
     global CONFIG, START, WAITFORSTART, COINS
     global CURRENT_PATH, PROCESS_ASSETS_FOLDER
-    global CAPTURE_FOLDER, PROCESS_FILE_BACKGROUND
+    global CAPTURE_FOLDER, PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK
     global IA, api, FORMAT
 
     #config json
@@ -869,7 +859,7 @@ def initConfig():
 def applyConfig():
     global CONFIG, IA, api, FORMAT, WAITFORSTART, COINS, TM1637, NBPIECES
     global CURR_LED_MATRIX, keypad, lcd, ADS1115, connNeopixel, MAX7219, MODE_PAIEMENT
-    global PROCESS_FILE_BACKGROUND
+    global PROCESS_FILE_BACKGROUND, PROCESS_FILE_MASK
 
     # Create background image if it doesn't exist
     try:
@@ -881,6 +871,15 @@ def applyConfig():
         CONFIG.background = PROCESS_FILE_BACKGROUND
     finally:
         PROCESS_FILE_BACKGROUND.close()
+    
+    # Create mask image if it doesn't exist
+    try:
+        PROCESS_FILE_MASK = Image.open(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
+    except FileNotFoundError:
+        PROCESS_FILE_MASK = Image.new("RGB", (875, 1150), color="white")
+        PROCESS_FILE_MASK.save(Path(PROCESS_ASSETS_FOLDER, "maskVertical.jpg"))
+    finally:
+        PROCESS_FILE_MASK.close()
 
     #Api serveur IA
     IA = CONFIG.ia
@@ -1020,7 +1019,7 @@ def main():
             if WAITFORSTART and not START:
                 if CONFIG.keypad:
                     checkKeypad()
-                if CONFIG.lcd:
+                if CONFIG.ia:
                     refreshFormatScreen()
 
             # refresh strips

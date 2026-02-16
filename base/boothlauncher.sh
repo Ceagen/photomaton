@@ -5,5 +5,5 @@ cd /
 cd home/minutepapillons/photomaiton/base
 #sudo rm -rf captures
 source activatevenv.sh
-python main.py
+#python main.py
 cd /

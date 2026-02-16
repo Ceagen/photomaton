@@ -1,0 +1,18 @@
+nohup: ignoring input
+2025-06-07 22:56:57,502 INFO initPhotobooth
+2025-06-07 22:56:57,503 INFO initGPIO
+2025-06-07 22:56:57,503 INFO initSegment
+2025-06-07 22:56:57,521 INFO initLedMatrix
+2025-06-07 22:56:57,523 INFO Camera init - Wait loop for camera
+2025-06-07 22:56:57,523 INFO Camera init - connexion
+2025-06-07 22:56:57,661 INFO Camera init - first capture
+2025-06-07 22:57:03,658 INFO Camera init - continue
+2025-06-07 22:57:03,658 INFO initConfig
+2025-06-07 22:57:03,664 INFO /home/minutepapillons/photomaiton/base/assets
+2025-06-07 22:57:03,700 INFO connexion serveur IA
+2025-06-07 22:57:13,710 DEBUG Starting new HTTP connection (1): 127.0.0.1:7860
+2025-06-07 22:57:13,716 DEBUG Starting new HTTP connection (1): uncanny.taile7da6.ts.net:7860
+2025-06-07 22:57:13,784 DEBUG http://uncanny.taile7da6.ts.net:7860 "GET /sdapi/v1/scripts HTTP/1.1" 200 537
+2025-06-07 22:57:13,785 INFO Serveur IA OK
+2025-06-07 22:57:13,786 INFO showImg: smiley.png
+2025-06-07 22:57:13,810 INFO Init OK

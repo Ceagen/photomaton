@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   formatSelect.addEventListener("change", (e) => {
 
     const hasContent = canvas.getObjects().some(
-      o => !o.isSlotElement && !o.isSlotImage
+      o => !o.isSlot && !o.isSlotImage
     );
 
     // Ask FIRST
@@ -740,7 +740,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   for (let i = 0; i < objects.length; i++) {
     const obj = objects[i];
 
-    //TEXT FIRST — MUST BE FIRST
+    // 🔥 TEXT FIRST — MUST BE FIRST
     if (obj.isLayerText === true) {
       const imgData = await textToImage(obj);
 
@@ -757,11 +757,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
       continue;
     }
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-    //IMAGE LAYERS ONLY
+    // ✅ IMAGE LAYERS ONLY
     if (obj.type === 'image' && typeof obj.toDataURL === 'function') {
       layers.push({
         image: obj.toDataURL({ format: 'png' }),
@@ -837,33 +833,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
         tempCanvas.dispose();
         resolve(dataURL);
-=======
-=======
->>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
-=======
->>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
-=======
->>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
-    await saveCanvasLayers();
-  });
-
-  async function saveCanvasLayers() {
-    cheat_id = null
-    const layers = canvas.getObjects()
-      .filter(obj => obj.isUserLayer === true)
-      .map(obj => {
-        const width = obj.width * obj.scaleX;
-        const height = obj.height * obj.scaleY;
-
-        return {
-          image: obj.toDataURL({ format: 'png' }),
-          image_name: obj.fileName,
-          x: Math.round(obj.left),
-          y: Math.round(obj.top)
-          //width: Math.round(width),
-          //height: Math.round(height)
-        };
->>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
       });
     });
   } 
