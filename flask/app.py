@@ -12,25 +12,7 @@ from pathlib import Path
 import base64
 from PIL import Image
 import io
-from template import templates_bp
-import hashlib
-from base.ia import save_ia_image
-from werkzeug.utils import secure_filename
-import logging
-
-
-logging.basicConfig(level=logging.DEBUG)
-
-log = logging.getLogger('werkzeug')
-log.setLevel(logging.DEBUG)
-#output sur console
-console = logging.StreamHandler()
-console.setLevel(logging.DEBUG)
-format=logging.Formatter("%(asctime)s %(levelname)s %(message)s")
-console.setFormatter(format)
-logging.getLogger("").addHandler(console)
-
-os.environ['OPENSSL_CONF'] = '/dev/null'
+#from camera_controller import camera_controller
 
 base_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'base'))
 assets_path = os.path.abspath(os.path.join(os.path.dirname(__file__),'..','base','assets'))
@@ -64,8 +46,6 @@ def admin_required(view_func):
 
 app = Flask(__name__)
 app.secret_key = 'd535091fec965e3ec840d8e48e00c26bec5d446277e57d90183fcf1385b16af0'
-
-app.register_blueprint(templates_bp)
 
 #permet a celui qui est connecter d'avoir access sur chacune des templates
 @app.context_processor
@@ -335,27 +315,110 @@ def deleteDesign(designs_id):
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-@app.route('/admin/delete_user/<int:user_id>')
-#@admin_required
-def delete_user(user_id):
-    """Supprime un utilisateur spécifique."""
-    # SÉCURITÉ : Empêcher de supprimer son propre compte
-    if user_id == session.get('user_id'):
-        flash("Action impossible : vous ne pouvez pas supprimer votre propre compte.", "danger")
-        return redirect(url_for('liste_utilisateurs'))
+@app.route('/<int:config_id>/editeur_templates', methods=['GET', 'POST'])
+def editeurTemplate(config_id):
+    if request.method == 'POST':
+        form = request.form
 
-    # SÉCURITÉ : Empêcher de supprimer l'ID 1 (souvent l'admin principal)
-    if user_id == 1:
-        flash("Action interdite : le compte administrateur racine est protégé.", "warning")
-        return redirect(url_for('liste_utilisateurs'))
+        uploaded_file = request.files.get('uploadBtn')
+        selected_server_image = form.get('serverImage')
 
-    # Appel de la fonction deleteUser que tu as ajoutée dans bdd.py
-    if deleteUser(user_id):
-        flash("L'utilisateur a été supprimé avec succès.", "success")
-    else:
-        flash("Erreur lors de la suppression.", "danger")
+        background_blob = None
 
-    return redirect(url_for('liste_utilisateurs'))
+        # CASE 1 — Upload
+        if uploaded_file and uploaded_file.filename:
+            img = Image.open(uploaded_file).convert("RGBA")
+            buf = io.BytesIO()
+            img.save(buf, format="PNG")
+            background_blob = buf.getvalue()
+
+        # CASE 2 — Server image
+        elif selected_server_image:
+            server_path = os.path.join(assets_path, selected_server_image)
+            if os.path.exists(server_path):
+                with Image.open(server_path) as img:
+                    img = img.convert("RGBA")
+                    buf = io.BytesIO()
+                    img.save(buf, format="PNG")
+                    background_blob = buf.getvalue()
+
+        # CREATE DESIGN
+        design_id = insertIntoDesign(
+            form['nom'],
+            form['format'],
+            background_blob,   #BLOB
+            config_id
+        )
+
+        return redirect(url_for('edit_Template',config_id=config_id,design_id=design_id))
+    
+    design_id = int(getDesignId()) +1
+    server_images = os.listdir(UPLOAD_FOLDER) if os.path.exists(UPLOAD_FOLDER) else []
+    return render_template('editeur_templates.html',config_id=config_id,server_images=server_images,design_id=design_id,name=name,mode="create",Return="config")
+
+
+@app.route('/<int:config_id>/editeur_templates/<int:design_id>', methods=['GET', 'POST'])
+def edit_Template(config_id, design_id):
+    if request.method == 'POST':
+        form = request.form
+
+        uploaded_file = request.files.get('uploadBtn')
+        selected_server_image = form.get('serverImage')
+
+        background_blob = None
+        background_changed = False
+
+        # UPLOAD BACKGROUND
+        if uploaded_file and uploaded_file.filename:
+            img = Image.open(uploaded_file).convert("RGBA")
+            buf = io.BytesIO()
+            img.save(buf, format="PNG")
+            background_blob = buf.getvalue()
+            background_changed = True
+
+        # SERVER BACKGROUND
+        elif selected_server_image:
+            server_path = os.path.join(assets_path, selected_server_image)
+            if os.path.exists(server_path):
+                with Image.open(server_path) as img:
+                    img = img.convert("RGBA")
+                    buf = io.BytesIO()
+                    img.save(buf, format="PNG")
+                    background_blob = buf.getvalue()
+                    background_changed = True
+
+        # UPDATE DESIGN
+        updateDesign(
+            form['nom'],
+            form['format'],
+            background_blob if background_changed else None,
+            design_id
+        )
+
+        return redirect(
+            url_for('edit_Template', config_id=config_id, design_id=design_id)
+        )
+
+    # ---------- GET ----------
+    layers = get_layers(design_id)
+    design = getDesignById(design_id, config_id)
+
+    layers_payload = []
+
+    background_b64 = None
+    if design['Background']:
+        background_b64 = base64.b64encode(design['Background']).decode('utf-8')
+
+    for layer in layers:
+        layers_payload.append({
+            "id": layer['ID'],
+            "image": base64.b64encode(layer['Image']).decode('utf-8'),
+            "x": layer['PosX'],
+            "y": layer['PosY'],
+            "image_name": layer['ImageNom'],
+        })
+
+    return render_template("editeur_templates.html",mode="edit",design_id=design_id,design_name=design['NomDesign'],design_format=design['Format'],layers=layers_payload, name=name,background=background_b64, Return="config",config_id=config_id)
 
 @app.route('/list_images')
 @admin_required
@@ -391,6 +454,98 @@ def upload():
 @admin_required
 def uploaded_file(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
+
+@app.route('/saveTemplate/<int:design_id>', methods=['POST'])
+def saveTemplate(design_id):
+    data = request.get_json()
+
+    layers = data.get('layers', [])
+    background = data.get('background')
+
+    #Save background ONCE (if exists)
+    if background:
+        bg_source = None
+        server_path = os.path.join(assets_path, background)
+        upload_path = os.path.join(UPLOAD_FOLDER, background)
+
+        if os.path.exists(server_path):
+            bg_source = server_path
+        elif os.path.exists(upload_path):
+            bg_source = upload_path
+
+        if bg_source:
+            with Image.open(bg_source) as img:
+                img = img.convert("RGBA")
+                buf = io.BytesIO()
+                img.save(buf, format="PNG")
+                bg_binary = buf.getvalue()
+
+            updateDesignBackground(design_id, bg_binary)
+
+    #Insert user layers ONLY
+    for layer in layers:
+        header, encoded = layer['image'].split(",", 1)
+        binary_image = base64.b64decode(encoded)
+
+        insertIntoLayer(
+            binary_image,
+            layer['x'],
+            layer['y'],
+            design_id,
+            layer['image_name']
+        )
+
+    return jsonify({"success": True})
+
+@app.route('/update_template', methods=['POST'])
+def update_template():
+    data = request.get_json(silent=True)
+    print("RAW DATA:", data)
+    if not data:
+        return jsonify(error="Invalid JSON"), 400
+
+    design_id = data['design']['id']
+
+    for layer in data.get('existingLayers', []):
+        image_data_url = layer.get('image')
+
+        if image_data_url:
+            header, encoded = image_data_url.split(',', 1)
+            binary_image = base64.b64decode(encoded)
+        else:
+            binary_image = None  # optional, see note below
+
+        update_layer(
+            binary_image,
+            layer['posX'],
+            layer['posY'],
+            design_id,
+            layer['id']
+        )
+
+
+    # INSERT NEW
+    for layer in data.get('newLayers', []):
+        image_data = layer['image']
+        print(f"image data : {image_data}")
+        if ',' in image_data:
+            _, image_data = image_data.split(',', 1)
+
+        binary_image = base64.b64decode(image_data)
+
+        insertIntoLayer(
+            binary_image,
+            layer['posX'],
+            layer['posY'],
+            design_id,
+            layer.get('image_name')
+        )
+
+    # DELETE
+    for layer_id in data.get('deletedLayers', []):
+        delLayer(layer_id)
+
+    return jsonify(success=True)
 
 @app.route('/base/captures/<template>/<filename>')
 @admin_required
