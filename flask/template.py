@@ -34,10 +34,10 @@ def api_template_slots(format_name):
         img = s["IMG"]
 
         if not img:
-            print("⚠️ EMPTY IMG for slot ID:", s.get("ID"))
+            print("EMPTY IMG for slot ID:", s.get("ID"))
             continue
         if isinstance(img, str):
-            print("⚠️ IMG IS STRING for slot ID:", s.get("ID"))
+            print("IMG IS STRING for slot ID:", s.get("ID"))
             img = img.encode("latin1")
 
         payload.append({

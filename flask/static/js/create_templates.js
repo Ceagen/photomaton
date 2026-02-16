@@ -740,7 +740,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   for (let i = 0; i < objects.length; i++) {
     const obj = objects[i];
 
-    // 🔥 TEXT FIRST — MUST BE FIRST
+    //TEXT FIRST — MUST BE FIRST
     if (obj.isLayerText === true) {
       const imgData = await textToImage(obj);
 
@@ -757,7 +757,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
       continue;
     }
 
-    // ✅ IMAGE LAYERS ONLY
+    //IMAGE LAYERS ONLY
     if (obj.type === 'image' && typeof obj.toDataURL === 'function') {
       layers.push({
         image: obj.toDataURL({ format: 'png' }),
