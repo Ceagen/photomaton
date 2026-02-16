@@ -2,6 +2,7 @@ let selectedBackgroundImage = null
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 let deletedLayerIds = [];
 let controlsInitialized = false;
 let backgroundWasTouched = false;
@@ -12,11 +13,16 @@ let backgroundWasTouched = false;
 =======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
+=======
 const imageControls = [];
 let deletedLayerIds = [];
 >>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
+=======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
@@ -266,6 +272,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
 >>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
+=======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
@@ -312,6 +321,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
 >>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
+=======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
@@ -351,11 +363,14 @@ document.addEventListener('DOMContentLoaded', ()=>{
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
               canvas.requestRenderAll();
             }, { crossOrigin: 'anonymous' }
           );
         });
 =======
+=======
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
@@ -417,7 +432,11 @@ document.addEventListener('DOMContentLoaded', ()=>{
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
             lockRotation: true,
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
 >>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
@@ -447,10 +466,13 @@ document.addEventListener('DOMContentLoaded', ()=>{
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
   function linkImageControls(img, layerData = null) {
     let controlGroup;
 =======
 <<<<<<< HEAD
+=======
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
@@ -736,6 +758,9 @@ function linkImageControls(img, layerData = null) {
 >>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
+=======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
@@ -802,6 +827,7 @@ function linkImageControls(img, layerData = null) {
     canvas.hoverCursor = "default";
   });
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -959,6 +985,8 @@ function linkImageControls(img, layerData = null) {
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
+=======
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
 
@@ -970,6 +998,9 @@ function linkImageControls(img, layerData = null) {
 =======
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
+=======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
@@ -1057,10 +1088,15 @@ function linkImageControls(img, layerData = null) {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
             layerId: layer.id,
             x: layer.x,
             y: layer.y,
             img: img,
+=======
+            posX: layer.x,
+            posY: layer.y,
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
             posX: layer.x,
             posY: layer.y,
@@ -1181,6 +1217,9 @@ function linkImageControls(img, layerData = null) {
     fetch('/update-template', {
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
+=======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
@@ -1238,6 +1277,7 @@ function linkImageControls(img, layerData = null) {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 
   function textToImage(obj) {
     return new Promise(resolve => {
@@ -1282,6 +1322,9 @@ function linkImageControls(img, layerData = null) {
   function uid() {
     return 'obj_' + Math.random().toString(36).slice(2, 9);
   }
+=======
+>>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
 >>>>>>> 3dbf1a7b0552a7a7ef9622eecedf4fe8482d22df
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)

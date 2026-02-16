@@ -760,6 +760,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     //IMAGE LAYERS ONLY
     if (obj.type === 'image' && typeof obj.toDataURL === 'function') {
       layers.push({
@@ -837,6 +838,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
         tempCanvas.dispose();
         resolve(dataURL);
 =======
+=======
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
 >>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
 =======
