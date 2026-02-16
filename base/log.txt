@@ -1061,3 +1061,54 @@ FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\User\\Docume
 2026-02-16 10:07:38 INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
  * Running on http://127.0.0.1:5000
 2026-02-16 10:07:38 INFO [33mPress CTRL+C to quit[0m
+2026-02-16 11:19:46 DEBUG Starting new HTTP connection (1): uncanny.taild9b38.ts.net:7860
+2026-02-16 11:19:46 DEBUG http://uncanny.taild9b38.ts.net:7860 "GET /sdapi/v1/scripts HTTP/1.1" 200 537
+2026-02-16 11:19:46 INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-02-16 11:19:46 INFO [33mPress CTRL+C to quit[0m
+2026-02-16 11:19:49 INFO 127.0.0.1 - - [16/Feb/2026 11:19:49] "[32mGET / HTTP/1.1[0m" 302 -
+2026-02-16 11:19:49 INFO 127.0.0.1 - - [16/Feb/2026 11:19:49] "GET /Authentification HTTP/1.1" 200 -
+2026-02-16 11:19:50 INFO 127.0.0.1 - - [16/Feb/2026 11:19:50] "[36mGET /static/img/Minute-Papillons-2-150x150.png HTTP/1.1[0m" 304 -
+2026-02-16 11:20:12 INFO 127.0.0.1 - - [16/Feb/2026 11:20:12] "[32mPOST /Authentification HTTP/1.1[0m" 302 -
+2026-02-16 11:20:12 ERROR Exception on / [GET]
+Traceback (most recent call last):
+  File "C:\Users\User\Documents\Photomaton\flask\flask\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Documents\Photomaton\flask\flask\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Documents\Photomaton\flask\flask\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Documents\Photomaton\flask\flask\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Documents\Photomaton\flask\app.py", line 62, in wrapper
+    return view_func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Documents\Photomaton\flask\app.py", line 162, in index
+    return render_template('index.html', photo=processed_photos,photomatons = photomatons,photomaton=pm_data,config=config, name=name, formats=formats)
+                                                                                                                                               ^^^^^^^
+UnboundLocalError: cannot access local variable 'formats' where it is not associated with a value
+2026-02-16 11:20:12 INFO 127.0.0.1 - - [16/Feb/2026 11:20:12] "[35m[1mGET / HTTP/1.1[0m" 500 -
+2026-02-16 11:20:12 INFO 127.0.0.1 - - [16/Feb/2026 11:20:12] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-02-16 11:20:49 ERROR Exception on /1/editeur_templates [GET]
+Traceback (most recent call last):
+  File "C:\Users\User\Documents\Photomaton\flask\flask\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Documents\Photomaton\flask\flask\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Documents\Photomaton\flask\flask\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Documents\Photomaton\flask\flask\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Documents\Photomaton\flask\template.py", line 56, in editeurTemplate
+    format = get_format()
+             ^^^^^^^^^^
+NameError: name 'get_format' is not defined
+2026-02-16 11:20:49 INFO 127.0.0.1 - - [16/Feb/2026 11:20:49] "[35m[1mGET /1/editeur_templates?design_id=3 HTTP/1.1[0m" 500 -
