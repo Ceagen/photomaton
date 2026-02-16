@@ -44,7 +44,7 @@ if CAMERA:
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-from printer import print_image
+#from printer import print_image
 from bdd import *
 
 name = get_nom()

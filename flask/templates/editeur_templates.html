@@ -22,7 +22,7 @@
                 <span><h5>Background:</h5><button type="button" class="btn btn-outline-primary selectPhotoButton w-100">Sélectionner une photo</button></span>
             </div>
         {% else %}
-            <form method="POST" enctype="multipart/form-data">
+            <form method="POST" id="editeurTemplateForm" enctype="multipart/form-data">
                 <div class="editor_container">
                     <span><h5>Nom:</h5><input type="text" id="nom" name="nom" class="form-control" placeholder="Nom" value="{{design_name}}" required></span>
                     <span><h5>Format:</h5>
@@ -184,7 +184,7 @@
                     
                 <div class="containBtn  d-flex align-items-center gap-3">
                     <div class="d-flex gap-2 align-items-center">
-                        <button type="submit" class="btn" id="editTemplate">Enregistrer</button>
+                        <button type="button" class="btn" id="editTemplate">Enregistrer</button>
                         <button id="delete_image" type="button" class="btn btn-danger">Reset</button>
                     </div>
                     <div id="signalText" style="display: none;"><p id="signalParagraphe"><i class="fa-solid fa-triangle-exclamation"></i> Attention, ce bouton va supprimer tous les éléments dans le template</p></div>

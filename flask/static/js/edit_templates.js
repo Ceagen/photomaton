@@ -798,7 +798,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
   const nbposes = document.getElementById('nbposes').value
   const editTemplate = document.getElementById('editTemplate')
   editTemplate.addEventListener('click', async () => {
-
     let backgroundData = undefined;
     
     if (backgroundWasTouched) {
@@ -885,7 +884,12 @@ document.addEventListener('DOMContentLoaded', ()=>{
         newLayers,
         deletedLayers: deletedLayerIds
       })
-    });
+    }
+    .then(data => {
+      if (data.success && data.design_id) {
+        alert("Update effectué avec succés")
+      }
+    }))
   });
 
   window.addEventListener("resize", resizeCanvas);
