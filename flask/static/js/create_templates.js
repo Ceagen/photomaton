@@ -757,6 +757,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
       continue;
     }
 
+<<<<<<< HEAD
     //IMAGE LAYERS ONLY
     if (obj.type === 'image' && typeof obj.toDataURL === 'function') {
       layers.push({
@@ -833,6 +834,27 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
         tempCanvas.dispose();
         resolve(dataURL);
+=======
+    await saveCanvasLayers();
+  });
+
+  async function saveCanvasLayers() {
+    cheat_id = null
+    const layers = canvas.getObjects()
+      .filter(obj => obj.isUserLayer === true)
+      .map(obj => {
+        const width = obj.width * obj.scaleX;
+        const height = obj.height * obj.scaleY;
+
+        return {
+          image: obj.toDataURL({ format: 'png' }),
+          image_name: obj.fileName,
+          x: Math.round(obj.left),
+          y: Math.round(obj.top)
+          //width: Math.round(width),
+          //height: Math.round(height)
+        };
+>>>>>>> parent of e3e81e8 (debougage des quelques erreurs)
       });
     });
   } 
