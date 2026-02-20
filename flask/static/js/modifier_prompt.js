@@ -1,24 +1,19 @@
+// POSITIVE
 const selectPositive = document.getElementById("selectionpositive");
-const TextareaPositive = document.getElementById("textareapositive")
+const textareaPositive = document.getElementById("textareapositive");
 
-
-if(selectPositive && TextareaPositive){
-    selectPositive.addEventListener("change" , function(){
-        TextareaPositive.value = this.value;
+if (selectPositive && textareaPositive) {
+    selectPositive.addEventListener("change", function () {
+        textareaPositive.value = this.value;
     });
 }
 
+// NEGATIVE
+const selectNegative = document.getElementById("selectionnegative");
+const textareaNegative = document.getElementById("textareanegative");
 
-const selectNegative = document.getElementById("selectionnegative")
-const TextareaNegative = document.getElementById("textareanegative")
-
-
-if (selectNegative && TextareaNegative){
-    selectNegative.addEventListener( "change"  , function(){
-        TextareaNegative.value = this.value;
-    
+if (selectNegative && textareaNegative) {
+    selectNegative.addEventListener("change", function () {
+        textareaNegative.value = this.value;
     });
-
-
 }
-

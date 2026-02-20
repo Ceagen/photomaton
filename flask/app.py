@@ -17,6 +17,7 @@ import hashlib
 from base.ia import save_ia_image
 from werkzeug.utils import secure_filename
 import logging
+import time
 
 
 logging.basicConfig(level=logging.DEBUG)
@@ -129,7 +130,7 @@ def logout():
     return redirect(url_for('login'))
     
 @app.route('/')
-@admin_required
+
 def index():
     # 1. On récupère les données et on s'assure que ce sont des listes (même vides)
     try:
@@ -160,50 +161,66 @@ def index():
     pm_data = photomatons if photomatons else {'Nom': 'Non configuré', 'nbPhotoLeft': 0}
 
     return render_template('index.html', photo=processed_photos,photomatons = photomatons,photomaton=pm_data,config=config, name=name, formats=formats)
-
-@app.route('/admin/utilisateurs',  methods=['GET','POST'])
+@app.route('/admin/utilisateurs', methods=['GET', 'POST'])
 @admin_required
 def liste_utilisateurs():
 
-    if request.method== 'POST':
-        username= request.form.get('username')
+    if request.method == 'POST':
+
+        username = request.form.get('username')
         pwd = request.form.get('password')
-        roles =request.form.get('roles')
-        confirmer_mdp =request.form.get('confirmer_mdp')
+        confirmer_mdp = request.form.get('confirmer_mdp')
+        roles = request.form.getlist('roles')  # IMPORTANT
 
-        if pwd!=confirmer_mdp:
-            flash("les deux mot de passe ne sont pas identique")
-            return redirect(url_for('liste_utilisateurs'))
-
-
+        # Vérification champs obligatoires
         if not username or not pwd:
-            flash("c'est champt sont obligatoire","warning")
+            flash("Tous les champs sont obligatoires.", "warning")
             return redirect(url_for('liste_utilisateurs'))
-        
+
+        # Vérification confirmation mot de passe
+        if pwd != confirmer_mdp:
+            flash("Les deux mots de passe ne correspondent pas.", "warning")
+            return redirect(url_for('liste_utilisateurs'))
+
+        # Sécurité : mot de passe ≠ identifiant
+        if username.lower() == pwd.lower():
+            flash("Le mot de passe ne peut pas être identique à l'identifiant.", "warning")
+            return redirect(url_for('liste_utilisateurs'))
+
+        # Vérification droits
         if not roles:
-            flash("veuillez choisir au moin un droit")
+            flash("Veuillez choisir au moins un droit.", "warning")
             return redirect(url_for('liste_utilisateurs'))
-        
+
+        # Utilisateur déjà existant
         if getLogin(username):
-            flash(f"le nom que vous avez choisi {username} existe deja")
+            flash(f"L'utilisateur '{username}' existe déjà.", "warning")
             return redirect(url_for('liste_utilisateurs'))
-        
+
+        # Hash mot de passe
         hashed_pwd = generate_password_hash(pwd)
-        role_string=",".join(roles)
+        role_string = ",".join(roles)
 
-
-        if register_user(username, hashed_pwd , role_string):
-            flash('Compre crée avec succès')
+        # Création utilisateur
+        if register_user(username, hashed_pwd, role_string):
+            flash("Compte créé avec succès.", "success")
         else:
-            flash("erreur dans la création de votre compte","danger")
-        
+            flash("Erreur lors de la création du compte.", "danger")
+
         return redirect(url_for('liste_utilisateurs'))
 
-
-    """Affiche la liste de tous les utilisateurs (pour l'admin)."""
-    # Appel de la fonction all_users que tu as ajoutée dans bdd.py
+    # ===== GET =====
     utilisateurs = all_users()
-    return render_template('user.html', users=utilisateurs, name=name,Return="index")
+    return render_template(
+        'user.html',
+        users=utilisateurs,
+        name=name,
+        Return="index"
+    )
+
+
+
+   
 
 @app.route('/photo/<int:photo_id>')
 @admin_required
@@ -336,23 +353,23 @@ def deleteDesign(designs_id):
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-@app.route('/admin/delete_user/<int:user_id>')
-#@admin_required
+
+@app.route('/admin/delete_user/<int:user_id>', methods=['POST'])
+@admin_required
 def delete_user(user_id):
-    """Supprime un utilisateur spécifique."""
-    # SÉCURITÉ : Empêcher de supprimer son propre compte
+
+    # empêcher auto-suppression
     if user_id == session.get('user_id'):
-        flash("Action impossible : vous ne pouvez pas supprimer votre propre compte.", "danger")
+        flash("Vous ne pouvez pas supprimer votre propre compte.", "danger")
         return redirect(url_for('liste_utilisateurs'))
 
-    # SÉCURITÉ : Empêcher de supprimer l'ID 1 (souvent l'admin principal)
+    # protéger root
     if user_id == 1:
-        flash("Action interdite : le compte administrateur racine est protégé.", "warning")
+        flash("Le compte administrateur principal est protégé.", "warning")
         return redirect(url_for('liste_utilisateurs'))
 
-    # Appel de la fonction deleteUser que tu as ajoutée dans bdd.py
     if deleteUser(user_id):
-        flash("L'utilisateur a été supprimé avec succès.", "success")
+        flash("Utilisateur supprimé avec succès.", "success")
     else:
         flash("Erreur lors de la suppression.", "danger")
 
@@ -473,7 +490,7 @@ def prompt():
 
     # MAINTENANT seulement on peut créer poses
     poses = {
-        p["ID"]: int(session.get(f"pose_prompt_{p['ID']}", 0))
+        p["ID"]: p["pose_id"] or 0
         for p in prompts
     }
 
@@ -490,36 +507,62 @@ def modifier_prompt(prompt_id):
 
         positive = request.form.get("positive")
         negative = request.form.get("negative")
+        pose_id = request.form.get("pose_id", type=int, default=0)
 
-        updatePrompt(positive,negative,prompt_id)
+
+        if not positive or not positive.strip():
+             flash("Prompt positif requis", "warning")
+             return redirect(url_for("creer_prompt"))
+
+
+       
+
+
+        updatePrompt(positive,negative,prompt_id,pose_id)
 
         return redirect(url_for('prompt'))
     
-    #sinon on fait juste un affichage normal si il ne soumet pas de modification
     prompt= getPromptFromId(prompt_id)
 
-    ##liste de suggestion des positive
     rows_positive = getPromptPositiveNotNull()
 
     positive_suggestion =[row["positive"] for row in rows_positive]
                
-    #liste de suggestion des negative
     rows_negative = getPromptNegativeNotNull()
 
     negative_suggestion= [row["negative"] for row in rows_negative]
-    return render_template("modifier_prompt.html", prompt=prompt , positive_suggestion=positive_suggestion , negative_suggestion=negative_suggestion, name = name)
+    return render_template("modifier_prompt.html", prompt=prompt , positive_suggestion=positive_suggestion , all_prompts = getAllPrompts(),negative_suggestion=negative_suggestion, name = name)
+
+
+
+
+
+
 
 
 @app.route('/prompt/<int:prompt_id>/test', methods=['GET','POST'])
 def utiliser_prompt(prompt_id):
-    # SAUVEGARDE : Si on vient du formulaire de modification, on enregistre d'abord
+
+
+    pose_test_id = 0   
+
     if request.method == "POST":
         positive = request.form.get("positive")
         negative = request.form.get("negative")
-        # On met à jour la BDD avec les textes saisis dans le textarea
-        updatePrompt(positive,negative,prompt_id)
+        pose_test_id = request.form.get("pose_id", type=int, default=0)
+        
 
-    # On récupère le prompt mis à jour
+
+
+
+        if not positive or not  positive.strip():
+            flash("Prompt positif requis", "warning")
+            return redirect(url_for("modifier_prompt", prompt_id=prompt_id))
+
+
+        updatePrompt(positive, negative, prompt_id, pose_test_id)
+
+
     prompt = getPromptFromId(prompt_id)
 
     if not prompt:
@@ -527,11 +570,10 @@ def utiliser_prompt(prompt_id):
         return redirect(url_for('prompt'))
     
     # Vérification de la pose en session
-    pose_id = session.get(f"pose_prompt_{prompt_id}")
 
-    if not pose_id or pose_id == 0:
-        flash("Erreur : Vous devez choisir une pose dans la liste avant de tester.", "warning")
-        return redirect(url_for('modifier_prompt', prompt_id=prompt_id))
+    if  pose_test_id is None:
+        pose_test_id = 0
+        flash("Erreur : Vous devez choisir une image dans la liste avant de tester.", "warning")
 
     # Préparation de l'image
     nom_image = secure_filename(f"{prompt['name']}.ia.jpg")
@@ -554,7 +596,7 @@ def utiliser_prompt(prompt_id):
     try:
         save_ia_image(
             capture_path=os.path.join(base_path, "ia_images"),
-            index=pose_id,
+            index=pose_test_id,
             prompt=prompt_instruction,
             filename=nom_image
         )
@@ -580,14 +622,191 @@ def image_ia(nom_image):
 def enregistrer_pose(prompt_id):
     pose_id = request.form.get("pose_id", type=int)
 
-    if pose_id is None:
-        return jsonify({"success": False, "error": "Pose invalide"}), 400
+    if pose_id in (None, "", "add"):
+        return jsonify({"success": False})
 
-    # On enregistre en session
-    session[f"pose_prompt_{prompt_id}"] = pose_id
+    pose_id = int(pose_id)
 
-    # On renvoie une réponse JSON (pas de redirection)
+    conn = get_db_connection()
+    cur = conn.cursor()
+
+    cur.execute(
+        "UPDATE PROMPT SET pose_id = ? WHERE ID = ?",
+        (pose_id, prompt_id)
+    )
+
+    conn.commit()
+    conn.close()
+
     return jsonify({"success": True})
+
+
+
+
+
+
+@app.route('/ia_images/<filename>')
+def serve_ia_base_images(filename):
+
+
+    # On pointe directement vers le dossier base/ia_images
+    folder = os.path.join(base_path, 'ia_images')
+    return send_from_directory(folder, filename)
+
+
+
+@app.route("/prompt/create", methods=["GET", "POST"])
+def creer_prompt():
+
+    name = get_nom()   
+
+    if request.method == "POST":
+
+        session.pop("ia_generated", None)
+
+
+        nom = request.form.get("nom")
+        positive = request.form.get("positive")
+        negative = request.form.get("negative")
+        pose_id = request.form.get("pose_id", type=int , default=0)
+
+
+
+    
+        if not positive or not positive.strip():
+          flash("Prompt positif requis", "warning")
+          return redirect(url_for("creer_prompt"))
+        
+
+
+        if "tester" in request.form:
+            session['prompt_creationTest']={
+                "name":nom,
+                "positive":positive,
+                "negative":negative,
+                "pose_id":pose_id
+            }
+
+            return redirect(url_for("tester_prompt_creer"))
+        
+
+
+
+
+        ##ici on crée"
+        
+        insertPrompt(nom,positive,negative)
+
+        session.pop("prompt_creationTest", None)
+
+        
+        flash("prompt créé avec succès", "success")
+        
+
+
+
+
+
+
+
+        return redirect(url_for("prompt"))
+
+    rows_positive = getPromptPositiveNotNull()
+    positive_suggestion = [row["positive"] for row in rows_positive]
+
+    rows_negative = getPromptNegativeNotNull()
+    negative_suggestion = [row["negative"] for row in rows_negative]
+
+    return render_template(
+        "crée_prompt.html",
+        name=name,
+        positive_suggestion=positive_suggestion,
+        negative_suggestion=negative_suggestion
+    )
+
+
+
+
+@app.route("/prompt/<int:prompt_id>/delete", methods=["POST"])
+def supprimer_prompt(prompt_id):
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+
+    try:
+        cur.execute("DELETE FROM PROMPT WHERE ID = ?", (prompt_id,))
+        conn.commit()
+
+    except Exception as e:
+        conn.rollback()
+        print("Erreur suppression:", e)
+
+    finally:
+        conn.close()   
+
+    
+    return redirect(url_for("prompt"))
+
+
+
+
+
+
+
+@app.route("/prompt/test-create")
+def tester_prompt_creer():
+
+    prompt = session.get("prompt_creationTest")
+
+    if not prompt:
+        flash("Aucun prompt à tester", "warning")
+        return redirect(url_for("creer_prompt"))
+
+    nom_image = secure_filename(
+        f"{prompt['name']}_{int(time.time())}.ia.jpg"
+    )
+
+    # ✅ génération UNE SEULE FOIS
+    if not session.get("ia_generated"):
+
+        save_ia_image(
+            capture_path=os.path.join(base_path, "ia_images"),
+            index=prompt.get("pose_id", 0),
+            prompt=prompt,
+            filename=nom_image
+        )
+
+        session["ia_generated"] = True
+
+
+    analyse = {
+    "positive_longeur": len(prompt.get("positive", "")),
+    "negative_longeur": len(prompt.get("negative", "")),
+    "est_positive": bool(prompt.get("positive", "").strip()),
+    "est_negative": bool(prompt.get("negative", "").strip()),
+    "status": "Prêt pour l'utilisation IA" if prompt.get("positive") else "Prompt incomplet"
+}
+
+
+    return render_template(
+        "prompt_test.html",
+        prompt=prompt,
+        analyse=analyse,
+        nom_image=nom_image,
+        temp_mode=True,
+        name=name
+    )
+
+
+
+
+
+
+
+
+    
 
 if __name__ == "__main__":
     app.run(debug=True)
+
+    

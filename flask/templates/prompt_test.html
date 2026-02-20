@@ -88,11 +88,24 @@
         </div>
     </div>
 
-    <div class="text-end">
-        <a href="{{ url_for('prompt') }}" class="btn btn-secondary">
-            Retour à la liste des prompts
+  <div class="text-end">
+
+    {% if temp_mode %}
+        <!-- cas : test depuis CREATION -->
+        <a href="{{ url_for('creer_prompt') }}" class="btn btn-secondary">
+            ← Retour à la création
         </a>
-    </div>
+
+    {% else %}
+        <!-- cas : test depuis MODIFICATION -->
+        <a href="{{ url_for('modifier_prompt', prompt_id=prompt.ID) }}"
+           class="btn btn-secondary">
+            ← Retour à la modification
+        </a>
+    {% endif %}
+
+</div>
+
 
 </div>
 

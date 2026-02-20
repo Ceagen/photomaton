@@ -5,6 +5,18 @@
 {% block body %}
 
 <div class="container mt-4">
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
 
     <h3 class="mb-4">Modifier le prompt : {{ prompt.name }}</h3>
 
@@ -95,8 +107,33 @@
 
     </form>
 
+    <div class="mt-4 border-top pt-4">
+    <p class="fw-bold text-muted small uppercase">Sélectionne une image pour le Test ter  :</p>
+    
+    <div class="row g-2">
+        {% for i in range(0, 4) %}
+        <div class="col-md-3">
+            <label class="card text-center" style="cursor: pointer;">
+                <img src="{{ url_for('serve_ia_base_images', filename=i|string + '.jpg') }}" 
+                     class="card-img-top" style="height: 100px; object-fit: cover;">
+                
+                <div class="card-body p-2">
+                    <input type="radio" name="pose_id" value="{{ i }}" {% if i == 0 %}checked{% endif %}>
+                    <span class="small">image {{ i }}</span>
+                </div>
+            </label>
+        </div>
+        {% endfor %}
+    </div>
 </div>
+
+</div>
+
+
+
+
 
 <script src="{{ url_for('static', filename='js/modifier_prompt.js') }}"></script>
 
 {% endblock %}
+

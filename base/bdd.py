@@ -1024,20 +1024,21 @@ def getAllPrompts():
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
-        cursor.execute("SELECT * FROM PROMPT")
+        cursor.execute("SELECT * FROM PROMPT ORDER BY ID DESC")
         return cursor.fetchall()
     except Exception as e:
         print(f"Il y a eu une erreur (getAllPrompts): {e}")
     finally:
         conn.close()
 
-def updatePrompt(positive,negative,prompt_id):
+def updatePrompt(positive,negative,prompt_id,pose_id):
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
-        cursor.execute(""" UPDATE PROMPT SET positive = :pos, negative=:neg WHERE ID=:id""" , {
+        cursor.execute(""" UPDATE PROMPT SET positive = :pos, negative=:neg , pose_id=:pose WHERE ID=:id""" , {
             "pos":positive,
             "neg": negative,
+            "pose": pose_id,
             "id":prompt_id})
         conn.commit()
     except Exception as e:
@@ -1080,3 +1081,38 @@ def getPromptNegativeNotNull():
         print(f"Il y a eu une erreur (getPromptNegativeNotNull): {e}")
     finally:
         conn.close()
+
+
+
+
+def insertPrompt(name, positive, negative):
+    conn = get_db_connection()
+    cur = conn.cursor()
+
+    cur.execute("""
+        INSERT INTO PROMPT (name, positive, negative, pose_id)
+        VALUES (?, ?, ?, 0)
+    """, (name, positive, negative))
+
+    conn.commit()
+
+    new_id = cur.lastrowid   # récupère l'ID créé
+    conn.close()
+
+    return new_id
+
+
+def deleteUser(user_id):
+    """Supprime un utilisateur par son ID."""
+    conn = get_db_connection()
+    try:
+        conn.execute("DELETE FROM USER WHERE ID = ?", (user_id,))
+        conn.commit()
+        return True
+    except Exception as e:
+        conn.rollback()
+        print(f"Erreur suppression utilisateur : {e}")
+        return False
+    finally:
+        conn.close()
+

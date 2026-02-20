@@ -35,9 +35,17 @@
                         
                         <dt class="col-sm-6">Derniére MAJ:</dt>
                         <dd class="col-sm-6">{{photomatons['date_MAJ']}}</dd>
+
                         {% if 'admin' in session.get('permissions',[]) %}
-                            <a href ="/prompt" class="btn btn-primary">Prompts</a>
+                             <dd class="col-sm-6">
+                              <a href="/prompt" class="btn btn-sm btn-primary">
+                                  Prompts
+                              </a>
+                             </dd>
                         {% endif %}
+
+                        
+                       
                     </dl>
                 </div>
             </div>
